@@ -2277,10 +2277,10 @@ function drawStick(c,x,y,s,o,t){ if(offWorld(c,x,y,140*(s||1))) return;
   if(pet!=="None"&&!pfAway&&!(PS&&PS.a)){ const run=pfOn?(pfu<=.7?pfu/.7:(pf.dur-pfu)/.8):0, px=-dir*(TALL?36:26)-dir*run*240, py=PET_GROUND.includes(pet)?0:-46+Math.sin(t*2.5)*4;
     const pa=em&&em.startsWith("pet")?em:null, pu=pa&&o.emote?t-o.emote.t:0;
     c.save(); c.translate(px,py); if(run>0) c.globalAlpha=Math.max(0,1-run*1.1); if(pfOn&&pfu>=pf.dur-.8){ c.save(); c.scale(1.3,1.3); try{ drawItem(c,pf.id,TALL?dir*8:0,TALL?-34:PET_GROUND.includes(pet)?-24:-14,12,t*3); }catch(e){} if(pf.n>1){ c.font="bold 6px monospace"; c.textAlign="center"; c.fillStyle="#fff"; c.strokeStyle="#0b0716"; c.lineWidth=2; const ly=(TALL?-34:PET_GROUND.includes(pet)?-24:-14)-9; c.strokeText("×"+pf.n,(TALL?dir*8:0)+8,ly); c.fillText("×"+pf.n,(TALL?dir*8:0)+8,ly); } c.restore(); }
-    if(TALL){ if(pfOn) c.scale(pfu<=.7?-1:1,1); if(o.petGlow){ c.save(); c.globalAlpha=.22+.12*Math.sin(t*3); const g3=c.createRadialGradient(0,-34,2,0,-34,40); g3.addColorStop(0,"#ffd36a"); g3.addColorStop(1,"rgba(255,211,106,0)"); c.fillStyle=g3; c.beginPath(); c.arc(0,-34,40,0,7); c.fill(); c.restore(); } c.fillStyle="rgba(0,0,0,.4)"; c.beginPath(); c.ellipse(0,0,12,3.4,0,0,7); c.fill(); drawPetGear(c,pet,PS,dir,t,PJC,"back"); petPaint(c,PS,cc=>drawTallPet(cc,pet,dir,t,o,PJC),0,pet); drawPetGear(c,pet,PS,dir,t,PJC,"front"); c.restore(); }
+    if(TALL){ if(pfOn) c.scale(pfu<=.7?-1:1,1); if(o.petGlow){ c.save(); c.globalAlpha=.22+.12*Math.sin(t*3); const g3=c.createRadialGradient(0,-34,2,0,-34,40); g3.addColorStop(0,"#ffd36a"); g3.addColorStop(1,"rgba(255,211,106,0)"); c.fillStyle=g3; c.beginPath(); c.arc(0,-34,40,0,7); c.fill(); c.restore(); } c.fillStyle="rgba(0,0,0,.4)"; c.beginPath(); c.ellipse(0,0,12,3.4,0,0,7); c.fill(); neoPet(c,pet,PS,dir,t,o,PJC,{x:-56,y:-118,w:112,h:132},cc=>{ drawPetGear(cc,pet,PS,dir,t,PJC,"back"); petPaint(cc,PS,q=>drawTallPet(q,pet,dir,t,o,PJC),0,pet); drawPetGear(cc,pet,PS,dir,t,PJC,"front"); }); c.restore(); }
     else { c.scale(PET_SCALE,PET_SCALE); if(pfOn) c.scale(pfu<=.7?-1:1,1); if(pa==="petplay"){ c.translate(0,-Math.abs(Math.sin(pu*7))*10); c.rotate(Math.min(1,pu/1.2)*Math.PI*2*(pu<1.2?1:0)); } if(pa==="petpat") c.scale(1+.12*Math.sin(pu*12),1-.08*Math.sin(pu*12)); if(pa==="petfeed") c.translate(0,Math.abs(Math.sin(pu*14))*1.5);
     if(o.petGlow){ c.save(); c.globalAlpha=.25+.15*Math.sin(t*3); const g2=c.createRadialGradient(0,-4,1,0,-4,14); g2.addColorStop(0,"#ffd36a"); g2.addColorStop(1,"rgba(255,211,106,0)"); c.fillStyle=g2; c.beginPath(); c.arc(0,-4,14,0,7); c.fill(); c.restore(); }
-    drawPetGear(c,pet,PS,dir,t,PJC,"back"); petPaint(c,PS,cc=>petArtSmall(cc,pet,dir,t,o,PJC),1,pet); drawPetGear(c,pet,PS,dir,t,PJC,"front");
+    neoPet(c,pet,PS,dir,t,o,PJC,{x:-38,y:-44,w:76,h:68},cc=>{ drawPetGear(cc,pet,PS,dir,t,PJC,"back"); petPaint(cc,PS,q=>petArtSmall(q,pet,dir,t,o,PJC),1,pet); drawPetGear(cc,pet,PS,dir,t,PJC,"front"); });
     c.restore(); } }
   if(pet!=="None"&&em&&em.startsWith("pet")){ const pu=t-o.emote.t, ppx=-dir*(TALL?36:26), ppy=TALL?-46:PET_GROUND.includes(pet)?-11:-50; c.save();
     if(em==="petpat"){ for(let k=0;k<3;k++){ const u=(pu*.8+k/3)%1; c.globalAlpha=1-u; c.fillStyle="#ff3fa8"; c.save(); c.translate(ppx-6+k*6,ppy-8-u*18); c.beginPath(); c.moveTo(0,2.5); c.bezierCurveTo(-4,-1,-2,-4,0,-1.5); c.bezierCurveTo(2,-4,4,-1,0,2.5); c.fill(); c.restore(); } }
@@ -11274,7 +11274,7 @@ function openFetch(kind){ fetchKind=kind=kind||fetchKind||"drink"; const n=curPe
   send.onclick=()=>{ refresh(); if(petFetch(fetchCart,tip)){ fetchCart={}; openFetch(kind); } };
   bar.append(tipRow,sum,el("div",{class:"row",style:"flex-wrap:wrap"},send,el("button",{class:"btn",type:"button",text:"Clear cart",onclick:()=>{ fetchCart={}; openFetch(kind); }}),el("button",{class:"btn",type:"button",text:"← Companion",onclick:()=>openCompanion()})));
   body.append(bar); refresh(); }
-function openCompanion(){ const n=curPet(); const body=panel(n?`Companion · ${n}`:"Companions",n?PETS[n].p:"Pick a companion in Character → Companion. Each one has a trait and a special ability."); currentView="companion";
+function openCompanion(){ const n=curPet(); const body=panel(n?`Companion · ${n}`:"Companions",n?PETS[n].p:"Pick a companion in Character → Companion. Each one has a trait and a special ability."); currentView="companion"; body.append(el("div",{class:"row",style:"margin:0 0 6px"},el("button",{class:"btn",type:"button",text:NEON_ART?"🎨 Art style: Neon (new)":"🎨 Art style: Classic",onclick:()=>{ setNeonArt(!NEON_ART); openCompanion(); }})));
   if(!n){ body.append(el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:"Choose a companion",onclick:()=>{ tryOn=null; openWardrobe("pet"); }})));
     const l=el("div",{class:"list"}); for(const [k,P] of Object.entries(PETS)) l.append(el("div",{class:"li"},el("div",{class:"grow"},el("div",{text:k}),el("div",{class:"sub",text:`${P.trait.short} · ${P.ab.n}: ${P.ab.d}`})))); body.append(l); return; }
   const P=PETS[n], b=petBond(n), tier=petTierOf(b), d=petData(), now=Date.now(), left=(+d.cd[n]||0)-now, nxt=PET_TIERS[tier+1];
@@ -11529,8 +11529,9 @@ function drawPetGear(c,pet,PS,dir,t,col,layer){ if(!PS||(!PS.h&&!PS.n&&!PS.b)) r
   c.restore(); }
 function drawPetAt(c,x,y,sc,pet,PS,dir,t,moving,JC){ if(!pet||pet==="None"||!PETS[pet]) return; const tall=PET_TALL.includes(pet), o={moving,phase:t*3}; _petO=o; JC=PS&&PS.g&&PET_TINTS[PS.g]&&PET_TINTS[PS.g].c?tintCol(PET_TINTS[PS.g]):(JC||"#38e8ff");
   c.save(); c.translate(x,y); c.scale(sc,sc); c.lineCap="round"; c.lineJoin="round"; c.fillStyle="rgba(0,0,0,.4)"; c.beginPath(); c.ellipse(0,0,tall?13:9,tall?3.4:2.4,0,0,7); c.fill();
-  if(tall){ drawPetGear(c,pet,PS,dir,t,JC,"back"); petPaint(c,PS,cc=>drawTallPet(cc,pet,dir,t,o,JC),0,pet); drawPetGear(c,pet,PS,dir,t,JC,"front"); }
-  else { if(!PET_GROUND.includes(pet)) c.translate(0,-12+Math.sin(t*2.5)*2); c.scale(PET_SCALE,PET_SCALE); drawPetGear(c,pet,PS,dir,t,JC,"back"); petPaint(c,PS,cc=>petArtSmall(cc,pet,dir,t,o,JC),1,pet); drawPetGear(c,pet,PS,dir,t,JC,"front"); }
+  const paint=cc=>{ if(tall){ drawPetGear(cc,pet,PS,dir,t,JC,"back"); petPaint(cc,PS,q=>drawTallPet(q,pet,dir,t,o,JC),0,pet); drawPetGear(cc,pet,PS,dir,t,JC,"front"); }
+    else { if(!PET_GROUND.includes(pet)) cc.translate(0,-12+Math.sin(t*2.5)*2); cc.scale(PET_SCALE,PET_SCALE); drawPetGear(cc,pet,PS,dir,t,JC,"back"); petPaint(cc,PS,q=>petArtSmall(q,pet,dir,t,o,JC),1,pet); drawPetGear(cc,pet,PS,dir,t,JC,"front"); } };
+  neoPet(c,pet,PS,dir,t,o,JC,tall?{x:-56,y:-118,w:112,h:132}:{x:-50,y:-82,w:100,h:96},paint,1);
   c.restore(); }
 /* ============================================================ JOIN THE DATA COLLECTORS CLUB (PayPal + owner approval) */
 // Players pay with the owner's PayPal link, then send a join request (their PayPal name/email and the symbol they want).
@@ -11600,6 +11601,81 @@ function joinPending(){ return Object.values(dccReqs).filter(r=>r.status==="pend
 /* ============================================================ SMACKED DIGITAL: Neo Anime Drop */
 // 30 original anime-style cosmetics that members redeem with RP at Smacked Shop (no pickup, no real-life cost).
 // They live in the normal wardrobe slots, can't be bought with credits, and never drop as loot.
+/* ============================================================ NEON ART STYLE for Mech Suits and Companions
+   Rassir's "Digital Tech Creature" look: dark navy bodies lit from the top-left, a crisp near-black outline,
+   glowing cyan and magenta circuit traces, glowing circuit rings on the chest and hip, cyan eyes and highlights,
+   neon rim light and floating pixel cubes. Each mech/companion is drawn as before into an offscreen canvas, then
+   repainted pixel by pixel (results are cached ~15 times a second, so it stays cheap). Classic look: Menu → Art style. */
+var NEON_ART=(()=>{ try{ return localStorage.getItem("nh_art")!=="classic"; }catch(e){ return true; } })();
+function setNeonArt(on){ NEON_ART=!!on; try{ localStorage.setItem("nh_art",on?"neon":"classic"); }catch(e){} NEO.cache.clear(); toast(on?"Art style: Neon. Mechs and companions use the new neon look.":"Art style: Classic.","#22e8ff"); }
+const NEO={cache:new Map(),pool:[],max:44};
+const NEO_RAMP=[[7,6,24],[15,14,48],[27,25,66],[36,42,112],[48,60,146]], NEO_LINE=[5,3,12], NEO_BLUE=[5,87,212], NEO_CYAN=[1,237,247], NEO_MAG=[231,43,252];
+function neoParse(v){ v=String(v||"").trim(); if(v[0]==="#"){ if(v.length===4) v="#"+v[1]+v[1]+v[2]+v[2]+v[3]+v[3]; const n=parseInt(v.slice(1,7),16); return isNaN(n)?null:[n>>16&255,n>>8&255,n&255]; }
+  const m=v.match(/^rgba?\(([^)]+)\)/); if(m){ const q=m[1].split(",").map(x=>parseFloat(x)); return [q[0]|0,q[1]|0,q[2]|0]; }
+  const hm=v.match(/^hsla?\(([\d.]+)[ ,]+([\d.]+)%[ ,]+([\d.]+)%/); if(hm) return neoRGB(+hm[1]%360,+hm[2]/100,+hm[3]/100); return null; }
+function neoHSL(r,g,b){ r/=255; g/=255; b/=255; const mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, d=mx-mn; let h=0, s=0;
+  if(d>1e-6){ s=d/(1-Math.abs(2*l-1)||1); h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4; h*=60; if(h<0) h+=360; } return [h,Math.min(1,s),l,mx]; }
+function neoRGB(h,s,l){ const C=(1-Math.abs(2*l-1))*s, X=C*(1-Math.abs((h/60)%2-1)), m=l-C/2; let r=0,g=0,b=0;
+  if(h<60){ r=C; g=X; } else if(h<120){ r=X; g=C; } else if(h<180){ g=C; b=X; } else if(h<240){ g=X; b=C; } else if(h<300){ r=X; b=C; } else { r=C; b=X; }
+  return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)]; }
+function neoNavy(y){ y=Math.max(0,Math.min(1,y))*4; const i=Math.min(3,Math.floor(y)), f=y-i, a=NEO_RAMP[i], b=NEO_RAMP[i+1]; return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]; }
+function neoGlow(v){ const c=neoParse(v); if(!c) return NEO_CYAN; const [h,s,l]=neoHSL(c[0],c[1],c[2]); return s<.22?NEO_CYAN:neoRGB(h,1,Math.max(.55,Math.min(.66,l))); }
+// a second neon color that pairs with the first: magenta next to cyan/blue/green glows, cyan next to warm/purple ones
+function neoPair(A){ const [h]=neoHSL(A[0],A[1],A[2]); return h>=150&&h<255?NEO_MAG:NEO_CYAN; }
+function neoMapCol(r,g,b,body,tk){ tk=tk||.24; const [h,s,l,mx]=neoHSL(r,g,b), Y=(.299*r+.587*g+.114*b)/255;
+  if(mx<.1) return NEO_RAMP[0];
+  if(!body&&s<.25&&mx>.84) return NEO_CYAN;                       // small white bits: eyes, lenses, highlights glow cyan
+  if(body||s<.34||mx<.52){ const n=neoNavy(.12+Y*.88); if(s>.25){ const t=neoRGB(h,.75,.36), u=1-tk; return [n[0]*u+t[0]*tk,n[1]*u+t[1]*tk,n[2]*u+t[2]*tk]; } return n; }
+  return neoRGB(h,1,Math.max(.55,Math.min(.68,l+.08))); }         // small bright colors become neon
+const neoKey=c=>{ const q=neoParse(c); return q?(q[0]<<16|q[1]<<8|q[2]):-1; };
+// Draw `draw(ctx)` restyled into c. box = area in c's current units that the drawing fits in. Returns what draw returned.
+function neoPass(c,key,box,draw,o){
+  let R=1; try{ const m=c.getTransform(); R=Math.hypot(m.a,m.b); }catch(e){} R=Math.max(1,Math.min(o.maxR||3,Math.ceil(R-.05)));
+  const w=Math.ceil(box.w*R), h=Math.ceil(box.h*R), k=key+"|"+R; let ent=NEO.cache.get(k);
+  if(ent){ NEO.cache.delete(k); NEO.cache.set(k,ent); }
+  else { let cv=null; if(NEO.cache.size>=NEO.max){ const [ok,old]=NEO.cache.entries().next().value; NEO.cache.delete(ok); cv=old.cv; }
+    if(!cv||cv.width<w||cv.height<h){ cv=document.createElement("canvas"); cv.width=Math.max(w,cv?cv.width:0); cv.height=Math.max(h,cv?cv.height:0); }
+    const x=cv.getContext("2d",{willReadFrequently:true}); if(!x._neo){ x._neo=1; try{ Object.defineProperty(x,"shadowBlur",{get:()=>0,set:()=>{},configurable:true}); }catch(e){} } x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.globalCompositeOperation="source-over"; x.shadowBlur=0; x.clearRect(0,0,cv.width,cv.height);
+    x.setTransform(R,0,0,R,-box.x*R,-box.y*R); x.lineCap="round"; x.lineJoin="round"; let ret=null; x.save(); try{ ret=draw(x); }catch(e){} x.restore(); x.setTransform(1,0,0,1,0,0);
+    let ab=null; try{ const im=x.getImageData(0,0,w,h); ab=neoPaint(im.data,w,h,R,box,o); x.putImageData(im,0,0); }catch(e){}
+    ent={cv,ret,ab}; NEO.cache.set(k,ent); }
+  c.drawImage(ent.cv,0,0,w,h,box.x,box.y,box.w,box.h);
+  if(o.cubes!==false) neoCubes(c,box,ent.ab?{...o,...ent.ab}:o,o.t||0);
+  return ent.ret; }
+function neoPaint(d,w,h,R,box,o){ const n=w*h, sol=new Uint8Array(n), hist=new Map(), qh=new Uint32Array(512); let cnt=0, sx=0, minY=h, maxY=0, minX=w, maxX=0;
+  for(let i=0,j=0;i<n;i++,j+=4){ if(d[j+3]>=150){ sol[i]=1; cnt++; const p=d[j]<<16|d[j+1]<<8|d[j+2]; hist.set(p,(hist.get(p)||0)+1); const qk=(d[j]>>5)<<6|(d[j+1]>>5)<<3|(d[j+2]>>5); qh[qk]++; const y=(i/w)|0, x=i-y*w; sx+=x; if(y<minY) minY=y; if(y>maxY) maxY=y; if(x<minX) minX=x; if(x>maxX) maxX=x; } }
+  if(!cnt) return null;
+  const keep=new Set((o.keep||[]).map(neoKey)), neon=new Set((o.neon||[]).map(neoKey)), force=new Set((o.body||[]).map(neoKey)), body=new Set(force); for(const [p,v] of hist) if(!neon.has(p)&&(v>cnt*.11||qh[(p>>21&7)<<6|(p>>13&7)<<3|(p>>5&7)]>cnt*.14)) body.add(p);
+  let A=o.A; if(!A){ let best=0; for(const [p,v] of hist){ const [hh,ss,,mx]=neoHSL(p>>16&255,p>>8&255,p&255); if(ss>.35&&mx>.35&&v>best){ best=v; A=neoRGB(hh,1,.6); } } A=A||NEO_CYAN; }
+  const B=o.B||neoPair(A), cmap=new Map(), tk=o.tint||.24;
+  // 1) recolor: the item's armor and big/dull areas -> navy, small bright bits -> neon, small white bits -> cyan
+  for(let i=0,j=0;i<n;i++,j+=4){ if(!d[j+3]) continue; const p=d[j]<<16|d[j+1]<<8|d[j+2]; if(keep.has(p)) continue;
+    let v=cmap.get(p); if(!v){ v=force.has(p)?neoMapCol(d[j],d[j+1],d[j+2],true,tk):neon.has(p)?A:neoMapCol(d[j],d[j+1],d[j+2],body.has(p),tk); cmap.set(p,v); } d[j]=v[0]; d[j+1]=v[1]; d[j+2]=v[2]; }
+  // 2) light from the top-left: neon rim on top edges, blue rim on the left, darker bottom edges; circuit traces and rings inside
+  const e=Math.max(1,Math.round(R*.75)), cell=Math.max(4,Math.round(6*R)), lw=Math.max(1,Math.round(R*.55)), ax=Math.round(sx/cnt), ay=minY, m3=3*e;
+  const rings=(o.rings||[]).map(([rx,ry,rr])=>[(rx-box.x)*R,(ry-box.y)*R,rr*R]); const bw=maxX-minX, bh=maxY-minY;
+  if(o.autoRing&&Math.min(bw,bh)>12*R){ const rr=Math.max(2.2*R,Math.min(bw,bh)*.17); rings.push([ax,minY+bh*.52,rr]); if(o.autoRing>1&&bh>36*R) rings.push([ax,minY+bh*.74,rr*.8]); }
+  const rt=Math.max(.9,R*.7);
+  const mix=(j,c,a)=>{ d[j]+=(c[0]-d[j])*a; d[j+1]+=(c[1]-d[j+1])*a; d[j+2]+=(c[2]-d[j+2])*a; }, S=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&sol[y*w+x]===1;
+  for(let y=minY;y<=maxY;y++) for(let x=minX;x<=maxX;x++){ const i=y*w+x; if(!sol[i]) continue; const j=i*4; if(keep.size&&keep.has(d[j]<<16|d[j+1]<<8|d[j+2])) continue;
+    if(!S(x,y-e)){ mix(j,A,.75); continue; } if(!S(x-e,y)){ mix(j,NEO_BLUE,.55); continue; } if(!S(x,y+e)||!S(x+e,y)){ d[j]*=.62; d[j+1]*=.62; d[j+2]*=.7; continue; }
+    let ring=false; for(const [rx,ry,rr] of rings){ const dx=x-rx, dy=y-ry; if(Math.abs(dx)>rr+2*R||Math.abs(dy)>rr+2*R) continue; const dd=Math.abs(Math.sqrt(dx*dx+dy*dy)-rr); if(dd<rt){ mix(j,A,.95); ring=true; break; } else if(dd<R*1.6) mix(j,A,.28); } if(ring) continue;
+    if(!(S(x,y-m3)&&S(x,y+m3)&&S(x-m3,y)&&S(x+m3,y))) continue;
+    const lx=x-ax+cell*64, ly=y-ay, cx=(lx/cell)|0, cy=(ly/cell)|0, fx=lx-cx*cell, fy=ly-cy*cell, hs=((cx*73856093)^(cy*19349663))>>>0, md=hs%6;
+    if((md===0&&fy<lw)||(md===1&&fx<lw)||(md===2&&fy<lw&&fx<cell*.6)||(md===3&&Math.abs(fx-cell/2)<lw&&Math.abs(fy-cell/2)<lw)) mix(j,(hs>>3)%3?B:A,.85); }
+  // 3) crisp near-black outline around the solid shape
+  const ol=R>=3?2:1, y0=Math.max(0,minY-ol), y1=Math.min(h-1,maxY+ol), x0=Math.max(0,minX-ol), x1=Math.min(w-1,maxX+ol);
+  for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const i=y*w+x; if(sol[i]) continue; let hit=false; for(let q=1;q<=ol&&!hit;q++) hit=S(x-q,y)||S(x+q,y)||S(x,y-q)||S(x,y+q); if(hit){ const j=i*4; d[j]=NEO_LINE[0]; d[j+1]=NEO_LINE[1]; d[j+2]=NEO_LINE[2]; d[j+3]=255; } }
+  return {A,B}; }
+function neoCubes(c,box,o,t){ const A=o.A||NEO_CYAN, B=o.B||neoPair(A), cx=box.x+box.w/2, span=o.span||box.h*.55, base=o.base!=null?o.base:box.y+box.h*.8, wd=o.cw||box.w*.32, sz=o.cs||1.8;
+  c.save(); for(let k=0;k<4;k++){ const u=(t*.32+k*.27)%1, x=cx+Math.sin(k*2.3+t*.6)*wd*(.55+k*.12), y=base-u*span, col=k%2?B:A; c.globalAlpha=Math.sin(u*Math.PI)*.85; c.fillStyle=`rgb(${col[0]|0},${col[1]|0},${col[2]|0})`; c.shadowColor=c.fillStyle; c.shadowBlur=5; const z=sz*(k===2?1.4:1); c.fillRect(Math.round(x)-z/2,Math.round(y)-z/2,z,z); } c.restore(); }
+// companions: restyle one draw of a pet (body + its gear). The player's chosen glow tint, if any, becomes its neon color.
+function neoPet(c,pet,PS,dir,t,o,JC,box,draw,ui){ if(!NEON_ART){ draw(c); return; } const tall=PET_TALL.includes(pet), own=!!(PS&&PS.g&&PET_TINTS[PS.g]&&PET_TINTS[PS.g].c), A=own?neoGlow(JC):null;
+  neoPass(c,["P",ui?1:0,pet,JSON.stringify(PS||0),own?JC:"",dir,Math.floor(t*12),o&&o.moving?Math.floor(((o.phase||0)%6.283)/6.283*10):0,box.x,box.y].join("|"),box,draw,{A,B:A?neoPair(A):null,autoRing:tall?2:1,tint:.4,maxR:2,t,base:box.y+box.h*(tall?.8:.7),span:box.h*.36,cw:box.w*.16,cs:tall?2:1.4}); }
+function neoMech(c,M,o,t,dir,em,P){ const Q=mechGeom(M,o,t), mv=!!o.moving&&!o.sit, ph=((o.phase||0)*2)%(Math.PI*2), A=neoGlow(M.g);
+  const key=["M",M.n,(M.c||[]).join(","),M.g,M.leg,M.body,M.head,M.sh,M.arm,M.back,M.fx,M.pilot||"",M.sc||1,dir,Math.floor(t*12),mv?Math.floor(ph/(Math.PI*2)*10):0,o.sit?1:0,em||"",P.SK||"",P.HC||"",P.AC||""].join("|");
+  const box={x:-86,y:-176,w:172,h:196};
+  return neoPass(c,key,box,x=>drawMech1(x,M,o,t,dir,em,P),{A,B:neoPair(A),body:[M.c[0],M.c[1]],neon:[M.g],keep:M.head==="pilot"?[P.SK||"#ece6ff",P.HC||"#38e8ff"]:[],rings:[[0,Q.tTop+11,4.6],[0,Q.hipY+1,3.6]],maxR:2,t,base:Q.hipY+10,span:90,cw:26,cs:2.2}) || {top:Q.hy-12}; }
 /* ============================================================ MECH SUITS: 35 wearable mechs (digital RP items, "Top" slot).
    Wearing one swaps your character for a walking mech. Original designs inspired by game, movie and anime genres. */
 // leg: biped heavy bird tread hover · body: box round vee slim barrel · head: visor mono horns dome crest skull jaw antenna cat bear hat
@@ -11807,7 +11883,7 @@ function mechGeom(M,o,t){ const mv=!!o.moving&&!o.sit, ph=(o.phase||0)*2, heavy=
   if(M.leg==="hover") lift=14+Math.sin(t*2.2)*2.5; else if(M.leg==="tread"){ lift=6; bob=mv?Math.sin(t*20)*.4:0; } else if(M.leg==="spring") lift=14+Math.abs(Math.sin(t*(mv?7:3.4)))*(mv?9:4); else bob=mv?Math.abs(Math.sin(ph))*(heavy?2.6:1.8):Math.sin(t*1.6)*.5;
   const hipY=-30-lift+bob+(o.sit?8:0), tTop=hipY-30, hy=tTop-8, hf=MECH_HEADFIT[M.head]||[-2.5,.85];
   return {SC:(M.tiny?.8:1)*(M.sc||1),hipY,tTop,hy,hOff:hf[0],hk:hf[1],tk:1.5,bw:MECH_BODYW[M.body]||7,ak:Math.max(.8,(-(hy-14))/64)}; }
-function drawMech(c,M,o,t,dir,em,P){ const SC=(M.tiny?.8:1)*(M.sc||1); c.save(); c.scale(SC,SC); const out=drawMech1(c,M,o,t,dir,em,P||{}); c.restore(); return {top:out.top*SC}; }
+function drawMech(c,M,o,t,dir,em,P){ const SC=(M.tiny?.8:1)*(M.sc||1); c.save(); c.scale(SC,SC); const out=NEON_ART?neoMech(c,M,o,t,dir,em,P||{}):drawMech1(c,M,o,t,dir,em,P||{}); c.restore(); return {top:out.top*SC}; }
 function drawMech1(c,M,o,t,dir,em,P){ const [C0,C1,C2]=M.c, G=M.g, mv=!!o.moving&&!o.sit, ph=(o.phase||0)*2, heavy=M.leg==="heavy";
   const R=(x,y,w,h,f)=>{ if(f) c.fillStyle=f; c.fillRect(dir>0?x:-x-w,y,w,h); }, X=x=>dir*x, glow=(b)=>{ c.shadowColor=G; c.shadowBlur=b; }, noglow=()=>{ c.shadowBlur=0; };
   const atk=em==="atk"?Math.sin(Math.min(1,(t-(o.emote?o.emote.t:t))/.3)*Math.PI):0;
@@ -15208,7 +15284,7 @@ function openMobileMenu(){ const body=panel("Menu",`${myName||"Runner"} · ${sce
     mk("💬",un?`Messages (${un})`:"Messages",()=>openMessages()), mk("🟢","Who's online",()=>openOnline()),
     mk("📜","Chat log",()=>{ closePanel(); chatOpen=true; renderChatLog(true); }), mk("❓","How to Play",()=>openGuide()),
     mk(soundOn?"🔊":"🔇",soundOn?"Sound: on":"Sound: off",()=>{ $("#btnSnd").click(); openMobileMenu(); }), mk("🎵","Music",()=>openMusic()), mk("🤖",IDLE?"Idle (running)":"Idle",()=>openIdle(),IDLE?"hot":""),
-    mk("📱","App view",()=>{ closePanel(); appSet(true); },"hot"), mk("🚇","Fast travel",()=>openFastTravel()), mk("🐾","Companion",()=>openCompanion()), mk("📇","MyDex",()=>openMyDex()), mk("🎭","Role",()=>openRoleMenu()), mk("📜","Quests",()=>openQuestLog()),...(IS_ADMIN?[mk("🛡️","Admin panel",()=>openAdmin(),"hot")]:[])));
+    mk("📱","App view",()=>{ closePanel(); appSet(true); },"hot"), mk("🚇","Fast travel",()=>openFastTravel()), mk("🐾","Companion",()=>openCompanion()), mk("🎨",NEON_ART?"Art style: Neon":"Art style: Classic",()=>{ setNeonArt(!NEON_ART); openMobileMenu(); }), mk("📇","MyDex",()=>openMyDex()), mk("🎭","Role",()=>openRoleMenu()), mk("📜","Quests",()=>openQuestLog()),...(IS_ADMIN?[mk("🛡️","Admin panel",()=>openAdmin(),"hot")]:[])));
   body.append(el("strong",{text:"Emotes"}),el("div",{class:"memotes"},...["wave","dance","cheer","pose"].map(e2=>el("button",{class:"btn",type:"button",text:e2[0].toUpperCase()+e2.slice(1),onclick:()=>{ closePanel(); emote(e2); }}))));
   const st=[]; const bf=Object.keys(BUFF_N).filter(buffOn); if(bf.length) st.push("Boosts: "+bf.map(k=>BUFF_N[k]+" "+Math.ceil((save.buffs[k]-Date.now())/60e3)+"m").join(" · "));
   if(typeof myFx==="function"&&myFx()&&myTrip) st.push(`High: ${myTrip.name||"active"}${TRIP_LVL[myTrip.lvl||1]?" "+TRIP_LVL[myTrip.lvl||1]:""}`);
