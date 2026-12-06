@@ -2736,7 +2736,8 @@ function openRules(first){ const body=panel("House rules","Neon Harvest is a sha
   body.append(el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:first?"I agree — let's play":"Got it",onclick:()=>{ save.rulesOk=1; persist(); try{ localStorage.setItem("nh_rules_v1","1"); }catch(e){} closePanel(); }}))); }
 function rulesCheck(){ if(!save||save.rulesOk) return; try{ if(localStorage.getItem("nh_rules_v1")){ save.rulesOk=1; return; } }catch(e){} if($("#title")&&!$("#title").hidden) return; if(!$("#overlay").hidden) return; openRules(true); }
 function openReport(kind,target,tname,extra){ if(!DB||!myId) return toast("Sign in to send a report.");
-  const body=panel(`🚩 Report ${kind==="movie"?"this movie":tname||"player"}`,"Reports go privately to the owner. The person you report isn't told who reported them."); currentView=null; let why="";
+  const body=panel(`🚩 Report ${kind==="movie"?"this movie":kind==="message"?"message from "+(tname||"player"):tname||"player"}`,"Reports go privately to the owner. The person you report isn't told who reported them."); currentView=null; let why="";
+  if(extra&&extra.quote) body.append(el("div",{class:"sub",style:"border-left:3px solid #ff7a7a;padding:6px 10px;margin:0 0 8px;background:#0d0818"},el("div",{text:`“${extra.quote}”`}),el("div",{style:"opacity:.7;margin-top:4px",text:extra.e2e?"This message is end-to-end encrypted. Reporting it sends this decrypted copy to the owner so they can review it. Nothing else from your chat is shared.":"This message will be included with your report."})));
   const opts=el("div",{class:"list"}); REPORT_WHY.filter(w=>kind==="movie"||!/movie/.test(w)).forEach(w=>opts.append(el("label",{class:"li",style:"cursor:pointer"},el("input",{type:"radio",name:"rwhy",onchange:()=>{ why=w; }}),el("span",{class:"grow",text:w}))));
   const note=el("input",{type:"text",maxlength:"120",placeholder:"What happened? (optional)",style:"width:100%;box-sizing:border-box;padding:9px;background:#0d0818;color:#e9e2ff;border:1px solid var(--line);font:inherit"}); const msg=el("div",{class:"sub",role:"status"});
   const send=el("button",{class:"btn hot",type:"button",text:"Send report",onclick:async()=>{ if(!why){ msg.textContent="Pick a reason."; return; } if(rcd("report_"+target)){ msg.textContent=`You already reported this (${cdTxt(rcd("report_"+target))}).`; return; }
@@ -2752,7 +2753,7 @@ function adminReports(body){ const L=[...reportsInbox].sort((a,b)=>b.at-a.at);
   resolveNames([...new Set(L.flatMap(r=>[r.by,r.target]).filter(x=>typeof x==="string"&&x))]);
   const l=el("div",{class:"list"});
   for(const r of L){ const ago=Math.max(1,Math.round((Date.now()-r.at)/6e4)), who=r.kind==="movie"?`movie “${r.tname||"?"}” by ${nameOf(r.target)}`:`${r.tname||nameOf(r.target)}`;
-    l.append(el("div",{class:"li"},el("span",{style:"font-size:18px",text:"🚩"}),el("div",{class:"grow"},el("strong",{text:who}),el("div",{class:"sub",text:String(r.text||"").slice(0,200)}),el("div",{class:"sub",text:`from ${nameOf(r.by)} · ${sceneName(r.scene||"street")} · ${ago<60?ago+" min":Math.round(ago/60)+" h"} ago`})),
+    l.append(el("div",{class:"li"},el("span",{style:"font-size:18px",text:"🚩"}),el("div",{class:"grow"},el("strong",{text:who}),el("div",{class:"sub",text:String(r.text||"").slice(0,200)}),typeof r.quote==="string"&&r.quote?el("div",{class:"sub",style:"border-left:3px solid #ff7a7a;padding:4px 8px;margin:4px 0;color:#e9e2ff",text:`${r.chatKind==="group"?"Group":"Private"} message${r.msgAt?" ("+new Date(+r.msgAt).toLocaleString()+")":""}: “${r.quote.slice(0,MSG_LEN)}”${r.e2e?" (encrypted message, decrypted copy sent by the reporter)":""}`}):null,el("div",{class:"sub",text:`from ${nameOf(r.by)} · ${sceneName(r.scene||"street")} · ${ago<60?ago+" min":Math.round(ago/60)+" h"} ago`})),
       r.kind==="movie"?el("button",{class:"btn",type:"button",text:"End movie",onclick:async()=>{ try{ await DB.doc("club/theater").delete(); thShow=null; thNudge(); toast("Movie ended."); }catch(e){ toast("Couldn't end it."); } }}):null,
       el("button",{class:"btn",type:"button",text:"Dismiss",onclick:async()=>{ try{ await DB.doc(`inbox/${myId}/msgs/${r.id}`).delete(); }catch(e){} reportsInbox=reportsInbox.filter(x=>x.id!==r.id); openAdmin("reports"); }}))); }
   body.append(l,el("p",{class:"sub",text:"Reports are private to you. Dismissing deletes them."})); }
@@ -14996,6 +14997,83 @@ function openOnline(){ const body=panel(ROOM?"Who's online":"Playing solo",ROOM?
 setInterval(()=>{ if(!ROOM) return; let list; try{ list=ROOM.peers(); }catch(e){ return; } syncPeers(list); updOnline(); if(currentView==="online"&&!$("#overlay").hidden){ const a=document.activeElement; if(!(a&&a.closest&&a.closest(".panel")&&a.tagName==="BUTTON")) openOnline(); } },4000);
 
 $("#online").addEventListener("click",()=>openOnline());
+/* ============================================================ E2E: end-to-end encrypted private messages (DMs)
+   Each player gets an ECDH P-256 key pair made on their own device. The public key goes in homes/<uid>.pk; the private key
+   stays on the device, except as an optional passphrase-locked backup in data/users/<uid>/keybak (private to the player).
+   Every DM is sealed with AES-GCM using a key only the two people can work out, so the server (and the owner) only sees ciphertext.
+   Group chats and city chat are not end-to-end encrypted. */
+var E2E={state:"off",priv:null,pub:"",fp:"",serverPk:"",hasBak:false,bak:null,stale:null,peer:new Map(),keys:new Map(),plain:new Map(),busy:new Set()};
+const E2E_ALG={name:"ECDH",namedCurve:"P-256"}, E2E_PLACE="🔒 Encrypted message. Update NEON HARVEST to read it.", E2E_ENC=new TextEncoder();
+const e2eB64=b=>{ let x=""; const u=new Uint8Array(b); for(let i=0;i<u.length;i++) x+=String.fromCharCode(u[i]); return btoa(x); };
+const e2eUnB64=x=>Uint8Array.from(atob(String(x||"")),c=>c.charCodeAt(0));
+function e2eOK(){ return !!(window.crypto&&crypto.subtle&&window.TextEncoder); }
+function e2ePubField(){ return E2E&&E2E.state==="ready"?E2E.pub:(E2E&&E2E.serverPk)||null; }
+function e2eLK(){ return "nh_e2e_"+myId; }
+async function e2eFp(pub){ const h=new Uint8Array(await crypto.subtle.digest("SHA-256",e2eUnB64(pub))); return [...h.slice(0,6)].map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase(); }
+async function e2eSafety(a,b){ const [x,y]=[a,b].sort(); const h=new Uint8Array(await crypto.subtle.digest("SHA-256",E2E_ENC.encode(x+"|"+y))); return [...h.slice(0,10)].map(v=>String(v%100).padStart(2,"0")).join("").match(/.{5}/g).join(" "); }
+async function e2eUse(jwk,pub){ E2E.priv=await crypto.subtle.importKey("jwk",jwk,E2E_ALG,false,["deriveBits"]); E2E.pub=pub; E2E.fp=await e2eFp(pub); E2E.keys.clear(); E2E.plain.clear(); E2E.state="ready"; }
+function e2ePublish(){ try{ E2E.serverPk=E2E.pub; lastHomeSig=""; persist(); }catch(e){} }
+async function e2eNewKey(){ const kp=await crypto.subtle.generateKey(E2E_ALG,true,["deriveBits"]); const jwk=await crypto.subtle.exportKey("jwk",kp.privateKey); const pub=e2eB64(await crypto.subtle.exportKey("raw",kp.publicKey));
+  localStorage.setItem(e2eLK(),JSON.stringify({jwk,pub})); await e2eUse(jwk,pub); E2E.stale=null; e2ePublish(); }
+async function e2eStart(){ if(!e2eOK()||!DB||!myId||E2E.state!=="off") return; E2E.state="loading";
+  try{ const h=await DB.doc("homes/"+myId).get(); const d=h.exists?h.data()||{}:{}; E2E.serverPk=typeof d.pk==="string"?d.pk:""; }catch(e){}
+  try{ const b=await DB.doc(`data/users/${myId}/keybak`).get(); const d=b.exists?b.data()||{}:{}; E2E.hasBak=typeof d.ct==="string"; E2E.bak=E2E.hasBak?d:null; }catch(e){}
+  let loc=null; try{ loc=JSON.parse(localStorage.getItem(e2eLK())||"null"); if(!loc||!loc.jwk||typeof loc.pub!=="string") loc=null; }catch(e){}
+  try{ if(loc&&(!E2E.serverPk||E2E.serverPk===loc.pub)){ await e2eUse(loc.jwk,loc.pub); if(!E2E.serverPk) e2ePublish(); }
+    else if(!loc&&!E2E.serverPk) await e2eNewKey();
+    else { E2E.stale=loc; E2E.state=E2E.hasBak?"restore":"other"; }
+  }catch(e){ console.warn("e2e start",e); E2E.state="error"; }
+  e2eDecryptAll(); e2eSched(); }
+async function e2ePassKey(pass,salt,it){ const base=await crypto.subtle.importKey("raw",E2E_ENC.encode(pass),"PBKDF2",false,["deriveKey"]); return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:it,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]); }
+async function e2eBackup(pass){ const loc=JSON.parse(localStorage.getItem(e2eLK())||"null"); if(!loc||loc.pub!==E2E.pub) throw new Error("nokey");
+  const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12)), it=600000, k=await e2ePassKey(pass,salt,it);
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},k,E2E_ENC.encode(JSON.stringify(loc))); const doc={v:1,salt:e2eB64(salt),iv:e2eB64(iv),it,ct:e2eB64(ct),fp:E2E.fp,at:Date.now()};
+  await DB.doc(`data/users/${myId}/keybak`).set(doc); E2E.hasBak=true; E2E.bak=doc; }
+async function e2eRestore(pass){ const b=E2E.bak; if(!b) throw new Error("nobak"); const k=await e2ePassKey(pass,e2eUnB64(b.salt),Math.max(1e5,+b.it||600000)); let loc;
+  try{ loc=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:e2eUnB64(b.iv)},k,e2eUnB64(b.ct)))); }catch(e){ throw new Error("pass"); }
+  localStorage.setItem(e2eLK(),JSON.stringify(loc)); await e2eUse(loc.jwk,loc.pub); E2E.stale=null; if(E2E.serverPk!==loc.pub) e2ePublish(); e2eDecryptAll(); e2eSched(); }
+function e2eSeen(uid,pk){ const K="nh_e2e_seen_"+myId; let m={}; try{ m=JSON.parse(localStorage.getItem(K)||"{}")||{}; }catch(e){}
+  if(m[uid]===pk) return; if(m[uid]) toast(`🔑 ${nameOf(uid)}'s security code changed (new device or key reset).`,"#ffd23f"); m[uid]=pk; try{ localStorage.setItem(K,JSON.stringify(m)); }catch(e){} }
+async function e2ePeer(uid,fresh){ const c=E2E.peer.get(uid); if(c&&!fresh&&Date.now()-c.at<120e3) return c.pk; let pk="";
+  try{ const sn=await DB.doc("homes/"+uid).get(); const d=sn.exists?sn.data()||{}:{}; pk=typeof d.pk==="string"&&d.pk.length<200?d.pk:""; }catch(e){ return c?c.pk:""; }
+  E2E.peer.set(uid,{pk,at:Date.now()}); if(pk) e2eSeen(uid,pk); return pk; }
+async function e2eKey(other,chat){ const id=other+"|"+chat; let k=E2E.keys.get(id); if(k) return k;
+  const pk=await crypto.subtle.importKey("raw",e2eUnB64(other),E2E_ALG,false,[]); const bits=await crypto.subtle.deriveBits({name:"ECDH",public:pk},E2E.priv,256);
+  const hk=await crypto.subtle.importKey("raw",bits,"HKDF",false,["deriveKey"]); k=await crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:E2E_ENC.encode(chat),info:E2E_ENC.encode("neon-harvest-dm-v1")},hk,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  E2E.keys.set(id,k); return k; }
+async function e2eSeal(chat,text,peerPk){ const iv=crypto.getRandomValues(new Uint8Array(12)), k=await e2eKey(peerPk,chat);
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:E2E_ENC.encode(chat+"|"+myId)},k,E2E_ENC.encode(text));
+  return {e2e:1,iv:e2eB64(iv),ct:e2eB64(ct),spk:E2E.pub,rpk:peerPk,text:E2E_PLACE}; }
+async function e2eOpen(m){ const mine=m.by===myId, myPk=mine?m.spk:m.rpk, other=mine?m.rpk:m.spk; if(typeof other!=="string"||typeof m.ct!=="string") throw new Error("bad"); if(myPk!==E2E.pub) throw new Error("oldkey");
+  const k=await e2eKey(other,m.chat); const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:e2eUnB64(m.iv),additionalData:E2E_ENC.encode(m.chat+"|"+m.by)},k,e2eUnB64(m.ct));
+  return new TextDecoder().decode(pt).replace(/\s+/g," ").slice(0,MSG_LEN); }
+function e2eText(m){ const p=E2E.plain.get(m.id); if(p) return p.t; return E2E.state==="ready"||E2E.state==="loading"?"🔒 …":"🔒 Locked on this device. Open Messages → 🔑 Encryption key to unlock."; }
+function e2eDecryptAll(){ if(E2E.state!=="ready") return; for(const m of inbox){ if(!m.e2e||E2E.plain.has(m.id)||E2E.busy.has(m.id)) continue; E2E.busy.add(m.id);
+    e2eOpen(m).then(t=>E2E.plain.set(m.id,{t,ok:1}),err=>E2E.plain.set(m.id,{t:err&&err.message==="oldkey"?"🔒 Sealed for a different key. Restore your key backup to read it.":"🔒 Couldn't decrypt this message.",ok:0})).finally(()=>{ E2E.busy.delete(m.id); e2eSched(); }); } }
+let e2eT=0; function e2eSched(){ clearTimeout(e2eT); e2eT=setTimeout(()=>{ for(const m of inbox) if(m.e2e){ m.text=e2eText(m); const p=E2E.plain.get(m.id); m.e2eOk=!!(p&&p.ok); } msgSig=""; updMsgBadge(); refreshMsgViews(); },30); }
+function openKeys(){ const body=panel("🔑 Encryption key","Your private messages are locked with a key that lives on this device."); currentView="keys";
+  const st=el("div",{class:"sub",role:"status"}), back=el("button",{class:"btn",type:"button",text:"‹ Messages",onclick:()=>openMessages()});
+  const pw=ph=>el("input",{type:"password",maxlength:"128",placeholder:ph,autocomplete:"new-password",style:"width:100%;box-sizing:border-box;padding:9px;background:#0d0818;color:#e9e2ff;border:1px solid var(--line);font:inherit"});
+  if(!e2eOK()){ body.append(el("div",{class:"empty",text:"This browser can't do encryption. Update it or try another browser."}),el("div",{class:"row"},back)); return; }
+  if(E2E.state==="ready"){ const bakOld=E2E.hasBak&&E2E.bak&&E2E.bak.fp!==E2E.fp;
+    body.append(el("p",{text:"🔒 Encryption is on for this device."}),el("div",{class:"sub",text:`Your key code: ${E2E.fp.match(/.{4}/g).join("-")}`}),
+      el("p",{},el("strong",{text:!E2E.hasBak?"Key backup: none":bakOld?"Key backup: holds an older key. Replace it.":"Key backup: saved ✓"})),
+      el("p",{class:"sub",text:"A backup lets you read your private messages on another device, or after clearing this browser. It's locked with a passphrase only you know. If you forget it, nobody can recover it, not even the owner."}));
+    const p1=pw("Passphrase (8+ characters)"), p2=pw("Type it again");
+    const bb=el("button",{class:"btn hot",type:"button",text:E2E.hasBak?"Replace backup":"Back up my key",onclick:async()=>{ if(p1.value.length<8){ st.textContent="Use at least 8 characters."; return; } if(p1.value!==p2.value){ st.textContent="The passphrases don't match."; return; }
+      bb.disabled=true; st.textContent="Locking your key…"; try{ await e2eBackup(p1.value); toast("Key backed up.","#43f0a4"); openKeys(); }catch(e){ bb.disabled=false; st.textContent="Backup failed. Try again."; } }});
+    body.append(el("label",{class:"fld"},"Passphrase",p1),el("label",{class:"fld"},"Confirm",p2),el("div",{class:"row"},bb,
+      E2E.hasBak?el("button",{class:"btn",type:"button",text:"Delete backup",onclick:async()=>{ try{ await DB.doc(`data/users/${myId}/keybak`).delete(); E2E.hasBak=false; E2E.bak=null; toast("Backup deleted."); }catch(e){ toast("Couldn't delete it."); } openKeys(); }}):null,back),st);
+    return; }
+  if(E2E.state==="restore"||E2E.state==="other"){
+    body.append(el("p",{text:"Your private messages are locked to another device, or this browser lost its key."}));
+    if(E2E.hasBak){ const p=pw("Your backup passphrase"); p.setAttribute("autocomplete","current-password");
+      const rb=el("button",{class:"btn hot",type:"button",text:"Restore my key",onclick:async()=>{ if(!p.value) return; rb.disabled=true; st.textContent="Unlocking…"; try{ await e2eRestore(p.value); toast("Key restored. Your messages are unlocked.","#43f0a4"); openMessages(); }catch(e){ rb.disabled=false; st.textContent=e.message==="pass"?"Wrong passphrase.":"Couldn't restore. Try again."; } }});
+      p.addEventListener("keydown",e=>{ if(e.key==="Enter") rb.click(); }); body.append(el("label",{class:"fld"},"Passphrase",p),el("div",{class:"row"},rb)); }
+    body.append(el("p",{class:"sub",text:E2E.stale?"Or use this device's own key again. Messages sealed for your other device won't be readable here.":"Or start fresh with a new key on this device. Older encrypted messages won't be readable here, and your other device will need this key (back it up here, then restore it there)."}),
+      el("div",{class:"row"},el("button",{class:"btn",type:"button",text:E2E.stale?"Use this device's key":"Use a new key here",onclick:async e=>{ e.target.disabled=true; try{ if(E2E.stale){ await e2eUse(E2E.stale.jwk,E2E.stale.pub); E2E.stale=null; e2ePublish(); } else await e2eNewKey(); e2eDecryptAll(); e2eSched(); toast("Encryption is on for this device.","#43f0a4"); openKeys(); }catch(err){ e.target.disabled=false; st.textContent="Couldn't set up a key."; } }}),back),st);
+    return; }
+  body.append(el("div",{class:"empty",text:E2E.state==="error"?"Encryption couldn't start. Reload the game and try again.":"Setting up encryption…"}),el("div",{class:"row"},back)); }
 /* ============================================================ MESSAGES (private + group chats) */
 // Each message is delivered as its own copy into every member's private inbox (inbox/<uid>/msgs).
 // Only the inbox owner can read their inbox, so nobody outside a chat can read it.
@@ -15010,10 +15088,10 @@ function msgOK(){ return !!(window.claude&&window.claude.provider==="firebase");
 function startInbox(db){ if(!myId||!msgOK()) return; let first=true;
   db.collection(`inbox/${myId}/msgs`).orderBy("at","desc").limit(400).onSnapshot(sn=>{
     const allIn=sn.docs.map(d=>({id:d.id,...d.data()})).filter(m=>m&&typeof m.by==="string"&&typeof m.chat==="string"&&typeof m.text==="string"&&Number.isFinite(+m.at)); reportsInbox=allIn.filter(m=>m.chat==="__report").map(m=>({...m,at:+m.at}));
-    inbox=allIn.filter(m=>m.chat!=="__report").map(m=>({...m,at:+m.at,text:m.text.slice(0,MSG_LEN)}));
+    inbox=allIn.filter(m=>m.chat!=="__report").map(m=>m.e2e?{...m,at:+m.at,text:e2eText(m),e2eOk:!!(E2E.plain.get(m.id)||{}).ok}:{...m,at:+m.at,text:m.text.slice(0,MSG_LEN)}); e2eDecryptAll();
     resolveNames([...new Set(inbox.flatMap(m=>[m.by,...(Array.isArray(m.members)?m.members:[])]).filter(x=>typeof x==="string"))]);
     if(!first) for(const ch of sn.docChanges()){ if(ch.type!=="added") continue; const m={id:ch.doc.id,...ch.doc.data()}; if(m.chat==="__report"){ if(IS_ADMIN&&Date.now()-(+m.at||0)<120e3) toast("🚩 New player report. Open Admin → Reports.","#ff7a7a"); continue; } if(m.by===myId||m.sys||isBlocked(m.by)||typeof m.text!=="string") continue; if(Date.now()-(+m.at||0)>120e3) continue;
-      if(currentView==="chat"&&msgView===m.chat&&!$("#overlay").hidden) continue; const c=buildChats().find(x=>x.id===m.chat); toast(`💬 ${c?chatTitle(c):nameOf(m.by)}: ${m.text.slice(0,60)}`,"#ff3fa8"); beep(1320,.05); setTimeout(()=>beep(1760,.05),70); }
+      if(currentView==="chat"&&msgView===m.chat&&!$("#overlay").hidden) continue; const c=buildChats().find(x=>x.id===m.chat); toast(m.e2e?`🔒 ${c?chatTitle(c):nameOf(m.by)} sent you a private message`:`💬 ${c?chatTitle(c):nameOf(m.by)}: ${m.text.slice(0,60)}`,"#ff3fa8"); beep(1320,.05); setTimeout(()=>beep(1760,.05),70); }
     first=false; inboxReady=true; updMsgBadge(); refreshMsgViews(); },()=>{ inboxReady=true; }); }
 function buildChats(){ const map=new Map();
   for(const m of inbox){ if(isBlocked(m.by)&&m.by!==myId) continue;
@@ -15036,7 +15114,8 @@ function openMessages(refresh){
   const body=panel("Messages","Private chats and group chats. Only the people in a chat can read it.",refresh); currentView="messages"; msgView=null;
   if(!msgOK()){ body.append(el("div",{class:"empty",text:"Private messages and group chats are on the main game site, where only the people in a chat can read it. Open NEON HARVEST at ls-city.github.io/neon-harvest to message other players."})); return; }
   if(!DB||!myId){ body.append(el("div",{class:"empty",text:"Messages need a signed-in account."})); return; }
-  body.append(el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:"New message",onclick:()=>openPicker(false)}),el("button",{class:"btn",type:"button",text:"New group chat",onclick:()=>openPicker(true)})));
+  body.append(el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:"New message",onclick:()=>openPicker(false)}),el("button",{class:"btn",type:"button",text:"New group chat",onclick:()=>openPicker(true)}),el("button",{class:"btn",type:"button",text:"🔑 Encryption key",onclick:()=>openKeys()})));
+  body.append(el("div",{class:"sub",style:"margin:2px 0 8px"},E2E.state==="ready"?`🔒 Private messages are end-to-end encrypted.${E2E.hasBak?"":" Back up your key so you can read them on other devices."}`:E2E.state==="restore"||E2E.state==="other"?"🔒 Your private messages are locked on this device. Tap 🔑 Encryption key to unlock them.":"🔒 Private messages are end-to-end encrypted."));
   const chats=buildChats().filter(c=>!c.gone);
   if(!inboxReady) body.append(el("div",{class:"empty",text:"Loading your messages…"}));
   else if(!chats.length) body.append(el("div",{class:"empty",text:"No conversations yet. Start one with New message, or tap a player and choose Message."}));
@@ -15083,12 +15162,12 @@ function openDM(other){ if(!other||other===myId) return; const id=dmId(myId,othe
 function renderMsgs(list,c){ const atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<30; list.innerHTML="";
   if(!c.msgs.length) list.append(el("div",{class:"msg sysm",text:c.kind==="dm"?`This is the start of your private chat with ${chatTitle(c)}.`:"Group created. Say hi!"}));
   let prevBy=null; for(const m of c.msgs.slice(-150)){ if(m.sys){ list.append(el("div",{class:"msg sysm",text:m.text})); prevBy=null; continue; }
-    const mine=m.by===myId, b=el("div",{class:"msg"+(mine?" mine":""),title:new Date(m.at).toLocaleString()}); if(!mine&&c.kind==="group"&&m.by!==prevBy) b.append(el("div",{class:"mw",text:nameOf(m.by)})); b.append(el("span",{text:m.text})); list.append(b); prevBy=m.by; }
+    const mine=m.by===myId, b=el("div",{class:"msg"+(mine?" mine":""),title:new Date(m.at).toLocaleString()}); if(!mine&&c.kind==="group"&&m.by!==prevBy) b.append(el("div",{class:"mw",text:nameOf(m.by)})); b.append(el("span",{text:m.text})); if(!mine&&(!m.e2e||m.e2eOk)) b.append(el("button",{class:"msgrep",type:"button",text:"🚩",title:"Report this message","aria-label":"Report this message",style:"margin-left:6px;background:none;border:0;padding:0;cursor:pointer;opacity:.5;font-size:11px;color:inherit",onclick:ev=>{ ev.stopPropagation(); openReport("message",m.by,nameOf(m.by),{quote:String(m.text).slice(0,MSG_LEN),msgAt:m.at,e2e:m.e2e?1:0,chatKind:c.kind}); }})); list.append(b); prevBy=m.by; }
   if(atBottom||list._first!==false){ list.scrollTop=list.scrollHeight; list._first=false; }
   if(c.last) markRead(c.id,c.last.at); }
 function openChat(cid,pend){ const c=buildChats().find(x=>x.id===cid)||pend; if(!c) return openMessages();
   const title=chatTitle(c), others=c.members.filter(x=>x!==myId);
-  const body=panel(title,c.kind==="dm"?"Private chat. Only the two of you can read it.":`Group chat · ${c.members.length} people · only members can read it.`); currentView="chat"; msgView=c.id; msgMembersSig=c.members.join(",")+"|"+(c.name||"")+"|"+!!c.gone;
+  const body=panel(title,c.kind==="dm"?"🔒 Private messages are end-to-end encrypted.":`Group chat · ${c.members.length} people · only members can read it (not end-to-end encrypted).`); currentView="chat"; msgView=c.id; msgMembersSig=c.members.join(",")+"|"+(c.name||"")+"|"+!!c.gone;
   const acts=el("div",{class:"row"},el("button",{class:"btn",type:"button",text:"‹ All messages",onclick:()=>openMessages()}));
   if(c.kind==="group"&&!c.gone){ if(c.members.length<GROUP_MAX) acts.append(el("button",{class:"btn",type:"button",text:"Invite players",onclick:()=>openPicker(true,c.id)}));
     acts.append(el("button",{class:"btn",type:"button",text:"Leave group",onclick:async e=>{ e.target.disabled=true; const members=c.members.filter(x=>x!==myId); await deliver([...c.members],{chat:c.id,members,name:c.name||"",sys:"left",text:`${myName||"Someone"} left the group`}); toast("You left the group."); openMessages(); }})); }
@@ -15099,11 +15178,19 @@ function openChat(cid,pend){ const c=buildChats().find(x=>x.id===cid)||pend; if(
   const list=el("div",{class:"msglist",role:"log","aria-live":"polite"}); body.append(list); renderMsgs(list,c);
   if(c.gone){ body.append(el("div",{class:"empty",text:"You're no longer in this group."})); return; }
   if(c.kind==="dm"&&isBlocked(others[0])){ body.append(el("div",{class:"empty",text:"You blocked this player. Unblock them to chat."})); return; }
+  if(c.kind==="dm"&&others[0]){ const o=others[0], ban=el("div",{class:"sub e2eban",style:"margin:4px 0 6px"}); body.append(ban);
+    const showBan=async()=>{ if(E2E.state!=="ready"){ ban.replaceChildren("🔒 Encryption isn't unlocked on this device. ",el("button",{class:"btn",type:"button",text:"🔑 Unlock",onclick:()=>openKeys()})); return; }
+      const pk=await e2ePeer(o); if(!pk){ ban.textContent=`⚠ ${nameOf(o)} hasn't opened the latest version yet, so messages to them aren't encrypted until they do.`; return; }
+      const code=await e2eSafety(E2E.pub,pk); ban.replaceChildren(`🔒 Only you and ${nameOf(o)} can read these messages. `,el("button",{class:"btn",type:"button",text:"Safety code",onclick:()=>{ ban.textContent=`Safety code: ${code}. Compare it with ${nameOf(o)} (in person or on a call). If it matches on both screens, nobody is in the middle.`; }})); };
+    showBan().catch(()=>{}); }
   const inp=el("input",{id:"dmin",maxlength:String(MSG_LEN),placeholder:c.kind==="dm"?`Message ${title}`:"Message the group",autocomplete:"off","aria-label":"Message"});
   const send=el("button",{class:"btn hot",type:"button",text:"Send"});
   const doSend=async()=>{ const v=inp.value.replace(/\s+/g," ").trim().slice(0,MSG_LEN); if(!v) return; if(Date.now()-lastSendAt<700){ toast("Slow down a little."); return; } lastSendAt=Date.now();
     send.disabled=true; const cur=buildChats().find(x=>x.id===c.id)||c; const members=cur.members.length?cur.members:c.members;
-    const n=await deliver(members,{chat:c.id,members,...(c.kind==="group"?{name:cur.name||c.name||""}:{}),text:v}); send.disabled=false;
+    let payload={chat:c.id,members,...(c.kind==="group"?{name:cur.name||c.name||""}:{}),text:v};
+    if(c.kind==="dm"){ if(E2E.state!=="ready"){ send.disabled=false; toast("Unlock encryption on this device first."); openKeys(); return; }
+      try{ const pk=await e2ePeer(members.find(x=>x!==myId)); if(pk) payload={chat:c.id,members,...await e2eSeal(c.id,v,pk)}; }catch(e){ send.disabled=false; toast("Couldn't encrypt that message. Try again."); return; } }
+    const n=await deliver(members,payload); send.disabled=false;
     if(!n){ toast("Message didn't send. Try again."); return; } inp.value=""; inp.focus(); beep(980,.04); };
   send.onclick=doSend; inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); doSend(); } });
   body.append(el("div",{class:"chatrow"},inp,send)); setTimeout(()=>inp.focus(),30); }
@@ -15145,7 +15232,7 @@ async function flush(){
   try{ localStorage.setItem("nh_save",JSON.stringify(data)); localStorage.setItem("nh_save_uid",myId||""); if(DB&&myId) localStorage.setItem("nh_save_dirty","1"); }catch(e){}
   // nh_save_dirty stays set until the cloud confirms this save, so an unfinished save can be recovered on the next visit.
   if(DB&&myId){ try{ await DB.doc(`data/users/${myId}/save`).set(data); try{ if(JSON.parse(localStorage.getItem("nh_save")||"{}").savedAt===data.savedAt) localStorage.removeItem("nh_save_dirty"); }catch(e){} }catch(e){}
-    const hsPub={off:save.home.off,plants:save.home.plants,clean:save.home.clean}; const sig=JSON.stringify([save.display,save.look,save.name,save.duelWins||0,save.decor,save.voidKills||0,(save.upload||{}).cleared||0,save.room,hsPub,clashCard(),save.arcade||{},(save.t1211&&save.t1211.beat||[]).length,save.hh||null,null,owPub(),arPub(),smPub()]); if(sig!==lastHomeSig){ lastHomeSig=sig; try{ await DB.doc("homes/"+myId).set({display:save.display,look:save.look,name:save.name||"",wins:save.duelWins||0,kills:save.voidKills||0,up:(save.upload||{}).cleared||0,decor:save.decor,room:save.room,hs:hsPub,vibe:homeVibe().v,clash:clashCard(),arc:save.arcade||{},t1211:(save.t1211&&save.t1211.beat||[]).length,hh:cleanHH(save.hh),nf:null,ho:owPub(),ar:arPub(),sm:smPub(),at:Date.now()}); }catch(e){} } }
+    const hsPub={off:save.home.off,plants:save.home.plants,clean:save.home.clean}; const sig=JSON.stringify([save.display,save.look,save.name,save.duelWins||0,save.decor,save.voidKills||0,(save.upload||{}).cleared||0,save.room,hsPub,clashCard(),save.arcade||{},(save.t1211&&save.t1211.beat||[]).length,save.hh||null,null,owPub(),arPub(),smPub(),e2ePubField()]); if(sig!==lastHomeSig){ lastHomeSig=sig; try{ await DB.doc("homes/"+myId).set({display:save.display,look:save.look,name:save.name||"",wins:save.duelWins||0,kills:save.voidKills||0,up:(save.upload||{}).cleared||0,decor:save.decor,room:save.room,hs:hsPub,vibe:homeVibe().v,clash:clashCard(),arc:save.arcade||{},t1211:(save.t1211&&save.t1211.beat||[]).length,hh:cleanHH(save.hh),nf:null,ho:owPub(),ar:arPub(),sm:smPub(),pk:e2ePubField(),at:Date.now()}); }catch(e){} } }
 }
 function sanitizeSave(s){ const d=defaultSave(); if(!s||typeof s!=="object") return d; try{ s=JSON.parse(JSON.stringify(s)); }catch(e){ return d; } const o={...d,...s}; o.credits=+o.credits||0; o.chips=+o.chips||0; o.rp=Math.max(0,+o.rp||0); if(!o.rpDay||typeof o.rpDay!=="object") o.rpDay={d:"",n:0}; o.rpLog=(Array.isArray(s.rpLog)?s.rpLog:[]).filter(e=>e&&isFinite(+e.t)&&isFinite(+e.n)&&+e.n>0).slice(0,40).map(e=>({t:+e.t,n:Math.floor(+e.n),s:String(e.s||"Work").slice(0,40)}));
   o.inv=Object.fromEntries(Object.entries(o.inv||{}).filter(([k,v])=>BY[k]&&v>0).map(([k,v])=>[k,Math.floor(v)])); o.display=Array.from({length:6},(_,i)=>BY[(s.display||[])[i]]?s.display[i]:null);
@@ -16696,7 +16783,7 @@ setInterval(hud,1000);
     db.doc("redeem/"+myId).onSnapshot(s=>{ const d=s.exists?s.data():null; myRedeem={codes:Array.isArray(d&&d.codes)?d.codes.filter(e=>e&&typeof e.code==="string").map(e=>({...e})):[],...(d&&typeof d.month==="string"?{month:d.month,spentc:Math.floor(+d.spentc)||0}:{})}; hud(); Promise.all(myRedeem.codes.map(e=>hashOf(e.code))).then(()=>{ checkRefunds(); refreshSmacked(); }); },()=>{});
     if(IS_ADMIN) db.collection("redeem").onSnapshot(s=>{ allRedeem={}; s.docs.forEach(d=>allRedeem[d.id]=d.data()); resolveNames(Object.keys(allRedeem)); syncSold().then(refreshSmacked); },()=>{});
     for(const field of ["a","b"]) db.collection("duels").where(field,"==",myId).onSnapshot(s=>{ for(const ch of s.docChanges()){ if(ch.type==="removed") continue; const d={id:ch.doc.id,...ch.doc.data()}; if(!GAMES[d.game]||typeof d.a!=="string"||typeof d.b!=="string") continue; duels.set(d.id,d); handleDuel(d); } },()=>{});
-    startInbox(db); watchLand(db);
+    startInbox(db); setTimeout(()=>{ try{ e2eStart(); }catch(e){} },0); watchLand(db);
     giftUnsub=db.collection("gifts").where("to","==",myId).onSnapshot(s=>{ for(const ch of s.docChanges()) if(ch.type==="added") claimGift(ch.doc); },()=>{});
     db.collection("clubstaff").onSnapshot(s=>{ const nx=[null,null,null,null]; s.docs.forEach(d=>{ const m=/^slot([0-3])$/.exec(d.id); if(m) nx[+m[1]]=d.data(); }); clubSlots=nx;
       if(clubSlot>=0){ const mine=nx[clubSlot]; if(!mine||mine.by!==myId){ clubSlot=-1; clearInterval(clubBeat); clubShift=null; clubHolding=null; toast("Your club shift slot was released."); } }
