@@ -83,7 +83,8 @@ canvas.dccsym{vertical-align:-3px;margin-right:4px;display:inline-block}
 #chatlog .logbody .t{color:#6f6494;font-size:10px;margin-right:4px}
 #btnLog{flex:none;padding:6px 9px}
 #btnDex{border-color:#7ceaff;color:#7ceaff;background:rgba(124,234,255,.12);box-shadow:0 0 10px rgba(124,234,255,.45);font-weight:600}
-#btnMsg{position:relative}
+#btnMsg,#btnTown{position:relative}
+#btnTown .badge{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#ffd23f;color:#120c22;font-size:10px;line-height:17px;text-align:center}
 #btnMsg .badge{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--mag);color:#fff;font-size:10px;line-height:17px;text-align:center}
 .msglist{display:flex;flex-direction:column;gap:6px;max-height:min(46vh,380px);overflow-y:auto;padding:6px;border:1px solid var(--line);background:rgba(7,4,15,.6)}
 .msg{max-width:78%;padding:5px 9px;background:#1d1433;border:1px solid var(--line);align-self:flex-start;overflow-wrap:anywhere}
@@ -479,7 +480,7 @@ body:has(#gwin.story) #zkAlert{display:none!important}
 #game.mobile .stats .pill{font-size:12px;padding:0 8px;height:40px;display:inline-flex;align-items:center;gap:4px;flex:none}
 #game.mobile .stats{overflow-x:auto;scrollbar-width:none}#game.mobile .stats::-webkit-scrollbar{display:none}
 #game.mobile #btnMenu{position:sticky;right:0;margin-left:auto;flex:none;z-index:1;background:#0b0716;box-shadow:-8px 0 8px 2px rgba(7,4,15,.9)}
-#game.mobile #btnRole,#game.mobile #btnAdmin,#game.mobile #btnQuests,#game.mobile #btnTravel,#game.mobile #btnChar,#game.mobile #btnHelp,#game.mobile #btnSnd,#game.mobile #btnMusic,#game.mobile #btnIdle{display:none!important}
+#game.mobile #btnTown,#game.mobile #btnRole,#game.mobile #btnAdmin,#game.mobile #btnQuests,#game.mobile #btnTravel,#game.mobile #btnChar,#game.mobile #btnHelp,#game.mobile #btnSnd,#game.mobile #btnMusic,#game.mobile #btnIdle{display:none!important}
 #mstatus,#mquick{display:none}
 #game.mobile #mstatus{display:flex;position:absolute;top:calc(var(--top) + 6px);left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));flex-wrap:wrap;gap:4px;z-index:5;pointer-events:none}
 #game.mobile #mstatus .pill{font-size:11px;height:auto;min-height:24px;padding:3px 8px;background:rgba(11,7,22,.86);display:inline-flex;align-items:center;max-width:100%;white-space:normal;line-height:1.25}
@@ -622,6 +623,7 @@ body:has(#gwin.story) #zkAlert{display:none!important}
       <button class="btn" id="btnDex" type="button" title="Open MyDex" aria-label="Open MyDex">MyDex</button>
       <button class="btn" id="btnBag" type="button">Stash [I]</button>
       <button class="btn" id="btnMsg" type="button">Messages [M]</button>
+      <button class="btn" id="btnTown" type="button" title="Town Life: neighbors, mail, daily finds, Chip Exchange, Home Score, Museum">🏡 Town Life</button>
       <button class="btn" id="btnTravel" type="button" title="Fast travel anywhere (T)">Fast Travel [T]</button>
       <button class="btn" id="btnQuests" type="button" title="Story quests (Q)">Quests [Q]</button>
       <button class="btn" id="btnExit" type="button" title="Harvest Moon: a detective horror story">🌕 Harvest Moon</button>
@@ -4256,7 +4258,7 @@ const SCENES={
   zerocool:{w:2600, spawn:220},
 };
 // hotspots: x center, half-width, label, act
-function hotspots(sc){ const base=[...(hotspotsBase(sc)||[]),...rpmHot(sc),...bytesHot(sc),...zkHot(sc),...dzHot(sc)]; let npcH=[]; try{ npcH=npcHotspots(sc); }catch(e){} return [...npcH.filter(h=>h.npc.vx),...base,...npcH.filter(h=>!h.npc.vx)]; }
+function hotspots(sc){ const base=[...(hotspotsBase(sc)||[]),...rpmHot(sc),...cozyHot(sc),...bytesHot(sc),...zkHot(sc),...dzHot(sc)]; let npcH=[]; try{ npcH=npcHotspots(sc); }catch(e){} return [...npcH.filter(h=>h.npc.vx),...base,...npcH.filter(h=>!h.npc.vx)]; }
 /* ============================================================ RP EXCHANGE MACHINES: trade credits for Reward Points */
 const RPM_COST=4000, RPM_GET=50, RPM_MAX=10;
 const RPM_SPOTS={street:{x:2150,n:"Sector 9"},byte:{x:2170,n:"Byte Market"},grid:{x:2000,n:"The Grid"},smacked:{x:1185,n:"Smacked Shop"}};
@@ -4731,7 +4733,7 @@ function stepInner(now){
 function render(){
   let _dzs=[0,0]; try{ _dzs=dzShake(); }catch(e){} ctx.setTransform(scale,0,0,scale,-camX*scale+_dzs[0]*scale,_dzs[1]*scale);
   if(me.scene==="street"){ drawStreet(T); drawSimEntrance(T); } else if(me.scene==="simcity") drawSim(T); else if(me.scene==="zerocool") drawZeroCool(T); else if(me.scene==="bar") drawBar(T); else if(me.scene==="byte") drawByte(T); else if(me.scene==="grid") drawGrid(T); else if(me.scene==="smacked") drawSmacked(T); else if(me.scene==="neonrow") drawRow(T); else if(me.scene==="line") drawLine(T); else if(me.scene==="datasim") drawDsim(T); else if(me.scene==="hhomes") drawHHomes(T); else if(me.scene==="hhfloor") drawHHFloor(T); else if(me.scene==="dexhub") drawDex(T); else if(me.scene==="cyberbuys") drawCbStore(T); else if(me.scene==="club") drawClub(T); else if(me.scene==="void") drawVoid(T); else if(me.scene==="den") drawDen(T); else if(me.scene==="rowin") drawRowIn(T); else if(me.scene==="linx") drawLinx(T); else if(me.scene==="vip") drawVip(T); else if(me.scene==="assembly") drawAssembly(T); else if(me.scene==="ascend") drawStarShow(T); else if(me.scene==="clash") drawClash(T); else if(me.scene==="civic") drawCivic(T); else if(me.scene==="prison") drawPrison(T); else if(me.scene==="streamdome") drawStreamDome(T); else if(me.scene==="racers") drawCarDisplay(T); else if(me.scene==="anon") drawAnonHub(T); else if(me.scene==="arena") drawArenaHub(T); else if(me.scene==="outskirts") drawOwGate(T); else if(me.scene==="wilds") drawOwWildsBg(T); else drawHome(T); try{ drawCityProps(T); }catch(e){} if(me.scene==="bar"||me.scene==="club") drawVipDoors(T);
-  drawRPMachines(T);
+  drawRPMachines(T); try{ drawCozy(T); }catch(e){}
   try{ const _st=dzOn(); if(_st&&_st.k==="kaiju"&&WX_OUT.includes(me.scene)) drawKaijuBack(_st,T,ctx,camX); }catch(e){}
   drawBytesTerminals(T);
   // hotspot marker
@@ -6246,7 +6248,8 @@ function stallStock(i){
   return [];
 }
 function repoWanted(){ const r=seeded(hourSeed()*31+5); return [...new Set(PARTS.slice().sort(()=>r()-.5).map(p=>p.t))].slice(0,3); }
-function sellPrice(i,id){ const st=STALLS[i], it=BY[id]; if(!it) return 0;
+function sellPrice(i,id){ const p=sellPrice0(i,id), it=BY[id]; try{ if(p>0&&it&&it.t===cozyHotType()) return p*2; }catch(e){} return p; }
+function sellPrice0(i,id){ const st=STALLS[i], it=BY[id]; if(!it) return 0;
   if(st.wanted) return Math.round(it.v*(it.t!=="build"&&it.t!=="drink"&&it.t!=="food"&&repoWanted().includes(it.t)?1.6:1));
   if(st.builds) return it.t==="build"?Math.round(it.v*st.buyMult):0;
   if(st.types) return st.types.includes(it.t)?Math.round(it.v*st.buyMult):0;
@@ -7392,7 +7395,7 @@ async function redeemItem(it,btn){
   const code=genCode(), month=monthKey(), cents=fresh.cents, spentc=monthSpentC()+cents;
   const entry={code,item:fresh.id,title:fresh.title,price,cur:"rp",cents,at:Date.now()};
   const codes=[...(myRedeem.codes||[]),entry].slice(-100);
-  try{ await DB.doc("redeem/"+myId).set({name:myName||"Runner",codes,month,spentc}); myRedeem={...myRedeem,codes,month,spentc}; await hashOf(code); }
+  try{ await DB.doc("redeem/"+myId).set({name:myName||"Runner",codes,month,spentc}); myRedeem={...myRedeem,codes,month,spentc}; await hashOf(code); try{ cozyMail("Smacked Shop",`Your pickup code: ${code}`,`You redeemed ${fresh.title}. Show this code at Smacked Shop to pick it up: ${code}\n\nIt's also saved under Smacked Shop → My pickup codes.`); persist(); }catch(_){} }
   catch(e){ save.rp+=price; persist(); toast(e&&/permission/i.test(String(e.code||e.message||""))?"Redemption refused: it needs an active membership and room in your monthly reward limit. You weren't charged.":"The redemption didn't go through. You weren't charged."); btn.disabled=false; return; }
   beep(1200,.08); setTimeout(()=>beep(1600,.12),90); emote("cheer");
   const body=panel("Redeemed!","Show this code at Smacked Shop to pick up your item. It's also saved under My pickup codes."); currentView=null;
@@ -12444,6 +12447,7 @@ function bearBody(B,st,C,lift){ const R=B.R, h=lift||0;
 // --- Smacked Shop: the Digital tab
 function digitalView(body){ const ok=canRedeem(); body.append(el("div",{class:"detail",style:"border-color:#cf72ff"},el("div",{class:"info"},el("strong",{text:"Neo Anime Drop · Digital rewards"}),el("span",{text:"Original anime-style clothes, companions and effects, made for NEON HARVEST. Redeem with RP and it's yours instantly: no pickup code, and it doesn't count toward your monthly reward limit."}),
     el("span",{class:"sub",text:ok?`You have ${Math.floor(+save.rp||0).toLocaleString()} RP.${save.digiFree!==monthKey()?" Your free monthly item is ready: open any item to claim it.":" You've claimed this month's free item."}`:"Members redeem digital rewards with RP and get one free each month. You can try anything on in Character first."}))));
+  try{ const pool=DIGI.filter(x=>digiOn(x)&&!digiOwned(x)); if(pool.length){ const pk=pool[Math.floor(cozyDayR("pick")()*pool.length)], i=digiIndex(pk); body.append(el("strong",{text:"⭐ Today's pick"}),el("div",{class:"grid wgrid"},el("button",{class:"card",type:"button",style:"border-color:#ffd23f",onclick:()=>digiConfirm(pk)},lookCanvas(digiPrev(pk,i),64),el("div",{class:"nm",text:pk.n}),el("div",{class:"meta"},el("span",{style:"color:#ffd23f",text:`${digiPrice(pk).toLocaleString()} RP · new pick every day`}))))); } }catch(e){}
   for(const grp of ["Cache Beasts","Mech Suits","Tiny Mechs","Legends","Cyber Bears","Spirit-Bound","Clothes","Companions","Effects"]){ body.append(el("strong",{text:grp}));
     const g=el("div",{class:"grid wgrid"}); const list=DIGI.filter(x=>x.g===grp&&(digiOn(x)||digiOwned(x)||IS_ADMIN)); if(!list.length){ body.lastChild.remove(); continue; } for(const d of list){ const i=digiIndex(d), own=digiOwned(d); const look=digiPrev(d,i); const cv=lookCanvas(look,64);
       const c=el("button",{class:"card",type:"button",onclick:()=>digiConfirm(d)},cv,el("div",{class:"nm",text:d.n}),el("div",{class:"meta"},el("span",{class:own?"r-uncommon":"",style:own?"":"color:#cf72ff",text:own?"Owned":`${digiPrice(d).toLocaleString()} RP`}),!digiOn(d)?el("span",{class:"r-epic",text:"Hidden"}):null));
@@ -15274,6 +15278,7 @@ function openChat(cid,pend){ const c=buildChats().find(x=>x.id===cid)||pend; if(
   body.append(el("div",{class:"chatrow"},inp,send)); setTimeout(()=>inp.focus(),30); }
 $("#btnMsg").addEventListener("click",()=>openMessages());
 $("#btnDex").addEventListener("click",()=>openMyDex());
+$("#btnTown").addEventListener("click",()=>{ beep(700,.05); openTown(); });
 $("#prompt").addEventListener("click",()=>{ if(nearHot&&$("#overlay").hidden) useHot(); });
 $("#btnMenu").addEventListener("click",()=>openMobileMenu());
 $("#btnMusic").addEventListener("click",()=>{ beep(700,.05); openMusic(); });
@@ -15283,7 +15288,7 @@ function openMobileMenu(){ const body=panel("Menu",`${myName||"Runner"} · ${sce
   const un=typeof unreadTotal==="function"?unreadTotal():0;
   body.append(el("div",{class:"mmenu"},
     mk("👤","Character",()=>{ tryOn=null; openWardrobe("name"); }), mk("🎒","Stash",()=>openStash()), mk("💠","Reward Points",()=>openRP()), mk("🎮","Game consoles",()=>openConsoles()),
-    mk("💬",un?`Messages (${un})`:"Messages",()=>openMessages()), mk("🟢","Who's online",()=>openOnline()),
+    mk("💬",un?`Messages (${un})`:"Messages",()=>openMessages()), mk("🏡",cozyUnread()?`Town Life (${cozyUnread()} mail)`:"Town Life",()=>openTown(),cozyUnread()?"hot":""), mk("🟢","Who's online",()=>openOnline()),
     mk("📜","Chat log",()=>{ closePanel(); chatOpen=true; renderChatLog(true); }), mk("❓","How to Play",()=>openGuide()),
     mk(soundOn?"🔊":"🔇",soundOn?"Sound: on":"Sound: off",()=>{ $("#btnSnd").click(); openMobileMenu(); }), mk("🎵","Music",()=>openMusic()), mk("🤖",IDLE?"Idle (running)":"Idle",()=>openIdle(),IDLE?"hot":""),
     mk("📱","App view",()=>{ closePanel(); appSet(true); },"hot"), mk("🚇","Fast travel",()=>openFastTravel()), mk("🐾","Companion",()=>openCompanion()), mk("🎨",NEON_ART?"Art style: Neon":"Art style: Classic",()=>{ setNeonArt(!NEON_ART); openMobileMenu(); }), mk("📇","MyDex",()=>openMyDex()), mk("🎭","Role",()=>openRoleMenu()), mk("📜","Quests",()=>openQuestLog()),...(IS_ADMIN?[mk("🛡️","Admin panel",()=>openAdmin(),"hot")]:[])));
@@ -15400,6 +15405,251 @@ for(const f of CACHE_FORMS){ const B=CACHE_BY[f.base]; if(!B) continue; const b=
   const di=DIGI.findIndex(x=>x.k==="pet"&&x.n===f.base), last=DIGI.reduce((a,x,i)=>x.k==="pet"&&(x.n===f.base||x.formOf===f.base)?i:a,di);
   DIGI.splice(last+1,0,{k:"pet",n:f.n,rp:f.rp,g:"Cache Beasts",cache:1,formOf:f.base,d:`${f.d} ${B.type} type, same powers as ${f.base}.`});
   WARD.pet.opts.push([f.n,500,"smk"]); PETS[f.n]=B.info; PET_ART[f.n]=(c,dir,t,o)=>drawCacheBeast(c,f.n,dir,t,o); PET_GROUND.push(f.n); PET_EMO[f.n]="🐉"; }
+/* ============================================================ TOWN LIFE: the cozy daily side of NEON HARVEST
+   Animal Crossing-style rhythm on a real clock, built on what the city already has:
+   - Neighbors: 6 residents of the living city live next to you, remember you (save.rel), ask favors and write letters
+   - Mailbox: letters from neighbors, the Harvest Homes Association, the museum, events and your Smacked Shop pickup codes
+   - Today: daily finds hidden around the city (data cache, money pipe, gutter scrap), today's hot item, night market, seasonal events
+   - Chip Exchange: buy Neon Sprouts on Sunday, sell them Monday to Saturday while the price moves twice a day
+   - Home Score: a weekly rating of your apartment with rewards and a leaderboard
+   - Data Museum: donate parts, fossil drives and art; collect beasts; finish wings for rewards
+   Everything lives in save.cozy. Real-life rewards (RP) are small, members-only and count toward the normal daily RP limit. */
+var COZY_NB_N=6;
+const FOSSILS=[["fd_floppy","3.5\" Floppy Disk","1.44 MB of somebody's homework."],["fd_zip","ZIP Disk","Clicked once. Never again."],["fd_tape","Data Cassette","A whole video game on a music tape."],["fd_punch","Punch Card","Programs used to be made of holes."],
+ ["fd_vhs","VHS Tape","Be kind, rewind."],["fd_cart","Game Cartridge","Blow on it first."],["fd_pager","Pager","Someone needed you, urgently, in 1996."],["fd_brick","Brick Phone","Heavy enough to build a wall."],["fd_crt","Mini CRT Tube","Still warm, somehow."],
+ ["fd_mouse","Ball Mouse","The ball is missing. It's always missing."],["fd_modem","Dial-up Modem","Screams when you touch it."],["fd_cd","Burned CD","Labeled 'mix 4 summer' in marker."],["fd_pda","PDA Stylus Pad","The future, as seen in 2002."],
+ ["fd_mp3","Click-Wheel Player","1,000 songs in your pocket."],["fd_slide","Slide Phone","Snap it shut to hang up."],["fd_ink","Inkjet Cartridge","Worth more than gold."],["fd_jack","Phone Jack","The internet used to come from the wall."],
+ ["fd_vacuum","Vacuum Tube","Glows like a tiny lantern."],["fd_relay","Relay Switch","The first computers went click-clack."],["fd_core","Core Memory Plane","Hand-woven memory, one bit at a time."]];
+const FOS_BY=Object.fromEntries(FOSSILS.map(([id,n,d])=>[id,{id,n,d}]));
+const COZY_TYPES=["cpu","gpu","ram","ssd","psu","fan","mobo","chip","screen","cam","batt","hdd"].filter(t=>PARTS.some(p=>p.t===t));
+const COZY_FIND_SC=["street","byte","grid","hhomes","neonrow","civic"].filter(s=>SCENES[s]);
+const NB_LIKES={barista:["drink","food"],bartender:["drink","food"],courier:["batt","cam"],guard:["cam","screen"],nurse:["batt","food"],vendor:["chip","ram"],dj:["screen","cam"],mechanic:["psu","fan","mobo"],
+ clerk:["ssd","hdd"],coder:["cpu","gpu","chip"],shopkeeper:["ram","ssd"],usher:["screen","cam"],locksmith:["chip","mobo"]};
+function cozy(){ let z=save.cozy; if(!z||typeof z!=="object") z=save.cozy={};
+  if(!Array.isArray(z.nb)) z.nb=[]; if(!Array.isArray(z.mail)) z.mail=[]; for(const k of ["talk","gift","fos","musRw","best","seen"]) if(!z[k]||typeof z[k]!=="object"||Array.isArray(z[k])) z[k]={};
+  if(!z.mus||typeof z.mus!=="object") z.mus={}; for(const k of ["parts","art","fos"]) if(!Array.isArray(z.mus[k])) z.mus[k]=[];
+  if(!z.finds||typeof z.finds!=="object") z.finds={d:"",got:[]}; if(!Array.isArray(z.finds.got)) z.finds.got=[];
+  if(!z.sx||typeof z.sx!=="object") z.sx={wk:"",qty:0,buy:0,spent:0}; if(!z.hs||typeof z.hs!=="object") z.hs={wk:"",got:""}; return z; }
+// ---- clock helpers (the player's own local time, like Animal Crossing)
+function cozySun(d){ d=d||new Date(); const s=new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay()); return s; }
+function cozyWeek(d){ const s=cozySun(d); return s.getFullYear()+"-"+(s.getMonth()+1)+"-"+s.getDate(); }
+function cozySeed(k){ return seeded(hashNum((myId||"me")+"|"+k)*7919+hashNum(k)); }
+function cozyDayR(tag){ return cozySeed(dayKey()+"|"+tag); }
+function cozyNight(){ const h=new Date().getHours(); return h>=20||h<2; }
+// ---- seasonal events, by the real date
+const COZY_EVENTS=[
+ {id:"newcycle",n:"New Cycle Fireworks",ic:"🎆",col:["#ffd23f","#ff3fa8","#22e8ff"],on:d=>d.getMonth()===0&&d.getDate()<=3,d:"Fireworks over Sector 9 to start the year."},
+ {id:"heart",n:"Heartbeat Week",ic:"💗",col:["#ff3fa8","#ff8ad8","#ffffff"],on:d=>d.getMonth()===1&&d.getDate()>=7&&d.getDate()<=14,d:"The city glows pink. Gifts to neighbors count double."},
+ {id:"bloom",n:"Bloom Fest",ic:"🌸",col:["#ffb3dc","#43f0a4","#fff6c8"],on:d=>(d.getMonth()===2&&d.getDate()>=20)||(d.getMonth()===3&&d.getDate()<=10),d:"Neon blossoms on every street."},
+ {id:"heat",n:"Heatwave Nights",ic:"🔥",col:["#ff6a3d","#ffd23f","#ff3fa8"],on:d=>d.getMonth()===6||(d.getMonth()===7&&d.getDate()<=15),d:"Hot nights, open markets. The night market stays open until 4 AM."},
+ {id:"halloween",n:"Neon Halloween",ic:"🎃",col:["#ff8a2a","#b06bff","#a6ff3a"],on:d=>d.getMonth()===9&&d.getDate()>=15,d:"Spooky lights and extra data caches buried around town."},
+ {id:"winter",n:"Winter Sleet Fest",ic:"❄️",col:["#bfefff","#22e8ff","#ff3fa8"],on:d=>d.getMonth()===11,d:"String lights over the streets and a gift in your mailbox every day."}];
+function cozyEvent(){ const d=new Date(); return COZY_EVENTS.find(e=>e.on(d))||null; }
+// ---- mail
+function cozyMail(from,subj,body,gift){ const z=cozy(); z.mail.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),from:String(from).slice(0,40),subj:String(subj).slice(0,80),body:String(body).slice(0,600),at:Date.now(),gift:gift||null,read:0,got:0});
+  while(z.mail.length>50){ const i=z.mail.map(m=>m.read&&(!m.gift||m.got)).lastIndexOf(true); z.mail.splice(i>=0?i:z.mail.length-1,1); } cozyBadge(); }
+function cozyUnread(){ try{ return cozy().mail.filter(m=>!m.read).length; }catch(e){ return 0; } }
+function cozyBadge(){ const b=$("#btnTown"); if(!b) return; const n=cozyUnread(); let bd=b.querySelector(".badge"); if(n>0){ if(!bd){ bd=el("span",{class:"badge"}); b.append(bd); } bd.textContent=n>9?"9+":String(n); } else if(bd) bd.remove(); }
+function giftText(g){ if(!g) return ""; const p=[]; if(g.cr) p.push(`₵${g.cr}`); if(g.item&&BY[g.item]) p.push(BY[g.item].n); if(g.fos&&FOS_BY[g.fos]) p.push(FOS_BY[g.fos].n); if(g.rp) p.push(`${g.rp} RP (members)`); return p.join(" + "); }
+function cozyTake(m){ if(!m.gift||m.got) return; const g=m.gift; m.got=1; let rp=0;
+  if(g.cr){ save.credits+=g.cr; } if(g.item&&BY[g.item]) addItem(g.item); if(g.fos&&FOS_BY[g.fos]){ const z=cozy(); z.fos[g.fos]=(z.fos[g.fos]||0)+1; }
+  if(g.rp){ rp=earnRP(g.rp,m.from); } persist(); hud(); beep(1100,.06); setTimeout(()=>beep(1500,.08),80);
+  toast(`Got ${giftText({...g,rp:rp||0})||"your gift"}${g.rp&&!rp?" (RP is for members)":""}.`,"#43f0a4"); }
+// ---- neighbors
+function cozyNb(){ const z=cozy(), wk=cozyWeek(); let changed=false;
+  const valid=z.nb.filter(id=>LIFE_R.some(R=>R.id===id)); if(valid.length!==z.nb.length){ z.nb=valid; changed=true; }
+  if(z.nb.length<COZY_NB_N){ const r=cozySeed("nb0"), pool=LIFE_R.map(R=>R.id).filter(id=>!z.nb.includes(id)); while(z.nb.length<COZY_NB_N&&pool.length) z.nb.push(pool.splice(Math.floor(r()*pool.length),1)[0]); z.nbWk=wk; changed=true;
+    if(!z.welcomed){ z.welcomed=1; cozyMail("Harvest Homes Association","Welcome to Harvest Homes!",`Welcome to the neighborhood, ${myName||"runner"}! Six neighbors live on your floor: ${z.nb.map(id=>cozyR(id).name).join(", ")}. Say hi, help them out, and check your mailbox. Every day there are little things hidden around the city for you to find. Tap 🏡 Town Life to see today's list.`,{cr:200}); } }
+  else if(z.nbWk!==wk){ z.nbWk=wk; // one neighbor who isn't close to you moves out each week, and someone new moves in
+    const leave=z.nb.filter(id=>relOf(id)<5).sort((a,b)=>relOf(a)-relOf(b))[0];
+    if(leave&&cozySeed("move"+wk)()<.7){ const L=cozyR(leave), pool=LIFE_R.map(R=>R.id).filter(id=>!z.nb.includes(id)), nw=pool[Math.floor(cozySeed("in"+wk)()*pool.length)];
+      if(nw){ z.nb[z.nb.indexOf(leave)]=nw; const N=cozyR(nw); cozyMail(L.name,"Moving out",`Hey ${myName||"neighbor"}, I'm moving to a new place across town this week. Thanks for being a good neighbor. See you around the city!`);
+        cozyMail("Harvest Homes Association","New neighbor!",`${N.name} just moved in on your floor. ${N.bio} Stop by and say hi!`); } } changed=true; }
+  if(changed) persist(); return z.nb.map(cozyR); }
+function cozyR(id){ return LIFE_R.find(R=>R.id===id); }
+function nbLikes(R){ return NB_LIKES[R.job]||["chip"]; }
+function nbLine(R){ const rl=relOf(R.id), me1=myName||"runner", pool=[...(LIFE_JOBLINES[R.job]||[]),
+   `I'm ${(lifeAct(R,Date.now()).l||"just around")}. Come find me!`,`You know what I like? ${nbLikes(R).map(t=>TYPE_N[t]||t).join(" and ")}. Just saying.`,
+   rl>=5?`${me1}! Best neighbor on the floor, honestly.`:rl>=2?`Good to see you, ${me1}.`:"Oh, hey. You're the new runner, right?",
+   R.bio, cozyEvent()?`Are you going to ${cozyEvent().n}? I love it.`:"Quiet week in Sector 9.", cozyNight()?"Can't sleep. The city's too pretty at night.":"Beautiful day for a walk."];
+  return pool[Math.floor(Math.random()*pool.length)]; }
+function nbTalk(R){ const z=cozy(), d=dayKey(); const first=z.talk[R.id]!==d; z.talk[R.id]=d; if(first){ relAdd(R.id,1); cozyBestCheck(R); } persist(); toast(`${R.name}: “${nbLine(R)}”${first?" (+1 friendship)":""}`,"#ff9ad5"); beep(880,.04); }
+function nbGift(R,id){ const z=cozy(), d=dayKey(), it=BY[id]; if(!it||!hasItem(id)) return; if(z.gift[R.id]===d){ toast(`You already gave ${R.name} a gift today.`); return; }
+  addItem(id,-1); z.gift[R.id]=d; const liked=nbLikes(R).includes(it.t), ev=cozyEvent(), amt=(liked?2:1)*(ev&&ev.id==="heart"?2:1)+(it.r==="epic"||it.r==="rare"?1:0);
+  relAdd(R.id,amt); cozyBestCheck(R); persist(); toast(`${R.name}: “${liked?"Oh wow, I love these!":"Aw, thank you!"}” (+${amt} friendship)`,"#ff9ad5"); beep(1200,.06);
+  if(Math.random()<.5) z.thanks=[...(z.thanks||[]).slice(-5),{id:R.id,it:it.n,d}]; }
+function nbFavor(){ const z=cozy(), d=dayKey(); if(!z.favor||z.favor.d!==d){ const nb=z.nb, r=cozyDayR("favor"); if(!nb.length) return null; const R=cozyR(nb[Math.floor(r()*nb.length)]);
+    const likes=nbLikes(R).filter(t=>COZY_TYPES.includes(t)), t=likes.length&&r()<.6?likes[Math.floor(r()*likes.length)]:COZY_TYPES[Math.floor(r()*COZY_TYPES.length)];
+    z.favor={d,id:R.id,t,n:1+Math.floor(r()*2),done:0}; persist(); } return z.favor; }
+function invOfType(t){ return invList().filter(([id])=>BY[id]&&BY[id].t===t); }
+function nbFavorDo(){ const F=nbFavor(); if(!F||F.done) return; const R=cozyR(F.id); let need=F.n, val=0; const have=invOfType(F.t).sort((a,b)=>BY[a[0]].v-BY[b[0]].v);
+  if(have.reduce((a,[,n])=>a+n,0)<need){ toast(`You need ${F.n} × ${TYPE_N[F.t]||F.t}. Check Byte Market or dig for scrap.`); return; }
+  for(const [id,n] of have){ const k=Math.min(n,need); addItem(id,-k); val+=BY[id].v*k; need-=k; if(!need) break; }
+  F.done=1; const cr=Math.round(80+val*1.5); save.credits+=cr; relAdd(R.id,2); cozyBestCheck(R); const rp=earnRP(10,"Neighbor favor");
+  cozyMail(R.name,"Thank you!!",`You really came through for me today, ${myName||"neighbor"}. I owe you one. Here's a little something.`,null);
+  persist(); hud(); toast(`${R.name} paid you ₵${cr}${rp?` and ${rp} RP`:""}! (+2 friendship)`,"#43f0a4"); beep(1300,.08); }
+function cozyBestCheck(R){ const z=cozy(); if(relOf(R.id)>=8&&!z.best[R.id]){ z.best[R.id]=1; const it=rollItem(.6);
+  cozyMail(R.name,"For my best friend",`${myName||"Hey"}, you've been the best neighbor I've ever had. I saved this for you. Don't tell the others. 💜`,{cr:500,item:it,rp:25}); toast(`📬 ${R.name} sent you a special letter!`,"#ff9ad5"); } }
+// ---- daily: finds, letters, event gift
+function cozyFinds(){ const z=cozy(), d=dayKey(); if(z.finds.d!==d) z.finds={d,got:[]};
+  const r=cozyDayR("finds"), sc=()=>COZY_FIND_SC[Math.floor(r()*COZY_FIND_SC.length)], x=s=>Math.round(500+r()*((SCENES[s]||{w:3000}).w-1000));
+  const L=[]; const add=(id,k,s)=>L.push({id,k,sc:s,x:x(s),y:LANE.top+12+r()*(LANE.bot-LANE.top-24)});
+  add("cache","cache",sc()); add("pipe","pipe",sc()); for(let i=0;i<3;i++) add("scrap"+i,"scrap",sc());
+  const ev=cozyEvent(); if(ev&&ev.id==="halloween") add("cache2","cache",sc());
+  return L.map(f=>({...f,got:z.finds.got.includes(f.id)})); }
+const FIND_N={cache:"Glowing data cache",pipe:"Money pipe",scrap:"Gutter scrap"};
+function cozyFind(f){ const z=cozy(); if(z.finds.d!==dayKey()||z.finds.got.includes(f.id)) return; z.finds.got.push(f.id); let msg="";
+  if(f.k==="cache"){ const left=FOSSILS.filter(([id])=>!z.mus.fos.includes(id)&&!z.fos[id]), pick=(left.length&&Math.random()<.7?left:FOSSILS)[Math.floor(Math.random()*(left.length&&Math.random()<.7?left:FOSSILS).length)];
+    z.fos[pick[0]]=(z.fos[pick[0]]||0)+1; const rp=earnRP(5,"Data cache"); msg=`Dug up a fossil drive: ${pick[1]}!${rp?` +${rp} RP`:""} Take it to the Data Museum.`; questEvent("cozy_find"); }
+  else if(f.k==="pipe"){ const cr=Math.round(300+Math.random()*700); save.credits+=cr; msg=`The money pipe coughed up ₵${cr}!`; }
+  else { const id=rollItem(.1); addItem(id); msg=`Found ${BY[id].n} in the gutter.`; }
+  persist(); hud(); toast(`✨ ${msg}`,"#22e8ff"); beep(1250,.05); setTimeout(()=>beep(1650,.07),70); try{ emote("cheer"); }catch(e){} }
+function cozyHot(sc){ let out=[]; try{ if(!save||!myId&&!save.name) return out; for(const f of cozyFinds()) if(f.sc===sc&&!f.got) out.push({x:f.x,hw:46,label:f.k==="cache"?"Dig up the glowing data cache":f.k==="pipe"?"Tap the money pipe":"Pick up the gutter scrap",act:()=>cozyFind(f)}); }catch(e){}
+  if(sc==="byte"){ out.push({x:SX_X,hw:55,label:"Chip Exchange: Neon Sprouts",act:()=>openTown("sx")}); if(cozyNight()||((cozyEvent()||{}).id==="heat"&&new Date().getHours()<4)) out.push({x:NM_X,hw:50,label:"Night Market (after dark)",act:()=>openNightMarket()}); }
+  if(sc==="street") out.push({x:470,hw:40,label:"📬 Mailbox",act:()=>openTown("mail")});
+  return out; }
+var SX_X=4790, NM_X=330;
+function cozyDaily(){ if(!save||SAVE_LOCK) return; const z=cozy(), d=dayKey(); try{ cozyNb(); }catch(e){} if(z.day===d) return; z.day=d;
+  // a letter from a friendly neighbor
+  const fr=z.nb.map(cozyR).filter(R=>R&&relOf(R.id)>=2); if(fr.length){ const R=fr[Math.floor(Math.random()*fr.length)], g=Math.random()<.45?(Math.random()<.5?{cr:20+Math.floor(Math.random()*61)}:{item:rollItem(0)}):null;
+    const lines=[`Saw you around ${sceneName(COZY_FIND_SC[Math.floor(Math.random()*COZY_FIND_SC.length)])} yesterday. You looked busy! Don't forget to take a break.`,`I tried making something new at work today. It was a disaster. Ha! Anyway, hope your rooftop's printing well.`,
+      `Did you hear? Someone found a data cache right outside my window. This city is full of surprises.`,`I've been collecting ${TYPE_N[nbLikes(R)[0]]||"stuff"}s lately. If you ever have an extra one...`,`Just wanted to say hi. That's it. Hi!`];
+    cozyMail(R.name,["Hey neighbor!","Quick note","Thinking of you","Hi!!"][Math.floor(Math.random()*4)],lines[Math.floor(Math.random()*lines.length)],g); }
+  for(const th of (z.thanks||[])) if(th.d!==d){ const R=cozyR(th.id); if(R) cozyMail(R.name,"Thanks for the gift",`I'm still smiling about the ${th.it} you gave me. Here's a little something back!`,{cr:30+Math.floor(Math.random()*50)}); } z.thanks=(z.thanks||[]).filter(th=>th.d===d);
+  const ev=cozyEvent(); if(ev){ if(z.evSeen!==ev.id+new Date().getFullYear()){ z.evSeen=ev.id+new Date().getFullYear(); cozyMail("City of Sector 9",`${ev.ic} ${ev.n} has started!`,ev.d+" Check 🏡 Town Life every day while it's on."); }
+    if(ev.id==="winter"||ev.id==="newcycle") cozyMail("Winter Sleet Fest","❄️ Today's festival gift","A little warmth for a cold night. Happy holidays from Sector 9!",{cr:150,item:rollItem(.2)}); }
+  if(new Date().getDay()===0) cozyMail("Chip Exchange","🌱 Neon Sprouts are in!","Sunday only: buy Neon Sprouts at the Chip Exchange in Byte Market. Sell them Monday to Saturday when the price is right. They spoil next Sunday!");
+  persist(); cozyBadge(); }
+// ---- hot item and night market
+function cozyHotType(){ const r=cozyDayR("hot"); return COZY_TYPES[Math.floor(r()*COZY_TYPES.length)]; }
+function openNightMarket(){ const body=panel("🌙 Night Market","Kip's after-hours stall. Rare parts, tonight only. Open 8 PM to 2 AM your time."); currentView="nightmkt";
+  if(!(cozyNight()||((cozyEvent()||{}).id==="heat"&&new Date().getHours()<4))){ body.append(el("div",{class:"empty",text:"The stall is closed. Come back after 8 PM."})); return; }
+  const r=cozyDayR("night"), pool=PARTS.filter(p=>p.r==="rare"||p.r==="epic"), z=cozy(); const L=[]; while(L.length<3&&pool.length) L.push(pool.splice(Math.floor(r()*pool.length),1)[0]);
+  const g=el("div",{class:"grid"}); z.nm=z.nm&&z.nm.d===dayKey()?z.nm:{d:dayKey(),b:[]};
+  for(const p of L){ const pr=Math.round(p.v*1.15), sold=z.nm.b.includes(p.id); g.append(itemCard(p.id,1,sold?"Sold to you":`₵${pr}`,()=>{ if(sold) return; if(save.credits<pr){ toast(`You need ₵${pr-Math.floor(save.credits)} more.`); return; } save.credits-=pr; addItem(p.id); z.nm.b.push(p.id); persist(); hud(); toast(`Bought ${p.n}.`,"#43f0a4"); beep(1000,.06); openNightMarket(); })); }
+  body.append(g,el("p",{class:"sub",text:"New stock every night. One of each per night."})); }
+// ---- Chip Exchange (Neon Sprouts)
+function sxPrices(wk){ const r=cozySeed("sx"+wk), base=90+Math.floor(r()*21), pat=Math.floor(r()*4), P=[]; const rr=(a,b)=>a+r()*(b-a);
+  if(pat===0){ for(let i=0;i<12;i++) P.push(base*rr(.6,1.4)); }
+  else if(pat===1){ let m=rr(.85,.92); for(let i=0;i<12;i++){ P.push(base*m); m-=rr(.03,.05); } }
+  else { const k=1+Math.floor(r()*6); let m=rr(.85,.92); for(let i=0;i<12;i++){ const j=i-k;
+      if(j<0){ P.push(base*m); m-=rr(.03,.05); }
+      else if(pat===3){ P.push(base*[rr(.9,1.4),rr(1.4,2),rr(2,6),rr(1.4,2),rr(.9,1.4)][j]||base*rr(.4,.9)); }
+      else { P.push(base*[rr(.9,1.4),rr(.9,1.4),rr(1.4,2),rr(1.4,2.2),rr(1.1,1.4)][j]||base*rr(.4,.9)); } } }
+  return {base,pat,P:P.map(v=>Math.max(9,Math.round(v)))}; }
+function sxSlot(){ const d=new Date(), w=d.getDay(); return w===0?-1:(w-1)*2+(d.getHours()>=12?1:0); }
+function sxState(){ const z=cozy(), wk=cozyWeek(); if(z.sx.wk!==wk){ if(z.sx.qty>0) cozyMail("Chip Exchange","Your sprouts spoiled 🥀",`${z.sx.qty} Neon Sprouts went bad over the weekend. Next time, sell before Sunday!`); z.sx={wk,qty:0,buy:0,spent:0,seen:{}}; persist(); } if(!z.sx.seen) z.sx.seen={}; return z.sx; }
+const SX_DAYS=["Mon","Tue","Wed","Thu","Fri","Sat"];
+function sxView(body,atStand){ const S=sxState(), wk=cozyWeek(), X=sxPrices(wk), slot=sxSlot(), now=slot>=0?X.P[slot]:null; if(slot>=0) S.seen[slot]=1;
+  body.append(el("div",{class:"detail"},el("div",{class:"info"},el("strong",{text:"🌱 Neon Sprouts"}),
+    el("span",{text:slot<0?`Today is Sunday: sprouts sell for ₵${X.base} each. Buy them now, sell them Monday to Saturday.`:`Buying price right now: ₵${now} each (${SX_DAYS[Math.floor(slot/2)]} ${slot%2?"afternoon":"morning"}). Prices change at noon and midnight.`}),
+    el("span",{class:"sub",text:`You hold ${S.qty} sprouts${S.qty?` (paid ₵${S.spent.toLocaleString()})`:""}. Every runner gets different prices, so compare in chat. Unsold sprouts spoil next Sunday.`}))));
+  const chart=el("div",{style:"display:flex;gap:4px;align-items:flex-end;height:90px;margin:6px 0 2px;padding:6px;border:1px solid var(--line);background:#0d0818"}), mx=Math.max(X.base*2,...X.P.filter((v,i)=>i<=slot));
+  for(let i=0;i<12;i++){ const known=i<=slot, v=X.P[i], h=known?Math.max(6,Math.round(v/mx*74)):6; chart.append(el("div",{title:known?`₵${v}`:"?",style:`flex:1;height:${h}px;background:${!known?"#2b2440":i===slot?"#ffd23f":v>=X.base?"#43f0a4":"#ff5a6a"};position:relative`},el("span",{style:"position:absolute;top:-14px;left:0;right:0;text-align:center;font-size:9px;color:#cfc6ff",text:known?String(v):""}))); }
+  body.append(chart,el("div",{style:"display:flex;gap:4px;font-size:9px;color:#9a90c0"},...SX_DAYS.flatMap(d=>[el("span",{style:"flex:1;text-align:center",text:d+" AM"}),el("span",{style:"flex:1;text-align:center",text:"PM"})])));
+  const msg=el("div",{class:"sub",role:"status"});
+  if(!atStand){ body.append(el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:"Go to the Chip Exchange (Byte Market)",onclick:()=>{ closePanel(); go("byte",SX_X-80); }})),msg); return; }
+  if(slot<0){ let q=10; const lab=el("strong",{text:""}), upd=()=>{ lab.textContent=`${q} sprouts · ₵${(q*X.base).toLocaleString()}`; };
+    const mk=(t,f)=>el("button",{class:"btn",type:"button",text:t,onclick:()=>{ f(); upd(); }}); upd();
+    body.append(el("div",{class:"row",style:"align-items:center;gap:8px;flex-wrap:wrap"},mk("−10",()=>{ q=Math.max(10,q-10); }),lab,mk("+10",()=>{ q=Math.min(4000,q+10); }),mk("+100",()=>{ q=Math.min(4000,q+100); }),
+      el("button",{class:"btn hot",type:"button",text:"Buy",onclick:()=>{ const c=q*X.base; if(save.credits<c){ msg.textContent=`You need ₵${(c-Math.floor(save.credits)).toLocaleString()} more.`; return; } save.credits-=c; S.qty+=q; S.spent+=c; S.buy=X.base; persist(); hud(); beep(900,.05); toast(`Bought ${q} Neon Sprouts.`,"#43f0a4"); openTown("sx",true); }})),msg); }
+  else if(S.qty>0){ body.append(el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:`Sell all ${S.qty} for ₵${(S.qty*now).toLocaleString()}`,onclick:()=>{ const g=S.qty*now, prof=g-S.spent; save.credits+=g; S.qty=0; S.spent=0; persist(); hud(); beep(1300,.07);
+      toast(`Sold for ₵${g.toLocaleString()} (${prof>=0?"profit":"loss"} ₵${Math.abs(prof).toLocaleString()}).`,prof>=0?"#43f0a4":"#ff5a6a"); if(prof>=5000) cozyMail("Chip Exchange","Sprout tycoon! 📈",`You made ₵${prof.toLocaleString()} on sprouts this week. The whole market is talking about it.`); openTown("sx",true); }})),msg); }
+  else body.append(el("p",{class:"sub",text:"You don't have any sprouts this week. Come back Sunday."})); }
+// ---- Home Score (weekly)
+const HS_PAY=[0,100,250,500,900,1500], HS_RP=[0,0,0,10,20,30];
+function hsTier(v){ let k=0; VIBE_TIERS.forEach(([m],i)=>{ if(v>=m) k=i; }); return k; }
+function hsView(body){ const z=cozy(), wk=cozyWeek(), V=homeVibe(), k=hsTier(V.v), got=z.hs.wk===wk;
+  body.append(el("div",{class:"detail"},el("div",{class:"info"},el("strong",{text:`🏠 Home Score: ${V.v} · ${VIBE_TIERS[k][1]}`}),
+    el("span",{text:`The Harvest Homes Association rates every apartment each week. This week's reward for ${VIBE_TIERS[k][1]}: ₵${HS_PAY[k]}${HS_RP[k]?` + ${HS_RP[k]} RP (members)`:""}.`}),
+    el("span",{class:"sub",text:k<VIBE_TIERS.length-1?`${VIBE_TIERS[k+1][0]-V.v} more points to reach ${VIBE_TIERS[k+1][1]}.`:"Top tier. Legendary living."}))));
+  const t=el("div",{class:"list"}); for(const [n,v] of V.parts) t.append(el("div",{class:"li"},el("span",{class:"grow",text:n}),el("strong",{text:"+"+v}))); body.append(t);
+  body.append(el("p",{class:"sub",text:"Tips: rarer decor scores more, switch your lights on, keep plants healthy, mix different kinds of items, upgrade your room style and clean regularly."}));
+  body.append(el("div",{class:"row"},el("button",{class:"btn hot",type:"button",disabled:got||!HS_PAY[k]?true:null,text:got?"This week's reward claimed ✓":HS_PAY[k]?"Claim this week's reward":"Decorate to earn a reward",onclick:()=>{ if(z.hs.wk===wk) return; z.hs={wk,got:VIBE_TIERS[k][1]}; save.credits+=HS_PAY[k]; const rp=HS_RP[k]?earnRP(HS_RP[k],"Home Score"):0;
+      cozyMail("Harvest Homes Association",`Your Home Score: ${VIBE_TIERS[k][1]}`,`We visited your apartment this week and rated it ${VIBE_TIERS[k][1]} (${V.v} points). Keep it up!`); persist(); hud(); toast(`+₵${HS_PAY[k]}${rp?` +${rp} RP`:""} for your home!`,"#43f0a4"); openTown("home",true); }}),
+    el("button",{class:"btn",type:"button",text:"Decorate",onclick:()=>{ try{ openDecor(); }catch(e){ toast("Decorate from inside your apartment."); } }})));
+  const top=Object.entries(homes||{}).map(([id,h])=>({id,v:+h.vibe||0,n:h.name||nameOf(id)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,10);
+  if(top.length){ body.append(el("strong",{text:"🏆 Best homes in the city"})); const l=el("div",{class:"list"}); top.forEach((x,i)=>l.append(el("div",{class:"li"},el("span",{text:i===0?"👑":`#${i+1}`}),el("span",{class:"grow",text:x.n+(x.id===myId?" (you)":"")}),el("span",{class:"sub",text:`${x.v} · ${VIBE_TIERS[hsTier(x.v)][1]}`}),
+    x.id!==myId?el("button",{class:"btn",type:"button",text:"Visit",onclick:()=>{ closePanel(); try{ visitHome(x.id); }catch(e){} }}):null))); body.append(l); } }
+// ---- Data Museum
+const MUS_STEPS=[[.25,200,0],[.5,500,0],[.75,1000,0],[1,3000,50]];
+function musWings(){ const z=cozy(); const artIds=Object.values(BY).filter(i=>i.t==="decor").map(i=>i.id), beasts=(typeof CACHE_PETS!=="undefined"?CACHE_PETS.map(b=>b.n):[]);
+  return [{k:"parts",n:"Hall of Parts",ic:"🔩",all:PARTS.map(p=>p.id),have:z.mus.parts,d:"One of every computer part in the city."},
+    {k:"fos",n:"Fossil Drives",ic:"💾",all:FOSSILS.map(f=>f[0]),have:z.mus.fos,d:"Ancient tech dug up from glowing data caches."},
+    {k:"art",n:"Art Gallery",ic:"🖼️",all:artIds,have:z.mus.art,d:"Posters, signs and art for the walls."},
+    {k:"beasts",n:"Beast Hall",ic:"🐉",all:beasts,have:beasts.filter(n=>{ try{ return digiOwned(DIGI.find(d=>d.k==="pet"&&d.n===n)); }catch(e){ return false; } }),d:"Cache beasts you've bonded with. Own one and it's added here automatically.",auto:1}]; }
+function musReward(W){ const z=cozy(), f=W.all.length?W.have.length/W.all.length:0; let n=0; for(const [p,cr,rp] of MUS_STEPS){ const key=W.k+":"+p; if(f>=p&&!z.musRw[key]){ z.musRw[key]=1;
+  cozyMail("Data Museum",`${W.ic} ${W.n}: ${Math.round(p*100)}% complete!`,`Thanks to your donations, the ${W.n} is ${Math.round(p*100)}% complete. The curators send their thanks.${p===1?" You finished the whole wing. Your name is on the plaque!":""}`,{cr,rp:rp||0}); n++; } } if(n) toast(`📬 The museum sent you ${n>1?n+" rewards":"a reward"} for the ${W.n}!`,"#ffd23f"); }
+function musView(body,wk){ const W=musWings(), z=cozy(); const cur=W.find(w=>w.k===wk)||W[0];
+  const tabs=el("div",{class:"row",style:"flex-wrap:wrap;gap:6px"}); for(const w of W) tabs.append(el("button",{class:"btn"+(w===cur?" hot":""),type:"button",text:`${w.ic} ${w.n} ${w.have.length}/${w.all.length}`,onclick:()=>openTown("museum",true,w.k)})); body.append(tabs);
+  body.append(el("p",{class:"sub",text:cur.d+(cur.auto?"":" Donating gives the item to the museum for good. Milestones at 25%, 50%, 75% and 100% send you rewards.")}));
+  const g=el("div",{class:"grid wgrid"});
+  if(cur.k==="fos"){ for(const [id,n,d] of FOSSILS){ const done=z.mus.fos.includes(id), have=z.fos[id]||0;
+      g.append(el("button",{class:"card",type:"button",title:d,onclick:()=>{ if(!done&&have){ z.fos[id]--; z.mus.fos.push(id); musReward(cur); persist(); beep(1200,.06); toast(`Donated ${n}. “${d}”`,"#ffd23f"); openTown("museum",true,"fos"); } else if(done&&have){ z.fos[id]--; save.credits+=150; persist(); hud(); toast(`Sold a spare ${n} for ₵150.`); openTown("museum",true,"fos"); } }},
+        el("div",{style:"font-size:26px;line-height:44px;text-align:center;filter:"+(done?"none":"grayscale(1) opacity(.35)"),text:"💾"}),el("div",{class:"nm",text:done||have?n:"???"}),el("div",{class:"meta"},el("span",{class:done?"r-uncommon":"",text:done?(have?`Donated · sell spare ×${have}`:"Donated"):have?"Tap to donate":"Not found yet"})))); } }
+  else if(cur.k==="beasts"){ for(const n of cur.all){ const own=cur.have.includes(n); g.append(el("div",{class:"card"},el("div",{style:"font-size:26px;line-height:44px;text-align:center;filter:"+(own?"none":"grayscale(1) opacity(.35)"),text:"🐉"}),el("div",{class:"nm",text:own?n:"???"}),el("div",{class:"meta"},el("span",{class:own?"r-uncommon":"",text:own?"Bonded":"Smacked Shop → Digital"})))); } }
+  else { for(const id of cur.all){ const it=BY[id]; if(!it) continue; const done=cur.have.includes(id), have=hasItem(id);
+      g.append(itemCard(id,have?save.inv[id]:0,done?"Donated ✓":have?"Tap to donate":"Missing",()=>{ if(done||!have) return; addItem(id,-1); cur.have.push(id); musReward(cur); persist(); beep(1200,.06); toast(`Donated ${it.n} to the ${cur.n}.`,"#ffd23f"); openTown("museum",true,cur.k); })); } }
+  musReward(cur); body.append(g); }
+// ---- the Town Life panel
+var townTab="today";
+function openTown(tab,refresh,sub){ if(!save) return; townTab=tab||townTab||"today"; cozyDaily(); const z=cozy(), n=cozyUnread();
+  const body=panel("🏡 Town Life","Your neighbors, your mailbox and the little things that change every day.",refresh); currentView="town";
+  const tabs=el("div",{class:"tabs",style:"flex-wrap:wrap"}); for(const [k,l] of [["today","☀️ Today"],["mail",n?`📬 Mail (${n})`:"📬 Mail"],["nb","🏘️ Neighbors"],["sx","📈 Chip Exchange"],["home","🏠 Home Score"],["museum","🏛️ Museum"]])
+    tabs.append(el("button",{class:"btn",type:"button","aria-pressed":String(townTab===k),text:l,onclick:()=>openTown(k,true)})); body.append(tabs);
+  try{ ({today:todayView,mail:mailView,nb:nbView,sx:b=>sxView(b,me.scene==="byte"&&Math.abs(me.x-SX_X)<140),home:hsView,museum:b=>musView(b,sub)})[townTab](body); }catch(e){ console.error(e); body.append(el("div",{class:"empty",text:"Something went wrong here. Try again."})); } }
+function todayView(body){ const ev=cozyEvent(), F=cozyFinds(), hot=cozyHotType(), d=new Date();
+  body.append(el("div",{class:"detail"},el("div",{class:"info"},el("strong",{text:d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+(cozyNight()?" · 🌙 Night":" · ☀️ Day")}),
+    el("span",{text:ev?`${ev.ic} ${ev.n}: ${ev.d}`:"No festival today. Enjoy the quiet."}))));
+  body.append(el("strong",{text:"✨ Today's finds"})); const l=el("div",{class:"list"});
+  for(const f of F) l.append(el("div",{class:"li"},el("span",{text:f.got?"✅":f.k==="cache"?"💠":f.k==="pipe"?"🪙":"🔧"}),el("span",{class:"grow",text:`${FIND_N[f.k]} · somewhere in ${sceneName(f.sc)}`}),
+    f.got?el("span",{class:"sub",text:"Found"}):el("button",{class:"btn",type:"button",text:"Go",onclick:()=>{ closePanel(); go(f.sc,Math.max(140,f.x-300)); toast(`Look around ${sceneName(f.sc)} for the glow ✨`); }})));
+  body.append(l,el("p",{class:"sub",text:"New finds every day at midnight. Data caches hold fossil drives for the museum."}));
+  const F2=nbFavor(); if(F2){ const R=cozyR(F2.id); body.append(el("strong",{text:"🙋 Today's favor"}),el("div",{class:"li"},el("span",{class:"grow",text:`${R.name} needs ${F2.n} × ${TYPE_N[F2.t]||F2.t}.`}),
+    F2.done?el("span",{class:"r-uncommon",text:"Done ✓"}):el("button",{class:"btn hot",type:"button",text:"Give",onclick:()=>{ nbFavorDo(); openTown("today",true); }}))); }
+  body.append(el("strong",{text:"🔥 Today's hot item"}),el("p",{class:"sub",text:`Byte Market stalls pay double for any ${TYPE_N[hot]||hot} today.`}));
+  body.append(el("strong",{text:"🌙 Night Market"}),el("p",{class:"sub",text:cozyNight()?"Open now in Byte Market: 3 rare parts, tonight only.":"Opens at 8 PM in Byte Market."}));
+  const S=sxState(), sl=sxSlot(); body.append(el("strong",{text:"📈 Neon Sprouts"}),el("p",{class:"sub",text:sl<0?"It's Sunday: buy sprouts at the Chip Exchange in Byte Market.":S.qty?`You hold ${S.qty} sprouts. Today's price: ₵${sxPrices(cozyWeek()).P[sl]}.`:"Sprouts go on sale Sunday."})); }
+function mailView(body){ const z=cozy(); if(!z.mail.length){ body.append(el("div",{class:"empty",text:"No letters yet. Your neighbors write when they get to know you."})); return; }
+  const l=el("div",{class:"list"}); for(const m of z.mail){ const open=el("div",{hidden:true,style:"padding:8px 10px;border-left:3px solid #ff9ad5;margin:2px 0 8px;white-space:pre-wrap"});
+    const row=el("div",{class:"li",style:"cursor:pointer",role:"button",tabindex:"0",onclick:()=>{ open.hidden=!open.hidden; if(!m.read){ m.read=1; persist(); cozyBadge(); row.style.fontWeight="normal"; } }},
+      el("span",{text:m.gift&&!m.got?"🎁":m.read?"✉️":"📩"}),el("div",{class:"grow"},el("div",{text:m.subj}),el("div",{class:"sub",text:`from ${m.from} · ${agoText(m.at)} ago`})));
+    if(!m.read) row.style.fontWeight="bold";
+    open.append(el("div",{text:m.body}),m.gift?el("div",{class:"row",style:"margin-top:6px"},el("button",{class:"btn hot",type:"button",disabled:m.got?true:null,text:m.got?"Gift taken ✓":`Take gift: ${giftText(m.gift)}`,onclick:e=>{ e.stopPropagation(); cozyTake(m); e.target.disabled=true; e.target.textContent="Gift taken ✓"; }})):null);
+    l.append(row,open); }
+  body.append(l,el("div",{class:"row"},el("button",{class:"btn",type:"button",text:"Clear read letters",onclick:()=>{ z.mail=z.mail.filter(m=>!m.read||(m.gift&&!m.got)); persist(); openTown("mail",true); }}))); }
+function nbView(body){ const L=cozyNb(), d=dayKey(), z=cozy();
+  body.append(el("p",{class:"sub",text:"Your floor at Harvest Homes. Talk every day, bring gifts they like and help with favors. Close friends never move away, and best friends send something special."}));
+  const l=el("div",{class:"list"});
+  for(const R of L){ if(!R) continue; const rl=relOf(R.id), a=lifeAct(R,Date.now());
+    const gift=el("button",{class:"btn",type:"button",disabled:z.gift[R.id]===d?true:null,text:z.gift[R.id]===d?"Gifted ✓":"🎁 Gift",onclick:()=>nbGiftPick(R)});
+    l.append(el("div",{class:"li",style:"flex-wrap:wrap"},el("span",{style:"font-size:18px",text:moodEmoji(R)}),
+      el("div",{class:"grow"},el("strong",{text:R.name}),el("div",{class:"sub",text:`${relLabel(rl)} ${relHearts(Math.max(0,rl))} · ${(LIFE_JOB[R.job]||{n:R.job}).n} · ${a.l||""}`}),el("div",{class:"sub",text:`Likes: ${nbLikes(R).map(t=>TYPE_N[t]||t).join(", ")}`})),
+      el("button",{class:"btn",type:"button",text:z.talk[R.id]===d?"💬 Talk":"💬 Talk (+1)",onclick:()=>{ nbTalk(R); openTown("nb",true); }}),gift)); }
+  body.append(l); }
+function nbGiftPick(R){ const body=panel(`🎁 Gift for ${R.name}`,`They like ${nbLikes(R).map(t=>TYPE_N[t]||t).join(" and ")}. Liked gifts count double.`); currentView=null;
+  const inv=invList(); if(!inv.length){ body.append(el("div",{class:"empty",text:"Your stash is empty."})); }
+  const g=el("div",{class:"grid"}); for(const [id,n] of inv) g.append(itemCard(id,n,nbLikes(R).includes(BY[id].t)?"♥ Liked":"Give",()=>{ nbGift(R,id); openTown("nb",true); })); body.append(g,el("div",{class:"row"},el("button",{class:"btn",type:"button",text:"Back",onclick:()=>openTown("nb",true)}))); }
+// ---- drawing in the world: finds, the Chip Exchange stand, the night market, festival lights
+function drawCozy(t){ if(!save) return; const sc=me.scene, c=ctx; let F=[]; try{ F=cozyFinds(); }catch(e){ return; }
+  for(const f of F){ if(f.sc!==sc||f.got) continue; const x=f.x, y=f.y; c.save(); c.translate(x,y);
+    if(f.k==="cache"){ c.fillStyle="rgba(0,0,0,.45)"; c.beginPath(); c.ellipse(0,2,14,4,0,0,7); c.fill(); c.strokeStyle="#22e8ff"; c.shadowColor="#22e8ff"; c.shadowBlur=10+4*Math.sin(t*3); c.lineWidth=2; c.beginPath(); c.moveTo(-8,-4); c.lineTo(8,4); c.moveTo(8,-4); c.lineTo(-8,4); c.stroke(); c.shadowBlur=0;
+      for(let k=0;k<5;k++){ const u=(t*.6+k/5)%1; c.globalAlpha=1-u; c.fillStyle=k%2?"#22e8ff":"#ff3ef0"; c.fillRect(Math.sin(k*2.3+t)*8-1,-u*30,2,2); } }
+    else if(f.k==="pipe"){ c.fillStyle="#3a3f55"; c.fillRect(-6,-22,12,22); c.fillRect(-9,-25,18,5); c.fillStyle="#ffd23f"; c.shadowColor="#ffd23f"; c.shadowBlur=8; const u=(t*1.2)%1; c.globalAlpha=1-u; c.beginPath(); c.arc(0,-26-u*14,2.4,0,7); c.fill(); c.globalAlpha=1; c.fillRect(-9,-25,18,1.5); c.shadowBlur=0; }
+    else { c.fillStyle="#5a5f78"; c.fillRect(-7,-3,6,3); c.fillRect(0,-5,7,5); c.fillStyle="#9aa4b8"; c.fillRect(-3,-7,4,4); const tw=Math.sin(t*6+x)>.6; if(tw){ c.fillStyle="#ffffff"; c.fillRect(2,-10,1.5,4); c.fillRect(.75,-8.75,4,1.5); } }
+    c.restore(); }
+  if(sc==="byte"){ c.save(); c.translate(SX_X,262); c.fillStyle="#0d0a18"; c.fillRect(-40,-70,80,70); c.strokeStyle="#43f0a4"; c.shadowColor="#43f0a4"; c.shadowBlur=8; c.lineWidth=2; c.strokeRect(-40,-70,80,70); c.shadowBlur=0;
+    c.fillStyle="#43f0a4"; c.font="bold 9px monospace"; c.textAlign="center"; c.fillText("CHIP EXCHANGE",0,-56); const X=sxPrices(cozyWeek()), sl=sxSlot(); c.fillStyle="#ffd23f"; c.font="bold 12px monospace"; c.fillText(sl<0?`🌱 ₵${X.base}`:`₵${X.P[sl]}`,0,-36);
+    c.fillStyle="#43f0a4"; for(let k=0;k<5;k++){ const h=6+((k*7+Math.floor(t))%5)*4; c.fillRect(-28+k*12,-6-h,8,h); } c.restore();
+    if(cozyNight()){ c.save(); c.translate(NM_X,262); c.fillStyle="#1a0f24"; c.fillRect(-46,-60,92,60); c.fillStyle="#b06bff"; c.beginPath(); c.moveTo(-52,-60); c.lineTo(52,-60); c.lineTo(46,-74); c.lineTo(-46,-74); c.fill();
+      c.fillStyle="#ffd36a"; c.shadowColor="#ffd36a"; c.shadowBlur=10; for(let k=0;k<6;k++){ c.beginPath(); c.arc(-40+k*16,-58,2.2,0,7); c.fill(); } c.shadowBlur=0; c.fillStyle="#ffd36a"; c.font="bold 9px monospace"; c.textAlign="center"; c.fillText("NIGHT MARKET",0,-40); c.restore(); } }
+  if(sc==="street"){ const mx=470; c.save(); c.translate(mx,262); c.fillStyle="#3a3f55"; c.fillRect(-1.5,-30,3,30); c.fillStyle=cozyUnread()?"#ff3fa8":"#5a6478"; c.fillRect(-9,-42,18,12); c.fillStyle="#0d0a18"; c.fillRect(-6,-38,12,2);
+    if(cozyUnread()){ c.fillStyle="#ffd23f"; c.fillRect(7,-50,2,10); c.fillRect(9,-50,6,4); } c.restore(); }
+  const ev=cozyEvent(); if(ev&&WX_OUT.includes(sc)){ const W=(SCENES[sc]||{w:3000}).w; c.save(); const x0=Math.max(0,camX-40), x1=Math.min(W,camX+innerWidth/(scale||1)+40);
+    c.strokeStyle="rgba(200,200,255,.25)"; c.lineWidth=1; c.beginPath(); for(let x=Math.floor(x0/160)*160;x<x1;x+=160){ c.moveTo(x,120); c.quadraticCurveTo(x+80,138,x+160,120); } c.stroke();
+    for(let x=Math.floor(x0/160)*160;x<x1;x+=160) for(let k=1;k<8;k++){ const u=k/8, px=x+u*160, py=120+4*u*(1-u)*18*.5*2; const on=Math.sin(t*3+k+x*.01)>-.2; c.fillStyle=ev.col[(k+Math.floor(x/160))%ev.col.length]; c.globalAlpha=on?1:.35; c.shadowColor=c.fillStyle; c.shadowBlur=on?8:0; c.beginPath(); c.arc(px,py+2,2.2,0,7); c.fill(); }
+    c.restore(); } }
+setTimeout(()=>{ setInterval(()=>{ try{ if(save&&!SAVE_LOCK&&(myId||save.name)) cozyDaily(); cozyBadge(); }catch(e){} },15000); },9000);
 function bmItems(){ return [...BM_WEAPONS.map(x=>({kind:"weapon",id:x.id,n:x.n,cr:x.cr,ch:x.ch,x})),...BM_GEMS.map(x=>({kind:"gem",id:x.id,n:x.n,cr:x.cr,ch:x.ch,x})),...BM_PETS.map(x=>({kind:"pet",id:"pet:"+x.n,n:x.n,cr:x.cr,ch:x.ch,x}))]; }
 function bmHash(s){ let h=2166136261; for(const ch of String(s)){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); } return (h>>>0)/4294967296; }
 // rotating stock: each day only some of each shop's items are in
