@@ -2276,21 +2276,21 @@ function drawStick(c,x,y,s,o,t){ if(offWorld(c,x,y,140*(s||1))) return;
   // ---- companion
   const pf=o.petFetch, pfu=pf?t-pf.t0:-1, pfOn=pf&&pfu>=0&&pfu<pf.dur, pfAway=pfOn&&pfu>.7&&pfu<pf.dur-.8;
   const TALL=PET_TALL.includes(pet), PS=L.ps||null, PJC=PS&&PS.g&&PET_TINTS[PS.g]?tintCol(PET_TINTS[PS.g]):JC;
-  if(pet!=="None"&&!pfAway&&!(PS&&PS.a)){ const run=pfOn?(pfu<=.7?pfu/.7:(pf.dur-pfu)/.8):0, px=-dir*(TALL?36:26)-dir*run*240, py=PET_GROUND.includes(pet)?0:-46+Math.sin(t*2.5)*4;
+  if(pet!=="None"&&!pfAway&&!(PS&&PS.a)){ const run=pfOn?(pfu<=.7?pfu/.7:(pf.dur-pfu)/.8):0, px=-dir*petOffX(pet)-dir*run*240, py=PET_GROUND.includes(pet)?0:-46+Math.sin(t*2.5)*4;
     const pa=em&&em.startsWith("pet")?em:null, pu=pa&&o.emote?t-o.emote.t:0;
-    c.save(); c.translate(px,py); if(run>0) c.globalAlpha=Math.max(0,1-run*1.1); if(pfOn&&pfu>=pf.dur-.8){ c.save(); c.scale(1.3,1.3); try{ drawItem(c,pf.id,TALL?dir*8:0,TALL?-34:PET_GROUND.includes(pet)?-24:-14,12,t*3); }catch(e){} if(pf.n>1){ c.font="bold 6px monospace"; c.textAlign="center"; c.fillStyle="#fff"; c.strokeStyle="#0b0716"; c.lineWidth=2; const ly=(TALL?-34:PET_GROUND.includes(pet)?-24:-14)-9; c.strokeText("×"+pf.n,(TALL?dir*8:0)+8,ly); c.fillText("×"+pf.n,(TALL?dir*8:0)+8,ly); } c.restore(); }
+    c.save(); c.translate(px,py); if(run>0) c.globalAlpha=Math.max(0,1-run*1.1); if(pfOn&&pfu>=pf.dur-.8){ c.save(); c.scale(1.3,1.3); try{ drawItem(c,pf.id,TALL?dir*8:0,TALL?-34:CACHE_BY[pet]?petTopY(pet)*.6:PET_GROUND.includes(pet)?-24:-14,12,t*3); }catch(e){} if(pf.n>1){ c.font="bold 6px monospace"; c.textAlign="center"; c.fillStyle="#fff"; c.strokeStyle="#0b0716"; c.lineWidth=2; const ly=(TALL?-34:CACHE_BY[pet]?petTopY(pet)*.6:PET_GROUND.includes(pet)?-24:-14)-9; c.strokeText("×"+pf.n,(TALL?dir*8:0)+8,ly); c.fillText("×"+pf.n,(TALL?dir*8:0)+8,ly); } c.restore(); }
     if(TALL){ if(pfOn) c.scale(pfu<=.7?-1:1,1); if(o.petGlow){ c.save(); c.globalAlpha=.22+.12*Math.sin(t*3); const g3=c.createRadialGradient(0,-34,2,0,-34,40); g3.addColorStop(0,"#ffd36a"); g3.addColorStop(1,"rgba(255,211,106,0)"); c.fillStyle=g3; c.beginPath(); c.arc(0,-34,40,0,7); c.fill(); c.restore(); } c.fillStyle="rgba(0,0,0,.4)"; c.beginPath(); c.ellipse(0,0,12,3.4,0,0,7); c.fill(); neoPet(c,pet,PS,dir,t,o,PJC,{x:-56,y:-118,w:112,h:132},cc=>{ drawPetGear(cc,pet,PS,dir,t,PJC,"back"); petPaint(cc,PS,q=>drawTallPet(q,pet,dir,t,o,PJC),0,pet); drawPetGear(cc,pet,PS,dir,t,PJC,"front"); }); c.restore(); }
     else { c.scale(PET_SCALE,PET_SCALE); if(pfOn) c.scale(pfu<=.7?-1:1,1); if(pa==="petplay"){ c.translate(0,-Math.abs(Math.sin(pu*7))*10); c.rotate(Math.min(1,pu/1.2)*Math.PI*2*(pu<1.2?1:0)); } if(pa==="petpat") c.scale(1+.12*Math.sin(pu*12),1-.08*Math.sin(pu*12)); if(pa==="petfeed") c.translate(0,Math.abs(Math.sin(pu*14))*1.5);
     if(o.petGlow){ c.save(); c.globalAlpha=.25+.15*Math.sin(t*3); const g2=c.createRadialGradient(0,-4,1,0,-4,14); g2.addColorStop(0,"#ffd36a"); g2.addColorStop(1,"rgba(255,211,106,0)"); c.fillStyle=g2; c.beginPath(); c.arc(0,-4,14,0,7); c.fill(); c.restore(); }
     neoPet(c,pet,PS,dir,t,o,PJC,{x:-38,y:-44,w:76,h:68},cc=>{ drawPetGear(cc,pet,PS,dir,t,PJC,"back"); petPaint(cc,PS,q=>petArtSmall(q,pet,dir,t,o,PJC),1,pet); drawPetGear(cc,pet,PS,dir,t,PJC,"front"); });
     c.restore(); } }
-  if(pet!=="None"&&em&&em.startsWith("pet")){ const pu=t-o.emote.t, ppx=-dir*(TALL?36:26), ppy=TALL?-46:PET_GROUND.includes(pet)?-11:-50; c.save();
+  if(pet!=="None"&&em&&em.startsWith("pet")){ const pu=t-o.emote.t, ppx=-dir*petOffX(pet), ppy=petTopY(pet); c.save();
     if(em==="petpat"){ for(let k=0;k<3;k++){ const u=(pu*.8+k/3)%1; c.globalAlpha=1-u; c.fillStyle="#ff3fa8"; c.save(); c.translate(ppx-6+k*6,ppy-8-u*18); c.beginPath(); c.moveTo(0,2.5); c.bezierCurveTo(-4,-1,-2,-4,0,-1.5); c.bezierCurveTo(2,-4,4,-1,0,2.5); c.fill(); c.restore(); } }
     else if(em==="petfeed"){ for(let k=0;k<5;k++){ const u=(pu*1.4+k/5)%1; c.globalAlpha=1-u; c.fillStyle=k%2?"#ffb84a":"#f5e663"; c.fillRect(ppx-6+k*3,ppy-2-u*10+u*u*16,2,2); } }
     else if(em==="petplay"){ c.fillStyle="#f5e663"; for(let k=0;k<4;k++){ const a=pu*6+k*1.57; c.globalAlpha=.8; c.fillRect(ppx+Math.cos(a)*12,ppy-4+Math.sin(a)*8,2,2); } }
     else if(em==="petability"){ c.strokeStyle=JC; c.shadowColor=JC; c.shadowBlur=10; c.lineWidth=1.5; c.globalAlpha=Math.max(0,1-pu/1.5); c.beginPath(); c.arc(ppx,ppy-4,6+pu*18,0,7); c.stroke(); }
     c.restore(); }
-  if(o.petSay&&t-o.petSay.t<3.5&&!pfAway){ const ppx=-dir*(TALL?36:26), ppy=TALL?-80:PET_GROUND.includes(pet)?-28:-66; c.save(); c.font="7px 'IBM Plex Mono',monospace"; c.textAlign="center"; const w2=Math.min(90,c.measureText(o.petSay.text).width+8); c.fillStyle="rgba(11,7,22,.9)"; c.strokeStyle=JC; c.lineWidth=.8; c.fillRect(ppx-w2/2,ppy-9,w2,11); c.strokeRect(ppx-w2/2+.5,ppy-8.5,w2-1,10); c.fillStyle="#fff"; c.fillText(o.petSay.text.slice(0,22),ppx,ppy-1); c.restore(); }
+  if(o.petSay&&t-o.petSay.t<3.5&&!pfAway){ const ppx=-dir*petOffX(pet), ppy=TALL?-80:CACHE_FIT[pet]?petTopY(pet)-16:PET_GROUND.includes(pet)?-28:-66; c.save(); c.font="7px 'IBM Plex Mono',monospace"; c.textAlign="center"; const w2=Math.min(90,c.measureText(o.petSay.text).width+8); c.fillStyle="rgba(11,7,22,.9)"; c.strokeStyle=JC; c.lineWidth=.8; c.fillRect(ppx-w2/2,ppy-9,w2,11); c.strokeRect(ppx-w2/2+.5,ppy-8.5,w2-1,10); c.fillStyle="#fff"; c.fillText(o.petSay.text.slice(0,22),ppx,ppy-1); c.restore(); }
   if(o.hurt&&t-o.hurt<.18){ c.fillStyle="rgba(255,60,60,.5)"; c.beginPath(); c.ellipse(0,(hip+head)/2,13,30,0,0,7); c.fill(); }
   if(FX) fxFront(c,FX,dir,hip,sh,head,t); if(o.dk) drinkFxLayer(c,o.dk,"front",dir,head,t); if(o.emote&&o.emote.e==="orbshot"&&t-o.emote.t<1.3) drawOrbShotLocal(c,x,y,s,t-o.emote.t,o.emote.it===1); if(em==="use") useFx(c,o,dir,head,t); if(em==="game"&&o.emote) conPlayFx(c,o.emote.it,head,dir,t,t-o.emote.t); if(o.emote&&o.emote.e==="godbeam"&&t-o.emote.t<2.5) godBeam(c,t-o.emote.t,t);
   if(aura==="Bubbles"){ c.strokeStyle="rgba(168,232,255,.75)"; c.lineWidth=.8; for(let i=0;i<6;i++){ const u=(t*.35+i/6)%1; c.globalAlpha=1-u; c.beginPath(); c.arc(-16+((i*23)%32)+Math.sin(t*2+i)*3,-6-u*70,1.5+(i%3),0,7); c.stroke(); } c.globalAlpha=1; }
@@ -2320,7 +2320,7 @@ function drawStick(c,x,y,s,o,t){ if(offWorld(c,x,y,140*(s||1))) return;
 const liveLooks=new Set();
 function lookCanvas(look,px=96,emote){ const cv=document.createElement("canvas"); cv.width=px*2; cv.height=px*2; cv._look=look; cv._emote=emote; liveLooks.add(cv); return cv; }
 var _lkF=0;
-function tickLookCans(t){ _lkF++; const many=liveLooks.size>6; let li=0; for(const cv of liveLooks){ if(!cv.isConnected){liveLooks.delete(cv);continue;} if(!canVis(cv)) continue; if(many&&((li++ +_lkF)&1)) continue; const c=cv.getContext("2d"); c.clearRect(0,0,cv.width,cv.height); const sc=cv.width/110; if(cv._pet){ const tall=PET_TALL.includes(cv._pet); drawPetAt(c,cv.width/2,cv.height*.86,cv.height/(tall?95:42),cv._pet,cv._ps,cv._dir||1,t,!!cv._walk); continue; }
+function tickLookCans(t){ _lkF++; const many=liveLooks.size>6; let li=0; for(const cv of liveLooks){ if(!cv.isConnected){liveLooks.delete(cv);continue;} if(!canVis(cv)) continue; if(many&&((li++ +_lkF)&1)) continue; const c=cv.getContext("2d"); c.clearRect(0,0,cv.width,cv.height); const sc=cv.width/110; if(cv._pet){ const tall=PET_TALL.includes(cv._pet); drawPetAt(c,cv.width/2,cv.height*.86,cv.height/petFitH(cv._pet),cv._pet,cv._ps,cv._dir||1,t,!!cv._walk); continue; }
   drawStick(c,cv.width/2,cv.height*.86,sc,{dir:cv._dir||1,phase:t*3,moving:!!cv._walk,look:cv._look,role:cv._roleK?{rk:cv._roleK,rr:cv._rr||0}:undefined,emote:cv._emote?{e:cv._emote,t:t-((t*1)%3)}:null},t); } }
 
 /* ============================================================ ROLES / CITY LIFE */
@@ -8413,7 +8413,7 @@ const dexArtCache={};
 function dexArt(a){ if(!a||typeof a.id!=="string") return ""; const k=a.t+":"+a.id+":"+(a.c||""); if(k in dexArtCache) return dexArtCache[k]; let url=""; if(a.t==="car") return dexArtCache[k]=dexCarSprite(a);
   try{ const Z=a.t==="look"?300:480, cv=document.createElement("canvas"); cv.width=cv.height=Z; const c=cv.getContext("2d",{willReadFrequently:true}); let ok=false;
     if(a.t==="item"&&BY[a.id]){ drawItem(c,a.id,Z/2,Z/2,150,0); ok=true; }
-    else if(a.t==="pet"&&PETS[a.id]){ const f0=c.fill; c.fill=function(){ c.fill=f0; c.beginPath(); }; drawPetAt(c,Z/2,390,300/(PET_TALL.includes(a.id)?95:42),a.id,undefined,1,0,false); ok=true; }
+    else if(a.t==="pet"&&PETS[a.id]){ const f0=c.fill; c.fill=function(){ c.fill=f0; c.beginPath(); }; drawPetAt(c,Z/2,390,300/petFitH(a.id),a.id,undefined,1,0,false); ok=true; }
     else if(a.t==="look"){ const [k,is]=a.id.split(":"), i=+is, W_=WARD[k]; if(W_&&!W_.color&&W_.opts[i]){ const fig=L=>{ const v=document.createElement("canvas"); v.width=v.height=Z; const g2=v.getContext("2d",{willReadFrequently:true}); drawStick(g2,Z/2,Z*.8,Z/135,{dir:1,phase:0,moving:false,look:{...DEFAULT_LOOK,...L}},1.3); return g2; };
         const worn=fig({[k]:i}); let full=true; if(i>0&&k!=="skin"){ const A=fig({[k]:0}).getImageData(0,0,Z,Z), B=worn.getImageData(0,0,Z,Z), P=B.data, Q=A.data; let n=0; for(let p=0;p<P.length;p+=4){ if(Math.abs(P[p]-Q[p])+Math.abs(P[p+1]-Q[p+1])+Math.abs(P[p+2]-Q[p+2])+Math.abs(P[p+3]-Q[p+3])<36) P[p+3]=0; else if(P[p+3]>70) n++; } if(n>40){ c.putImageData(B,0,0); full=false; } } if(full) c.drawImage(worn.canvas,0,0); ok=true; } }
     if(ok){ const px=c.getImageData(0,0,Z,Z).data; let x0=Z,y0=Z,x1=-1,y1=-1; for(let y=0;y<Z;y++) for(let x=0;x<Z;x++) if(px[(y*Z+x)*4+3]>70){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
@@ -10310,7 +10310,8 @@ function petGlowMask(d,w,h,R){ const n=w*h, cls=new Uint8Array(n), m=new Uint8Ar
     if(k===1?cnt<=maxN:(cnt<=maxD&&!open)) for(const i of list) m[i]=k; }
   return m; }
 function petGlowApply(d,m,rgb){ const [tr,tg,tb]=rgb, tl=Math.max(tr,tg,tb)||1; for(let i=0,j=0;i<m.length;i++,j+=4){ if(!m[i]) continue; const k=m[i]===2?1:Math.max(.55,Math.max(d[j],d[j+1],d[j+2])/tl); d[j]=Math.min(255,tr*k); d[j+1]=Math.min(255,tg*k); d[j+2]=Math.min(255,tb*k); } }
-function petPaint(c,PS,fn,small,pet){ const T0=PS&&PS.t?PET_TINTS[PS.t]:null, G0=PS&&PS.g?PET_TINTS[PS.g]:null, glow=!!(G0&&G0.c); if((!T0||!T0.c)&&!glow){ fn(c); return; }
+function petPaint(c,PS,fn,small,pet){ const T0=PS&&PS.t?PET_TINTS[PS.t]:null, G0=PS&&PS.g?PET_TINTS[PS.g]:null, glow=!!(G0&&G0.c);
+  if(typeof CACHE_BY!=="undefined"&&CACHE_BY[pet]){ CACHE_PS={T0,G0}; try{ fn(c); }finally{ CACHE_PS=null; } return; } // Cache beasts bake their colors into the sprite if((!T0||!T0.c)&&!glow){ fn(c); return; }
   if(!PET_OFF){ PET_OFF=document.createElement("canvas"); PET_OFF.width=PO_W*PO_R; PET_OFF.height=PO_H*PO_R; } const oc=PET_OFF.getContext("2d",{willReadFrequently:true});
   const BX=small?32:PO_X, BY=small?36:PO_Y, BW=small?64:PO_W, BH=small?56:PO_H; let R=PO_R; try{ const m=c.getTransform(); R=Math.max(1,Math.min(PO_R,Math.ceil(Math.hypot(m.a,m.b)))); }catch(e){}
   const w=Math.ceil(BW*R), h=Math.ceil(BH*R);
@@ -10568,7 +10569,7 @@ function neoCubes(c,box,o,t){ const A=o.A||NEO_CYAN, B=o.B||neoPair(A), cx=box.x
   c.save(); for(let k=0;k<4;k++){ const u=(t*.32+k*.27)%1, x=cx+Math.sin(k*2.3+t*.6)*wd*(.55+k*.12), y=base-u*span, col=k%2?B:A; c.globalAlpha=Math.sin(u*Math.PI)*.85; c.fillStyle=`rgb(${col[0]|0},${col[1]|0},${col[2]|0})`; c.shadowColor=c.fillStyle; c.shadowBlur=5; const z=sz*(k===2?1.4:1); c.fillRect(Math.round(x)-z/2,Math.round(y)-z/2,z,z); } c.restore(); }
 // companions: restyle one draw of a pet (body + its gear). The player's chosen glow tint, if any, becomes its neon color.
 function neoPet(c,pet,PS,dir,t,o,JC,box,draw,ui){ if(!NEON_ART){ draw(c); return; }
-  if(CACHE_BY[pet]){ draw(c); const A=neoParse(cacheSprite(pet).glow)||NEO_CYAN, sz=CACHE_BY[pet].sz*(PET_TALL.includes(pet)?1:PET_SCALE); neoCubes(c,{x:-sz/2,y:-sz,w:sz,h:sz},{A,B:neoPair(A),base:-sz*.25,span:sz*.7,cw:sz*.35,cs:1.6},t); return; } // Cache beasts are already in the neon style
+  if(CACHE_BY[pet]){ draw(c); const own=!!(PS&&PS.g&&PET_TINTS[PS.g]&&PET_TINTS[PS.g].c), A=neoParse(own?JC:cacheSprite(pet).glow)||NEO_CYAN, sz=CACHE_BY[pet].sz*(PET_TALL.includes(pet)?1:PET_SCALE); neoCubes(c,{x:-sz/2,y:-sz,w:sz,h:sz},{A,B:neoPair(A),base:-sz*.25,span:sz*.7,cw:sz*.35,cs:1.6},t); return; } // Cache beasts are already in the neon style
   const tall=PET_TALL.includes(pet), own=!!(PS&&PS.g&&PET_TINTS[PS.g]&&PET_TINTS[PS.g].c), A=own?neoGlow(JC):null;
   neoPass(c,["P",ui?1:0,pet,JSON.stringify(PS||0),own?JC:"",dir,Math.floor(t*12),o&&o.moving?Math.floor(((o.phase||0)%6.283)/6.283*10):0,box.x,box.y].join("|"),box,draw,{A,B:A?neoPair(A):null,autoRing:tall?2:1,tint:.4,maxR:2,t,base:box.y+box.h*(tall?.8:.7),span:box.h*.36,cw:box.w*.16,cs:tall?2:1.4}); }
 function neoMech(c,M,o,t,dir,em,P){ const Q=mechGeom(M,o,t), mv=!!o.moving&&!o.sit, ph=((o.phase||0)*2)%(Math.PI*2), A=neoGlow(M.g);
@@ -11821,7 +11822,7 @@ function cjWin(c,x,y,w,h,acc){ const g=c.createLinearGradient(0,y,0,y+h); g.addC
 function cjWrap(c,t,w,sz){ c.font=`${sz||8}px ${CJF}`; const out=[]; let line=""; for(const wd of String(t).split(" ")){ const tt=line?line+" "+wd:wd; if(c.measureText(tt).width>w&&line){ out.push(line); line=wd; } else line=tt; } if(line) out.push(line); return out; }
 function cjCur(c,x,y){ const b=Math.sin(CJ.t*8)*1.5; c.fillStyle="#ffd36a"; c.beginPath(); c.moveTo(x+b,y-4); c.lineTo(x+6+b,y); c.lineTo(x+b,y+4); c.fill(); }
 function cjHero(c,x,y,s,dir,moving,look){ try{ drawStick(c,x,y,s,{dir,phase:CJ.t*9,moving,look:look||save.look},CJ.t); }catch(e){ c.fillStyle="#38e8ff"; c.fillRect(x-4,y-20*s*4,8,20*s*4); } }
-function cjPet(c,x,y,h,dir,moving,name){ const n=name&&PETS[name]?name:cjPetName(); try{ drawPetAt(c,x,y,PET_TALL.includes(n)?h/95:h/42,n,validPs(petStyleOf(n)),dir,CJ.t,moving); }catch(e){} }
+function cjPet(c,x,y,h,dir,moving,name){ const n=name&&PETS[name]?name:cjPetName(); try{ drawPetAt(c,x,y,h/petFitH(n),n,validPs(petStyleOf(n)),dir,CJ.t,moving); }catch(e){} }
 
 function cjDraw(){ const c=CJ.c; c.setTransform(2,0,0,2,0,0); c.imageSmoothingEnabled=false; c.clearRect(0,0,480,270); c.lineCap="butt";
   if(CJ.mode==="title"||CJ.mode==="class") cjDrawTitle(c); else if(CJ.mode==="map") cjDrawMap(c); else if(CJ.mode==="battle") cjDrawBattle(c); else if(CJ.mode==="end") cjDrawEnd(c);
@@ -14288,10 +14289,6 @@ const CACHE_TC={Volt:"#ffd23f",Blaze:"#ff6a3d",Tide:"#3aa7ff",Grove:"#59d36b",Gl
 function cacheSprite(n){ if(CACHE_CV[n]) return CACHE_CV[n]; const D=CACHE_SPR[n], N=D.w, cv=document.createElement("canvas"); cv.width=cv.height=N; const g=cv.getContext("2d"), id=g.createImageData(N,N), px=id.data, AB="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", re=/([.A-Za-z])(\d*)/g; let p=0, m;
   while((m=re.exec(D.rle))){ const k=m[2]?+m[2]:1; if(m[1]!=="."){ const h=D.pal[AB.indexOf(m[1])], r=parseInt(h.slice(1,3),16), gg=parseInt(h.slice(3,5),16), b=parseInt(h.slice(5,7),16); for(let q=0;q<k;q++){ const o=(p+q)*4; px[o]=r; px[o+1]=gg; px[o+2]=b; px[o+3]=255; } } p+=k; }
   g.putImageData(id,0,0); let top=N; for(let i=3;i<px.length;i+=4) if(px[i]){ top=Math.floor((i>>2)/N); break; } cv.top=top; cv.glow=D.glow||"#22e8ff"; return CACHE_CV[n]=cv; }
-// draws a Cache beast standing on y=0, facing dir; it breathes when idle and bounces when it walks
-function drawCacheBeast(c,n,dir,t,o){ const B=CACHE_BY[n], cv=cacheSprite(n), S=B.sz/cv.width, mv=o&&o.moving, ph=(o&&o.phase)||t*3;
-  const bob=mv?-Math.abs(Math.sin(ph*3))*1.6:0, br=mv?1:1+Math.sin(t*2.2)*.025, lean=mv?Math.sin(ph*3)*.04:0;
-  c.save(); c.translate(0,bob); c.rotate(lean*dir); c.scale(dir*S,S*br); c.imageSmoothingEnabled=false; c.drawImage(cv,-cv.width/2,-cv.height+1); c.restore(); }
 DIGI.push(...CACHE_PETS.map(b=>({k:"pet",n:b.n,rp:b.rp,g:"Cache Beasts",cache:1,d:`${b.d} ${b.type} type, ${b.st==="apex"?"Apex":b.st==="legend"?"Legendary":b.st} form, straight from the game Cache.`})));
 for(const b of CACHE_PETS){ CACHE_BY[b.n]=b; WARD.pet.opts.push([b.n,500,"smk"]); PETS[b.n]=b.info; PET_ART[b.n]=(c,dir,t,o)=>drawCacheBeast(c,b.n,dir,t,o); PET_GROUND.push(b.n); PET_EMO[b.n]="🐉"; }
 /* Cache beast forms: extra poses of Skyrex, Tidekraken, Drakewing, Abyssmaw and Terrawing from Rassir's kaiju concept sheet.
@@ -14302,6 +14299,52 @@ for(const f of CACHE_FORMS){ const B=CACHE_BY[f.base]; if(!B) continue; const b=
   const di=DIGI.findIndex(x=>x.k==="pet"&&x.n===f.base), last=DIGI.reduce((a,x,i)=>x.k==="pet"&&(x.n===f.base||x.formOf===f.base)?i:a,di);
   DIGI.splice(last+1,0,{k:"pet",n:f.n,rp:f.rp,g:"Cache Beasts",cache:1,formOf:f.base,d:`${f.d} ${B.type} type, same powers as ${f.base}.`});
   WARD.pet.opts.push([f.n,500,"smk"]); PETS[f.n]=B.info; PET_ART[f.n]=(c,dir,t,o)=>drawCacheBeast(c,f.n,dir,t,o); PET_GROUND.push(f.n); PET_EMO[f.n]="🐉"; }
+/* Cache beasts, part 2: colors, gear and walking like every other companion.
+   Body and glow colors are baked into a cached copy of the sprite (no per-frame pixel guessing, so nothing flickers),
+   gear anchors come from each sprite's own head and back, and the legs step while walking. */
+const CACHE_STY={}; let CACHE_STY_N=0, CACHE_PS=null;
+function cacheHSV(r,g,b){ const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn; let h=0; if(d){ h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4; h*=60; if(h<0) h+=360; } return [h,mx?d/mx:0,mx/255]; }
+const hueNear=(a,b,w)=>{ const d=Math.abs(a-b)%360; return Math.min(d,360-d)<=w; };
+// which pixels are the beast's neon: its own glow hue plus the house cyan/magenta circuit lines and eyes
+function cacheGlowMask(n){ const cv=cacheSprite(n); if(cv.gmask) return cv.gmask; const N=cv.width, d=cv.getContext("2d").getImageData(0,0,N,N).data, m=new Uint8Array(N*N), g=glowRGB(cv.glow), gh=cacheHSV(g[0],g[1],g[2])[0]; const tcv=CACHE_BY[n]&&CACHE_TC[CACHE_BY[n].type]?glowRGB(CACHE_TC[CACHE_BY[n].type]):null, th=tcv&&cacheHSV(tcv[0],tcv[1],tcv[2])[1]>.4?cacheHSV(tcv[0],tcv[1],tcv[2])[0]:null;
+  for(let i=0,j=0;i<N*N;i++,j+=4){ if(d[j+3]<128) continue; const [h,s,v]=cacheHSV(d[j],d[j+1],d[j+2]); if(s<.45||v<.55) continue; if(hueNear(h,gh,34)||(th!=null&&hueNear(h,th,26)&&v>=.7)||(v>=.7&&(hueNear(h,185,22)||hueNear(h,300,26)))) m[i]=1; }
+  return cv.gmask=m; }
+function cacheStyled(n,T0,G0){ const cv=cacheSprite(n), tc=T0&&T0.c?tintCol(T0):null, gc=G0&&G0.c?tintCol(G0):null; if(!tc&&!gc) return cv;
+  const q=col=>glowRGB(col).map(v=>Math.round(v/17)*17), tr=tc?q(tc):null, gr=gc?q(gc):null, a=T0&&T0.a||.55, key=n+"|"+(tr||"")+"|"+a+"|"+(gr||"");
+  if(CACHE_STY[key]) return CACHE_STY[key]; if(++CACHE_STY_N>240){ for(const k in CACHE_STY) delete CACHE_STY[k]; CACHE_STY_N=1; }
+  const N=cv.width, o=document.createElement("canvas"); o.width=o.height=N; o.top=cv.top; o.glow=gc||cv.glow; const x=o.getContext("2d"); x.drawImage(cv,0,0); const im=x.getImageData(0,0,N,N), d=im.data, M=cacheGlowMask(n), gl=gr?Math.max(...gr)||1:1;
+  for(let i=0,j=0;i<N*N;i++,j+=4){ if(!d[j+3]) continue;
+    if(gr&&M[i]){ const k=Math.max(.5,Math.max(d[j],d[j+1],d[j+2])/gl); d[j]=Math.min(255,gr[0]*k); d[j+1]=Math.min(255,gr[1]*k); d[j+2]=Math.min(255,gr[2]*k); continue; }
+    if(tr){ d[j]+= (tr[0]-d[j])*a; d[j+1]+=(tr[1]-d[j+1])*a; d[j+2]+=(tr[2]-d[j+2])*a; } }
+  x.putImageData(im,0,0); return CACHE_STY[key]=o; }
+// draws a Cache beast standing on y=0, facing dir. Idle: it breathes. Walking: the body bobs and the front and back legs take turns stepping.
+function drawCacheBeast(c,n,dir,t,o){ const B=CACHE_BY[n], P=CACHE_PS, sp=cacheStyled(n,P&&P.T0,P&&P.G0), N=sp.width, S=B.sz/N, mv=o&&o.moving, ph=(o&&o.phase)||t*3;
+  c.save(); c.scale(dir*S,S); c.imageSmoothingEnabled=false; const Y0=-N+1;
+  if(!mv){ const br=1+Math.sin(t*2.2)*.025; c.scale(1,br); c.drawImage(sp,-N/2,Y0); c.restore(); return; }
+  const st=Math.sin(ph*3), u=1/S, top=sp.top||0, Ly=Math.round(top+(N-top)*.7), lift=1.5*u, bob=-Math.abs(st)*.9*u, ov=Math.ceil(.9*u)+1, H=N/2, sw=st*.7*u;
+  c.save(); c.translate(0,bob); c.rotate(st*.025); c.drawImage(sp,0,0,N,Ly,-H,Y0,N,Ly); c.restore();
+  // back half of the legs, then the front half: one is lifted while the other plants
+  c.drawImage(sp,0,Ly-ov,H,N-Ly+ov,-H-sw,Y0+Ly-ov-Math.max(0,-st)*lift,H,N-Ly+ov);
+  c.drawImage(sp,H,Ly-ov,N-H,N-Ly+ov,sw,Y0+Ly-ov-Math.max(0,st)*lift,N-H,N-Ly+ov);
+  c.restore(); }
+// gear anchors (hat on the head, neck piece under it, back piece on the back), in companion units, sized to the beast
+function cacheAnchor(n){ const B=CACHE_BY[n], cv=cacheSprite(n), N=cv.width, S=B.sz/N, d=cv.getContext("2d").getImageData(0,0,N,N).data, op=(x,y)=>d[(y*N+x)*4+3]>128;
+  let x0=N,x1=-1,y0=N,y1=-1; for(let y=0;y<N;y++) for(let x=0;x<N;x++) if(op(x,y)){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+  if(x1<0) return {hx:0,top:-10,nx:0,ny:-6,bx:-3,by:-8,sz:5};
+  const w=x1-x0+1, h=y1-y0+1, H=CACHE_HEAD[n]||{}, band=x1-w*(H.band||.36); let ht=N; for(let y=y0;y<=y1&&ht===N;y++) for(let x=Math.floor(band);x<=x1;x++) if(op(x,y)){ ht=y; break; }
+  let sx=0,k=0; for(let y=ht;y<ht+3;y++) for(let x=Math.floor(band);x<=x1;x++) if(op(x,y)){ sx+=x; k++; }
+  const hxp=H.hx!=null?x0+w*H.hx:(k?sx/k:x1-w*.15), htp=H.top!=null?y0+h*H.top:ht, U=(px)=>(px-N/2)*S, V=(py)=>(py-N+1)*S, Hu=h*S;
+  const bxp=x0+w*(H.bx!=null?H.bx:.42); let byp=y1; for(let y=y0;y<=y1;y++){ let hit=0; for(let x=Math.floor(bxp-2);x<=bxp+2;x++) if(x>=0&&x<N&&op(x,y)) hit=1; if(hit){ byp=y; break; } }
+  const sz=Math.max(4.6,Math.min(9,Hu*(H.sz||.2))); CACHE_FIT[n]={hw:Math.max(Math.abs(U(x0)),Math.abs(U(x1+1))),h:-V(y0)};
+  return {hx:U(hxp),top:V(htp)+.4,nx:U(hxp)-sz*.25,ny:V(htp)+Math.min(Hu*.3,sz*2.2),bx:U(bxp),by:V(byp)+sz*.4,sz}; }
+// hand fixes where the highest point near the front is a wing or crest, not the head (fractions of the beast's box)
+var CACHE_HEAD={}; var CACHE_FIT={};
+for(const n of Object.keys(CACHE_BY)){ try{ PET_ANC_FIX[n]=cacheAnchor(n); }catch(e){} }
+// how big a view a companion needs (previews), and how far behind its owner it walks so it doesn't overlap them
+function petFitH(pet){ if(PET_TALL.includes(pet)) return 95; const F=CACHE_FIT&&CACHE_FIT[pet]; return F?Math.max(42,(F.h+10)*PET_SCALE*1.15,F.hw*2*PET_SCALE*1.1):42; }
+function petOffX(pet){ if(PET_TALL.includes(pet)) return 36; const F=CACHE_FIT&&CACHE_FIT[pet]; return F?26+Math.max(0,F.hw*PET_SCALE-12):26; }
+// how high a companion's head is, for hearts, food and fetched items over it
+function petTopY(pet){ if(PET_TALL.includes(pet)) return -46; const B=CACHE_BY[pet]; if(B){ const A=PET_ANC_FIX[pet]; return ((A&&A.top)||-B.sz*.8)*PET_SCALE-4; } return PET_GROUND.includes(pet)?-11:-50; }
 /* ============================================================ TOWN LIFE: the cozy daily side of NEON HARVEST
    Animal Crossing-style rhythm on a real clock, built on what the city already has:
    - Neighbors: 6 residents of the living city live next to you, remember you (save.rel), ask favors and write letters
@@ -14571,7 +14614,7 @@ const SIM_VENDORS={arms:{n:"Rook",shop:"Rook's Arms",kind:"weapon",col:"#ff2a3a"
   cartel:{n:"Vesper",shop:"The Gem Cartel",kind:"gem",col:"#ffd23a",hi:"Vesper rolls a glowing gem across her knuckles. “Gemix won't touch these. That's why they're mine.”"},
   kennel:{n:"Mother Mange",shop:"The Kennel",kind:"pet",col:"#a6ff3a",hi:"Mother Mange scratches something in a cage. “They bite. Only people who deserve it.”"}};
 function simPreview(i,px){ if(i.kind==="weapon") return itemCanvas(i.id,px); if(i.kind==="gem") return gemCanvas(i.x,px/2|0); return bmPetCanvas(i.n,px); }
-function bmPetCanvas(n,px){ const cv=document.createElement("canvas"); cv.width=px*2; cv.height=px*2; const c=cv.getContext("2d"); let dead=0; const draw=()=>{ if(!cv.isConnected){ if(++dead>120) return; } else dead=0; c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height); const ground=PET_GROUND.includes(n); try{ drawPetAt(c,cv.width/2,cv.height*(ground?.8:.82),cv.width/52,n,{},Math.sin(performance.now()/2400)>0?1:-1,performance.now()/1000,false); }catch(e){} requestAnimationFrame(draw); }; requestAnimationFrame(draw); return cv; }
+function bmPetCanvas(n,px){ const cv=document.createElement("canvas"); cv.width=px*2; cv.height=px*2; const c=cv.getContext("2d"); let dead=0; const draw=()=>{ if(!cv.isConnected){ if(++dead>120) return; } else dead=0; c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height); const ground=PET_GROUND.includes(n); try{ drawPetAt(c,cv.width/2,cv.height*(ground?.8:.82),cv.width/(petFitH(n)*52/42),n,{},Math.sin(performance.now()/2400)>0?1:-1,performance.now()/1000,false); }catch(e){} requestAnimationFrame(draw); }; requestAnimationFrame(draw); return cv; }
 function openSimShop(key){ const V=SIM_VENDORS[key]; const body=panel(`${V.shop} · black market`,`${V.n} sells what you can't buy above ground. Stock changes every day at midnight.`); currentView="sim_"+key;
   const deal=bmDeal(); body.append(el("p",{class:"sub",style:"font-style:italic",text:V.hi}),el("div",{class:"row"},el("span",{class:"pill cr",text:`₵${Math.floor(save.credits).toLocaleString()}`}),el("span",{class:"pill ch",text:`${Math.floor(save.chips).toLocaleString()} chips`})));
   if(V.kind==="gem") body.append(el("div",{class:"sub",text:"Gems need a Mech Suit or Tiny Mech. Socket them at Gemix in Byte Market (My mech tab), same as any gem."}));
