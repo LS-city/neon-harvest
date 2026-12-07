@@ -9995,15 +9995,20 @@ function cleanRow(d){ if(!d||typeof d!=="object") return null; const web=String(
     web:/^https:\/\/[^\s"'<>]+$/i.test(web)?web.slice(0,200):"", active:d.active===true,
     col2:Number.isFinite(+d.col2)&&+d.col2>=0?clamp(Math.floor(+d.col2),0,ROW_COLS.length-1):-1, sign:clamp(Math.floor(+d.sign)||0,0,5), font:clamp(Math.floor(+d.font)||0,0,3), fx:clamp(Math.floor(+d.fx)||0,0,3), awn:clamp(Math.floor(+d.awn)||0,0,6), win:clamp(Math.floor(+d.win)||0,0,5), door:clamp(Math.floor(+d.door)||0,0,5), ex:clamp(Math.floor(+d.ex)||0,0,511) }; }
 function cleanRowItem(id,d){ if(!d||typeof d!=="object") return null; return { id, title:String(d.title||"Untitled").slice(0,60), desc:String(d.desc||"").slice(0,300),
-  rp:clamp(Math.floor(+d.rp)||0,0,1e9), nrc:clamp(Math.floor(+d.nrc)||0,0,1e9), cur:d.cur==="nrc"?"nrc":"rp", stock:clamp(Math.floor(+d.stock)||0,0,100000), sold:clamp(Math.floor(+d.sold)||0,0,100000), active:d.active!==false, at:+d.at||0, dig:typeof d.dig==="string"?d.dig.slice(0,40):"" }; }
+  rp:clamp(Math.floor(+d.rp)||0,0,1e9), nrc:clamp(Math.floor(+d.nrc)||0,0,1e9), cur:d.cur==="nrc"?"nrc":d.cur==="free"?"free":"rp", stock:clamp(Math.floor(+d.stock)||0,0,100000), sold:clamp(Math.floor(+d.sold)||0,0,100000), active:d.active!==false, at:+d.at||0, dig:typeof d.dig==="string"?d.dig.slice(0,40):"" }; }
 function rowOpen(r){ return !!(r&&r.active&&r.name&&r.until>Date.now()); }
 function rowIsPartner(s){ const r=rowStores[s]; return !!(r&&myEmail&&r.email&&r.email===myEmail&&rowOpen(r)); }
 function rowCanManage(s){ return IS_ADMIN||(rowIsPartner(s)&&myVerified); }
 function rowLive(s){ return (rowItems[s]||[]).filter(i=>i.active).sort((a,b)=>(a.cur<b.cur?-1:a.cur>b.cur?1:0)||rowPrice(a)-rowPrice(b)||a.title.localeCompare(b.title)); }
-function rowPrice(it){ return it.cur==="nrc"?it.nrc:it.rp; }
-function rowPriceTxt(it){ return it.cur==="nrc"?`${(it.nrc||0).toLocaleString()} NRC`:`${(it.rp||0).toLocaleString()} RP`; }
-function rowCanBuy(it){ return it.cur==="nrc"?!!(DB&&myId):canRedeem(); }
-function rowBal(it){ return it.cur==="nrc"?nrcBal():Math.floor(+save.rp||0); }
+function rowPrice(it){ return it.cur==="free"?0:it.cur==="nrc"?it.nrc:it.rp; }
+function rowPriceTxt(it){ return it.cur==="free"?"Free · request form":it.cur==="nrc"?`${(it.nrc||0).toLocaleString()} NRC`:`${(it.rp||0).toLocaleString()} RP`; }
+// Every Neon Row store is for Data Collectors Club members only (paid membership, approved by the game's owner), whatever the item costs.
+function rowCanBuy(it){ return !!(DB&&myId)&&canRedeem(); }
+function rowBal(it){ return it.cur==="free"?0:it.cur==="nrc"?nrcBal():Math.floor(+save.rp||0); }
+function rowDocPrice(d){ return d.cur==="free"?"Request (free)":d.cur==="nrc"?(+d.nrc||0).toLocaleString()+" NRC":(+d.rp||0).toLocaleString()+" RP"; }
+// the request form a player filled out for a free item: message to the store owner, time and location
+function rowReqInfo(d){ if(!d||d.cur!=="free") return null; return el("div",{style:"margin-top:4px;padding:6px 8px;border-left:3px solid #ffd23f;background:#0d0818;font-size:12px;white-space:pre-wrap"},
+  el("div",{},el("strong",{text:"Message: "}),String(d.msg||"").slice(0,300)),el("div",{},el("strong",{text:"Time: "}),String(d.when||"").slice(0,80)),el("div",{},el("strong",{text:"Location: "}),String(d.where||"").slice(0,120))); }
 function rowCol(r){ return ROW_COLS[(r&&r.color)||0][1]; }
 function genRowCode(){ const a=new Uint32Array(8); crypto.getRandomValues(a); const ch=[...a].map(x=>CODE_ABC[x%CODE_ABC.length]); return `NR-${ch.slice(0,4).join("")}-${ch.slice(4).join("")}`; }
 function normRowCode(s){ const t=String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,""); const b=t.startsWith("NR")?t.slice(2):t; return b.length===8?`NR-${b.slice(0,4)}-${b.slice(4)}`:""; }
@@ -10305,8 +10310,8 @@ let rowKnownCodes={};
 function rowAlertNew(s,list){ const known=rowKnownCodes[s]; const ids=new Set(list.map(x=>x.code)); if(!known){ rowKnownCodes[s]=ids; return; } const fresh=list.filter(x=>!known.has(x.code)&&x.status==="ready"); rowKnownCodes[s]=ids; if(!fresh.length) return; const r=rowStores[s];
   for(const o of fresh){ toast(`🛎 New order at ${r.name}: ${o.title||"an item"} (${o.code})`,"#ffd36a"); } beep(1320,.1,"triangle",.06); setTimeout(()=>beep(1760,.14,"triangle",.06),140);
   try{ if(localStorage.getItem("nh_rowalerts")==="1"&&"Notification" in window&&Notification.permission==="granted") new Notification(`New order at ${r.name}`,{body:fresh.map(o=>`${o.title||"an item"} · ${o.code} · ${o.name||"a player"}`).join("\n"),tag:"nhrow-"+s}); }catch(e){} }
-async function rowMailOrder(s,code,title,price,name){ const r=rowStores[s], I=rowInOf(s); if(!DB||!r||!I.notify||!r.email) return; try{
-  await DB.doc(`mail/row_${s}_${code}`).set({to:[r.email],slot:s,code,at:Date.now(),message:{subject:`New Neon Row order: ${title}`.slice(0,120),text:`New order at ${r.name} on Neon Row.\n\nItem: ${title}\nPrice: ${price}\nCode: ${code}\nPlayer: ${name}\nTime: ${new Date().toUTCString()}\n\nWhen they arrive, check the code and photo ID (21+), hand over the item, then mark it picked up in Neon Harvest → Neon Row → Manage my store → Redemptions.`.slice(0,1000)}}); }catch(e){} }
+async function rowMailOrder(s,code,title,price,name,req){ const r=rowStores[s], I=rowInOf(s); if(!DB||!r||!I.notify||!r.email) return; try{
+  await DB.doc(`mail/row_${s}_${code}`).set({to:[r.email],slot:s,code,at:Date.now(),message:{subject:`New Neon Row order: ${title}`.slice(0,120),text:`New ${req?"request":"order"} at ${r.name} on Neon Row.\n\nItem: ${title}\nPrice: ${price}\nCode: ${code}\nPlayer: ${name}\nTime: ${new Date().toUTCString()}\n${req?`\nTheir message: ${req.msg}\nTime they picked: ${req.when}\nLocation they picked: ${req.where}\n`:""}\nWhen they arrive, check the code and photo ID (21+), hand over the item, then mark it picked up in Neon Harvest → Neon Row → Manage my store → Redemptions.`.slice(0,1600)}}); }catch(e){} }
 // --- pickup collectibles
 function myPick(){ return (Array.isArray(save.rowPick)?save.rowPick:[]).filter(x=>x&&typeof x.code==="string"); }
 function rowPickAward(e){ if(myPick().some(x=>x.code===e.code)) return null; const I=rowInOf(e.slot), n=myPick().filter(x=>x.slot===e.slot).length+1, tier=n>=10?3:n>=5?2:n>=3?1:0;
@@ -10560,6 +10565,7 @@ async function rowCheck(){ if(!DB) return; for(const e of rowMine){ if(["picked"
   try{ const ref=DB.doc(`rowcodes/${e.slot}/codes/${e.code}`); const s=await ref.get(); if(!s.exists) continue; const d=s.data()||{};
     if(d.status==="cancelled"&&!d.refunded){
       if(d.cur==="nrc"){ const amt=Math.floor(+d.nrc)||0, ns=await DB.doc("nrc/"+myId).get(), nb=(ns.exists?Math.floor(+ns.data().bal)||0:0)+amt; await DB.batch().update(ref,{refunded:true}).update(DB.doc("nrc/"+myId),{bal:nb,rs:e.slot,rc:e.code}).commit(); nrc={...nrc,bal:nb}; nrcHud(); toast(`${e.title} was cancelled by the store. ${amt.toLocaleString()} NRC refunded.`,"#38e8ff"); }
+      else if(d.cur==="free"){ await ref.update({refunded:true}); toast(`${e.store||"The store"} declined your request for ${e.title}.`,"#ffb84a"); }
       else { await ref.update({refunded:true}); save.rp=(+save.rp||0)+(Math.floor(+e.rp)||0); persist(); hud(); toast(`${e.title} was cancelled by the store. ${(+e.rp||0).toLocaleString()} RP refunded.`,"#43f0a4"); }
       rowCodeSt[e.code]="refunded"; }
     else { rowCodeSt[e.code]=d.status==="cancelled"?"refunded":d.status; if(d.status==="picked"&&!e.dig&&!d.dig){ const pk=rowPickAward(e); if(pk) rowPickPending.push(pk); } } }catch(err){} } refreshRow(); rowPickFlush(); }
@@ -10586,43 +10592,55 @@ function openStore(s,tab="rewards",refresh){ const r=rowStores[s]; if(!r){ toast
   if(tab==="manage"){ body.append(el("div",{class:"sub",style:"margin:2px 0 6px",text:`Storefront rent: ${ROW_RENT} a month, paid to the game's owner. ${r.until?`Paid until ${new Date(r.until).toLocaleDateString()}.`:""}`})); return rowManage(body,s); }
   if(tab==="codes"){ if(!mine.length){ body.append(el("div",{class:"empty",text:"You haven't redeemed anything here yet."})); return; }
     const l=el("div",{class:"list"}); for(const e of [...mine].reverse()){ const st=rowCodeSt[e.code]||"ready";
-      l.append(el("div",{class:"li"},el("div",{class:"grow"},el("div",{class:"bigcode sm",text:e.code}),el("div",{text:e.title}),el("div",{class:"sub",text:`${e.cur==="nrc"?(+e.nrc||0).toLocaleString()+" NRC":(+e.rp||0).toLocaleString()+" RP"} · ${new Date(e.at).toLocaleString()}`})),
+      l.append(el("div",{class:"li"},el("div",{class:"grow"},el("div",{class:"bigcode sm",text:e.code}),el("div",{text:e.title}),el("div",{class:"sub",text:`${rowDocPrice(e)} · ${new Date(e.at).toLocaleString()}`}),rowReqInfo(e)),
         el("span",{class:"tag "+(st==="picked"?"r-uncommon":st==="refunded"?"r-epic":""),style:st==="ready"?"color:var(--amber)":"",text:st==="picked"?"Picked up":st==="refunded"?"Cancelled · refunded":"Ready for pickup"}))); }
     body.append(l); return; }
-  body.append(el("div",{class:"sub",text:`You have ${nrcBal().toLocaleString()} NRC${canRedeem()?` and ${Math.floor(+save.rp||0).toLocaleString()} RP`:""}. NRC rewards are open to everyone; RP rewards are for Data Collectors Club members. Rewards are given by the store and don't count toward your Smacked Shop monthly limit.`}));
+  body.append(el("div",{class:"sub",text:canRedeem()?`You have ${nrcBal().toLocaleString()} NRC and ${Math.floor(+save.rp||0).toLocaleString()} RP. Free items just need a short request form. Rewards are given by the store and don't count toward your Smacked Shop monthly limit.`:"🔒 Neon Row stores are for Data Collectors Club members. Join with the $1 membership; the game's owner approves each one. You can look around, but you need to be a member to redeem or request anything."}));
   const live=rowLive(s); if(!live.length){ body.append(el("div",{class:"empty",text:"No rewards on the shelves yet. Check back soon."})); return; }
   const g=el("div",{class:"grid",style:"grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"});
   for(const it of live){ const left=Math.max(0,it.stock-it.sold); const c=el("button",{class:"card",type:"button",onclick:()=>rowConfirm(s,it)}); const dg=it.dig&&rowDigi[it.dig]; let v; if(dg){ v=el("div",{style:"width:100%;display:grid;place-items:center;padding:8px 0;background:radial-gradient(circle at 50% 45%,#2a1640,#0d0818 70%)"},digiArt(dg,84)); } else { v=giftCanvas(96); v.style.cssText="width:100%;aspect-ratio:1;max-width:100%;background:radial-gradient(circle at 50% 45%,#2a1640,#0d0818 70%)"; }
-    c.append(v,el("div",{class:"nm",text:it.title}),el("div",{class:"meta"},el("span",{class:"r-uncommon",style:it.cur==="nrc"?"color:#38e8ff":"",text:rowPriceTxt(it)+(it.cur==="rp"?" · members":"")}),el("span",{class:left?"":"r-epic",text:left?`${left} left`:"Sold out"}))); if(dg) c.append(el("div",{class:"sub",style:"color:#cf72ff",text:ownsDigi(dg.id)?"✨ Digital · you own this":"✨ Digital · instant"})); if(!left) c.disabled=true; g.append(c); }
+    c.append(v,el("div",{class:"nm",text:it.title}),el("div",{class:"meta"},el("span",{class:"r-uncommon",style:it.cur==="nrc"?"color:#38e8ff":it.cur==="free"?"color:#ffd23f":"",text:rowPriceTxt(it)}),el("span",{class:left?"":"r-epic",text:left?`${left} left`:"Sold out"}))); if(dg) c.append(el("div",{class:"sub",style:"color:#cf72ff",text:ownsDigi(dg.id)?"✨ Digital · you own this":"✨ Digital · instant"})); if(!left) c.disabled=true; g.append(c); }
   body.append(g); }
-function rowConfirm(s,it){ const r=rowStores[s]; rowVisit(s,it.id); const dg=it.dig&&rowDigi[it.dig]; const body=panel("Redeem: "+it.title,dg?`A Neon Row Special from ${r.name}. It goes straight into your Stash.`:`A real item from ${r.name}. You get a pickup code to show at the store.`); currentView=null;
+function rowConfirm(s,it){ const r=rowStores[s]; rowVisit(s,it.id); const dg=it.dig&&rowDigi[it.dig]; const body=panel((it.cur==="free"?"Request: ":"Redeem: ")+it.title,dg?`A Neon Row Special from ${r.name}. It goes straight into your Stash.`:`A real item from ${r.name}. You get a pickup code to show at the store.`); currentView=null;
   if(dg) body.append(el("div",{style:"display:flex;justify-content:center;padding:6px"},digiArt(dg,120)));
-  const bal=rowBal(it), price=rowPrice(it), left=Math.max(0,it.stock-it.sold), ok=rowCanBuy(it), unit=it.cur==="nrc"?"NRC":"RP";
-  body.append(el("div",{class:"detail"},el("div",{class:"info"},el("strong",{text:it.title}),it.desc?el("span",{style:"white-space:pre-wrap",text:it.desc}):null,el("span",{text:`Price: ${rowPriceTxt(it)}${it.cur==="rp"?" (Data Collectors Club members)":" (open to everyone)"}`}),el("span",{class:"sub",text:`You have ${bal.toLocaleString()} ${unit}. ${left} left.`}))));
-  const owned=dg&&ownsDigi(dg.id); const go=el("button",{class:"btn hot",type:"button",text:owned?"You already own this":ok?`Redeem for ${rowPriceTxt(it)}`:"🔒 Members only",onclick:()=>rowRedeem(s,it,go)}); if(!ok||!(price>0)||bal<price||!left||owned) go.disabled=true;
-  body.append(el("div",{class:"row"},go,el("button",{class:"btn",type:"button",text:"Back",onclick:()=>openStore(s)})));
-  if(ok&&bal<price) body.append(el("div",{class:"r-epic",text:it.cur==="nrc"?`You need ${(price-bal).toLocaleString()} more NRC. Everyone earns NRC by working and with the daily check-in at the NRC kiosk.`:`You need ${(price-bal).toLocaleString()} more Reward Points.`}));
-  if(!ok&&it.cur==="rp") body.append(el("div",{class:"sub",text:`This reward is for Data Collectors Club members (a $1 one-time fee). Look for rewards priced in NRC: everyone can redeem those.`})); }
-async function rowRedeem(s,it,btn){ const r=rowStores[s]; const fresh=(rowItems[s]||[]).find(x=>x.id===it.id);
+  const bal=rowBal(it), price=rowPrice(it), left=Math.max(0,it.stock-it.sold), ok=rowCanBuy(it), unit=it.cur==="nrc"?"NRC":"RP", free=it.cur==="free";
+  body.append(el("div",{class:"detail"},el("div",{class:"info"},el("strong",{text:it.title}),it.desc?el("span",{style:"white-space:pre-wrap",text:it.desc}):null,el("span",{text:`Price: ${rowPriceTxt(it)} (Data Collectors Club members)`}),el("span",{class:"sub",text:free?`No NRC needed. Fill out the request form below. ${left} left.`:`You have ${bal.toLocaleString()} ${unit}. ${left} left.`}))));
+  let form=null;
+  if(free&&ok){ const fs="width:100%;box-sizing:border-box;background:#0d0818;color:var(--text);border:1px solid var(--line);padding:8px;font:inherit";
+    const msg=el("textarea",{rows:"3",maxlength:"300",style:fs,placeholder:"Message the store owner: what you'd like, sizes, questions…"}), when=el("input",{maxlength:"80",style:fs,placeholder:"e.g. Saturday around 3 PM"}), where=el("input",{maxlength:"120",style:fs,placeholder:"e.g. At the store, or the corner of 5th and Main"});
+    for(const x of [msg,when,where]) x.addEventListener("keydown",e=>e.stopPropagation());
+    form={msg,when,where}; body.append(el("strong",{text:"📝 Request form"}),el("label",{class:"fld"},"Message to the store owner",msg),el("label",{class:"fld"},"Time",when),el("label",{class:"fld"},"Location",where),
+      el("div",{class:"sub",text:"The store owner sees your message, time and location with your request code. Don't share passwords or payment details."})); }
+  const owned=dg&&ownsDigi(dg.id); const go=el("button",{class:"btn hot",type:"button",text:owned?"You already own this":!ok?"🔒 Members only":free?"Send request":`Redeem for ${rowPriceTxt(it)}`,onclick:()=>rowRedeem(s,it,go,form)});
+  if(!ok||(!free&&(!(price>0)||bal<price))||!left||owned) go.disabled=true;
+  body.append(el("div",{class:"row"},go,!ok?el("button",{class:"btn",type:"button",text:"Join the Data Collectors Club",onclick:()=>openJoin()}):null,el("button",{class:"btn",type:"button",text:"Back",onclick:()=>openStore(s)})));
+  if(ok&&!free&&bal<price) body.append(el("div",{class:"r-epic",text:it.cur==="nrc"?`You need ${(price-bal).toLocaleString()} more NRC. Earn NRC by working and with the daily check-in at the NRC kiosk.`:`You need ${(price-bal).toLocaleString()} more Reward Points.`}));
+  if(!ok) body.append(el("div",{class:"sub",text:"Neon Row stores are for Data Collectors Club members, even for free items. The membership is a $1 one-time fee, and the game's owner approves each member."})); }
+async function rowRedeem(s,it,btn,form){ const r=rowStores[s]; const fresh=(rowItems[s]||[]).find(x=>x.id===it.id);
   if(!fresh||!rowCanBuy(fresh)||!rowOpen(r)) return openStore(s); if(!fresh.active||fresh.sold>=fresh.stock){ toast("That reward just sold out."); return openStore(s); }
-  const cur=fresh.cur, price=rowPrice(fresh); if(!(price>0)||rowBal(fresh)<price) return; btn.disabled=true;
+  const cur=fresh.cur, price=rowPrice(fresh); let req=null;
+  if(cur==="free"){ const v=k=>form&&form[k]?form[k].value.trim().replace(/\s+/g," "):""; req={msg:v("msg").slice(0,300),when:v("when").slice(0,80),where:v("where").slice(0,120)};
+    if(!req.msg||!req.when||!req.where){ toast("Fill out all three parts of the form: message, time and location."); return; } }
+  else if(!(price>0)||rowBal(fresh)<price) return;
+  btn.disabled=true;
   const dg=fresh.dig&&rowDigi[fresh.dig]; if(fresh.dig&&!dg){ toast("That digital item isn't available right now."); return openStore(s); } if(dg&&ownsDigi(dg.id)){ toast("You already own this."); return openStore(s); }
-  const code=genRowCode(), at=Date.now(); const doc={code,slot:s,item:fresh.id,title:fresh.title,cur,rp:cur==="rp"?price:0,nrc:cur==="nrc"?price:0,by:myId,name:myName||"Runner",at,status:"ready",...(dg?{dig:dg.id}:{})};
-  if(cur==="rp"){ save.rp-=price; persist(); hud();
+  const code=genRowCode(), at=Date.now(); const doc={code,slot:s,item:fresh.id,title:fresh.title,cur,rp:cur==="rp"?price:0,nrc:cur==="nrc"?price:0,by:myId,name:myName||"Runner",at,status:"ready",...(dg?{dig:dg.id}:{}),...(req||{})};
+  if(cur==="free"){ try{ await DB.doc(`rowcodes/${s}/codes/${code}`).set(doc); }catch(e){ toast("The request didn't go through. Check that your membership is active."); btn.disabled=false; return; } }
+  else if(cur==="rp"){ save.rp-=price; persist(); hud();
     try{ await DB.doc(`rowcodes/${s}/codes/${code}`).set(doc); }
     catch(e){ save.rp+=price; persist(); hud(); toast("The redemption didn't go through. You weren't charged."); btn.disabled=false; return; } }
   else { let have=nrcBal(); try{ const ns=await DB.doc("nrc/"+myId).get(); have=ns.exists?Math.floor(+ns.data().bal)||0:0; }catch(e){} const nb=have-price; if(nb<0){ toast("Not enough NRC."); btn.disabled=false; return; }
     try{ await DB.batch().set(DB.doc(`rowcodes/${s}/codes/${code}`),doc).update(DB.doc("nrc/"+myId),{bal:nb,ls:s,lc:code}).commit(); nrc={...nrc,bal:nb}; nrcHud(); }
     catch(e){ toast("The redemption didn't go through. You weren't charged."); btn.disabled=false; return; } }
   try{ await DB.doc(`rowitems/${s}/items/${fresh.id}`).update({sold:fresh.sold+1}); }catch(e){}
-  try{ rowMailOrder(s,code,fresh.title,rowPriceTxt(fresh),myName||"Runner"); }catch(e){} if(me.scene==="rowin"&&rowInSlot===s){ const C=RI_CLERKS[rowInOf(s).clerk]; if(C) rowInSpeak("c",C.hi[2]||"Order up!",true); }
+  try{ rowMailOrder(s,code,fresh.title,rowPriceTxt(fresh),myName||"Runner",req); }catch(e){} if(me.scene==="rowin"&&rowInSlot===s){ const C=RI_CLERKS[rowInOf(s).clerk]; if(C) rowInSpeak("c",C.hi[2]||"Order up!",true); }
   if(dg){ save.rowDigi=[...myDigi(),{id:dg.id,slot:s,store:(r.name||"").slice(0,40),name:dg.name,icon:dg.icon,color:dg.color,rar:dg.rar,n:fresh.sold+1,at,code}].slice(-300); persist();
     try{ await DB.doc(`rowcodes/${s}/codes/${code}`).update({status:"picked",done:Date.now()}); }catch(e){} }
-  rowMine=[...rowMine,{code,slot:s,item:fresh.id,title:fresh.title,store:r.name,cur,rp:doc.rp,nrc:doc.nrc,at,...(dg?{dig:dg.id}:{})}].slice(-100); rowCodeSt[code]=dg?"picked":"ready";
+  rowMine=[...rowMine,{code,slot:s,item:fresh.id,title:fresh.title,store:r.name,cur,rp:doc.rp,nrc:doc.nrc,at,...(dg?{dig:dg.id}:{}),...(req||{})}].slice(-100); rowCodeSt[code]=dg?"picked":"ready";
   try{ await DB.doc(`data/users/${myId}/rowcodes`).set({codes:rowMine}); }catch(e){}
   beep(1200,.08); setTimeout(()=>beep(1600,.12),90); emote("cheer");
   if(dg){ const b2=panel("✨ It's yours!",`${dg.name} from ${r.name} is in your Stash now.`); currentView=null; b2.append(el("div",{style:"display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px"},digiArt(dg,150),el("strong",{text:dg.name}),el("div",{class:"sub",style:`color:${RD_RCOL[dg.rar]}`,text:`${RD_RAR[dg.rar]} · #${fresh.sold+1}`}),dg.desc?el("div",{class:"sub",text:dg.desc}):null,el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:"Open my Stash",onclick:()=>openStash()}),el("button",{class:"btn",type:"button",text:"Back to the store",onclick:()=>openStore(s)})))); return; }
-  const body=panel("Redeemed!",`Show this code and a photo ID at ${r.name} to pick up your item. It's also saved under My codes.`); currentView=null; const codeEl=el("div",{class:"bigcode",text:code});
+  const body=panel(cur==="free"?"Request sent!":"Redeemed!",cur==="free"?`${r.name} got your message, time and location. Show this code and a photo ID when you meet. It's also saved under My codes.`:`Show this code and a photo ID at ${r.name} to pick up your item. It's also saved under My codes.`); currentView=null; const codeEl=el("div",{class:"bigcode",text:code});
   const copy=el("button",{class:"btn",type:"button",text:"Copy code",onclick:()=>{ navigator.clipboard.writeText(code).then(()=>copy.textContent="Copied").catch(()=>{ const rg=document.createRange(); rg.selectNodeContents(codeEl); const se=getSelection(); se.removeAllRanges(); se.addRange(rg); copy.textContent="Selected, press copy"; }); }});
   body.append(el("div",{class:"detail",style:"flex-direction:column;align-items:stretch"},el("strong",{text:fresh.title}),codeEl,el("div",{class:"row"},copy,el("button",{class:"btn hot",type:"button",text:"My codes",onclick:()=>openStore(s,"codes")})))); }
 
@@ -10802,22 +10820,22 @@ function rowManage(body,s){ const r=rowStores[s];
 function rowItemForm(body,s,it){ const f=(label,input)=>el("label",{class:"fld"},label,input);
   const title=el("input",{class:"num",id:"ri_title",maxlength:"60",value:it.title,placeholder:"e.g. Free hour of games"});
   const desc=el("textarea",{id:"ri_desc",rows:"3",maxlength:"300",style:"width:100%;font-family:var(--f-ui);background:#0d0818;color:var(--text);border:1px solid var(--line);padding:8px",placeholder:"What they get, and any fine print"}); desc.value=it.desc;
-  const cur=el("select",{id:"ri_cur",class:"num"}); [["nrc","Everyone: priced in NRC (Neon Row Coins)"],["rp","Members only: priced in RP"]].forEach(([v,n])=>cur.append(el("option",{value:v,text:n}))); cur.value=it.cur||"nrc";
+  const cur=el("select",{id:"ri_cur",class:"num"}); [["nrc","Priced in NRC (Neon Row Coins)"],["rp","Priced in RP (Reward Points)"],["free","Free: players fill out a request form"]].forEach(([v,n])=>cur.append(el("option",{value:v,text:n}))); cur.value=it.cur||"nrc";
   const rp=el("input",{class:"num",id:"ri_rp",type:"number",min:"1",step:"50",value:String(rowPrice(it)||"")}); const hint=el("span",{class:"sub"});
-  const showHint=()=>{ const v=Math.floor(+rp.value)||0;
-    hint.textContent=cur.value==="nrc"?(v>0?`A player can earn up to ${NRC_CAP} NRC a day (members ${NRC_CAP*2}). At ${v.toLocaleString()} NRC, a player who maxes out every day could redeem this about every ${Math.max(1,Math.ceil(v/NRC_CAP))} day${Math.ceil(v/NRC_CAP)>1?"s":""}.`:"How many NRC it costs. Everyone earns NRC by playing.")
+  const showHint=()=>{ const v=Math.floor(+rp.value)||0; rp.closest&&rp.closest("label")&&(rp.closest("label").style.display=cur.value==="free"?"none":"");
+    hint.textContent=cur.value==="free"?"":cur.value==="nrc"?(v>0?`A player can earn up to ${NRC_CAP} NRC a day (members ${NRC_CAP*2}). At ${v.toLocaleString()} NRC, a player who maxes out every day could redeem this about every ${Math.max(1,Math.ceil(v/NRC_CAP))} day${Math.ceil(v/NRC_CAP)>1?"s":""}.`:"How many NRC it costs. Everyone earns NRC by playing.")
       :(v>0?`For comparison, Smacked Shop prices ${v.toLocaleString()} RP like a ${usd(v/ECON.rate*100)} item. A busy member earns a few thousand RP a day.`:"How many Reward Points it costs."); };
-  rp.addEventListener("input",showHint); cur.addEventListener("input",showHint); showHint();
+  rp.addEventListener("input",showHint); cur.addEventListener("input",showHint); showHint(); setTimeout(showHint,0);
   const stock=el("input",{class:"num",id:"ri_stock",type:"number",min:"0",value:String(it.stock)}); const active=el("input",{type:"checkbox",id:"ri_active"}); active.checked=it.active; const msg=el("div",{class:"sub",role:"status"});
   const dg=it.dig?rowDigi[it.dig]:null; if(dg) body.append(el("div",{class:"detail",style:"border-color:#cf72ff"},digiArt(dg,64),el("div",{class:"info"},el("strong",{text:"✨ Digital item: "+dg.name}),el("span",{class:"sub",text:"Players get this item in their Stash the moment they redeem it. Nothing to hand over at the counter."}))));
-  body.append(f("Reward name",title),f("Description",desc),f("Who can redeem it",cur),el("label",{class:"fld"},"Price",rp,hint),f(`How many you're giving away (${it.sold} already redeemed)`,stock),el("label",{class:"row",style:"gap:8px;align-items:center"},active,"Show it in the store"),
+  body.append(f("Reward name",title),f("Description",desc),f("How players get it (Data Collectors Club members only)",cur),el("div",{class:"sub",text:"Free items need no NRC: players send a request form with a message to you, a time and a location."}),el("label",{class:"fld"},"Price",rp,hint),f(`How many you're giving away (${it.sold} already redeemed)`,stock),el("label",{class:"row",style:"gap:8px;align-items:center"},active,"Show it in the store"),
     el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:it.id?"Save changes":"Add reward",onclick:async()=>{ const pv=Math.floor(+rp.value)||0; const d={title:title.value.trim().slice(0,60),desc:desc.value.slice(0,300),cur:cur.value,rp:cur.value==="rp"?pv:0,nrc:cur.value==="nrc"?pv:0,stock:Math.max(0,Math.floor(+stock.value)||0),sold:it.sold||0,active:active.checked,at:Date.now(),...(it.dig?{dig:it.dig}:{})};
-      if(!d.title){ msg.textContent="Give the reward a name."; return; } if(pv<1){ msg.textContent="Set a price."; return; }
+      if(!d.title){ msg.textContent="Give the reward a name."; return; } if(pv<1&&cur.value!=="free"){ msg.textContent="Set a price."; return; }
       try{ const ref=it.id?DB.doc(`rowitems/${s}/items/${it.id}`):DB.collection(`rowitems/${s}/items`).doc(); await ref.set(d); rowEdit=null; toast(it.id?"Reward saved.":"Reward added. Players can redeem it now.","#43f0a4"); openStore(s,"manage"); }
       catch(e){ msg.textContent="Couldn't save. Your rent may have run out; ask the game's owner."; } }}),el("button",{class:"btn",type:"button",text:"Cancel",onclick:()=>{ rowEdit=null; openStore(s,"manage"); }})),msg); }
-function rowCodeRow(s,d){ const st=d.status; const row=el("div",{class:"li"},el("div",{class:"grow"},el("div",{class:"bigcode sm",text:d.code}),el("div",{text:`${d.title} · ${d.cur==="nrc"?(+d.nrc||0).toLocaleString()+" NRC":(+d.rp||0).toLocaleString()+" RP"}`}),el("div",{class:"sub",text:`${cleanName(d.name||"")||"Runner"} · ${new Date(d.at).toLocaleString()}`})),
-    el("span",{class:"tag "+(st==="picked"?"r-uncommon":st==="cancelled"?"r-epic":""),style:st==="ready"?"color:var(--amber)":"",text:st==="picked"?"Picked up":st==="cancelled"?"Cancelled · refunded":"Ready for pickup"}));
-  if(st==="ready") row.append(el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:"Mark picked up",onclick:()=>rowSetCode(s,d,"picked")}),el("button",{class:"btn",type:"button",text:"Cancel & refund",onclick:()=>rowSetCode(s,d,"cancelled")})));
+function rowCodeRow(s,d){ const st=d.status; const row=el("div",{class:"li"},el("div",{class:"grow"},el("div",{class:"bigcode sm",text:d.code}),el("div",{text:`${d.title} · ${rowDocPrice(d)}`}),el("div",{class:"sub",text:`${cleanName(d.name||"")||"Runner"} · ${new Date(d.at).toLocaleString()}`}),rowReqInfo(d)),
+    el("span",{class:"tag "+(st==="picked"?"r-uncommon":st==="cancelled"?"r-epic":""),style:st==="ready"?"color:var(--amber)":"",text:st==="picked"?(d.cur==="free"?"Done":"Picked up"):st==="cancelled"?(d.cur==="free"?"Declined":"Cancelled · refunded"):(d.cur==="free"?"New request":"Ready for pickup")}));
+  if(st==="ready") row.append(el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:d.cur==="free"?"Mark done":"Mark picked up",onclick:()=>rowSetCode(s,d,"picked")}),el("button",{class:"btn",type:"button",text:d.cur==="free"?"Decline":"Cancel & refund",onclick:()=>rowSetCode(s,d,"cancelled")})));
   return row; }
 async function rowSendNrc(s,to,amount){ amount=Math.floor(+amount||0);
   if(!rowCanManage(s)){ toast("Only this store's owner can send NRC."); return; }
@@ -16609,7 +16627,7 @@ function appStoreSet(s,d,status){ if(appSt.busy) return; appSt.busy=true; appRen
 function appCodeCard(s,d){ const st=d.status, col=st==="picked"?"#43f0a4":st==="cancelled"?"#cf72ff":"#ffb84a";
   const box=el("div",{class:"apcard",style:`flex-direction:column;align-items:stretch;cursor:default;border-left:3px solid ${col}`});
   box.append(el("div",{style:"display:flex;justify-content:space-between;gap:8px;align-items:center"},el("span",{style:"font:700 16px var(--f-display);letter-spacing:.06em;color:#fff",text:d.code}),el("span",{style:`font-size:11px;color:${col}`,text:st==="picked"?"Picked up":st==="cancelled"?"Cancelled":"Waiting"})),
-    el("div",{text:`${d.title} · ${d.cur==="nrc"?(+d.nrc||0).toLocaleString()+" NRC":(+d.rp||0).toLocaleString()+" RP"}`}),el("div",{class:"apsub",text:`${cleanName(d.name||"")||"Runner"} · ${new Date(d.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}`}));
+    el("div",{text:`${d.title} · ${rowDocPrice(d)}`}),el("div",{class:"apsub",text:`${cleanName(d.name||"")||"Runner"} · ${new Date(d.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}`}),rowReqInfo(d));
   if(st==="ready"){ const row=el("div",{class:"aprow",style:"margin-top:4px"}); const ok=el("button",{class:"apbtn go",type:"button",text:"✓ Picked up",style:"flex:2",onclick:()=>appStoreSet(s,d,"picked")}), no=el("button",{class:"apbtn",type:"button",text:"Cancel & refund",style:"flex:1",onclick:()=>{ if(no.dataset.sure){ appStoreSet(s,d,"cancelled"); } else { no.dataset.sure=1; no.textContent="Tap again to cancel"; no.classList.add("hot"); } }}); if(appSt.busy){ ok.disabled=true; no.disabled=true; } row.append(ok,no); box.append(row); }
   return box; }
 function appInput(key,props){ const i=el("input",{...props,value:appSt[key]||""}); i.style.cssText="flex:1;min-width:0;background:#0d0818;border:1px solid var(--line);color:var(--text);font:16px var(--f-ui);padding:10px"; i.addEventListener("input",()=>{ appSt[key]=i.value; }); i.addEventListener("keydown",e=>e.stopPropagation()); return i; }

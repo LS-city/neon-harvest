@@ -214,17 +214,24 @@ service cloud.firestore {
         || (signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sold'])
             && request.resource.data.sold == resource.data.sold + 1 && request.resource.data.sold <= resource.data.stock);
     }
+    // Every Neon Row store is for Data Collectors Club members only (approved by the owner), whatever the price.
     function rowPaid(slot, code, item) {
       return (request.resource.data.cur == 'rp' && isMember() && item.get('cur', 'rp') == 'rp' && item.rp == request.resource.data.rp)
-        || (request.resource.data.cur == 'nrc' && item.get('cur', 'rp') == 'nrc' && item.nrc == request.resource.data.nrc
+        // Free items: no NRC, but the player sends a request form (message to the store owner, time, location).
+        || (request.resource.data.cur == 'free' && isMember() && item.get('cur', 'rp') == 'free'
+            && request.resource.data.rp == 0 && request.resource.data.nrc == 0
+            && request.resource.data.msg is string && request.resource.data.msg.size() > 0 && request.resource.data.msg.size() <= 300
+            && request.resource.data.when is string && request.resource.data.when.size() > 0 && request.resource.data.when.size() <= 80
+            && request.resource.data.where is string && request.resource.data.where.size() > 0 && request.resource.data.where.size() <= 120)
+        || (request.resource.data.cur == 'nrc' && isMember() && item.get('cur', 'rp') == 'nrc' && item.nrc == request.resource.data.nrc
             && getAfter(/databases/$(database)/documents/nrc/$(request.auth.uid)).data.bal
                == get(/databases/$(database)/documents/nrc/$(request.auth.uid)).data.bal - request.resource.data.nrc
             && getAfter(/databases/$(database)/documents/nrc/$(request.auth.uid)).data.lc == code);
     }
     match /rowcodes/{slot}/codes/{code} {
       allow read: if isOwner() || isPartner(slot) || (signedIn() && resource.data.by == me());
-      // Players redeem as themselves, at the reward's real price: NRC rewards are open to everyone and must be paid
-      // from the player's NRC balance in the same batch; RP rewards are for Data Collectors Club members.
+      // Players redeem as themselves, at the reward's real price, and only as Data Collectors Club members: NRC rewards are paid
+      // from the player's NRC balance in the same batch; RP rewards in RP; free rewards with a request form.
       allow create: if signedIn() && request.resource.data.by == me()
         && request.resource.data.status == 'ready' && request.resource.data.slot == slot && request.resource.data.code == code
         && request.resource.data.item is string
