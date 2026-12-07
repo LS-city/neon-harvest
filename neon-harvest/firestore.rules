@@ -259,7 +259,8 @@ service cloud.firestore {
     match /rowin/{slot} {
       allow read: if signedIn();
       allow write: if (isOwner() || isPartner(slot)) && slot in ['s1', 's2', 's3', 's4', 's5', 's6']
-        && request.resource.data.keys().hasOnly(['lay', 'clerk', 'greeter', 'greet', 'posters', 'screen', 'out', 'notify', 'pk', 'at']);
+        && request.resource.data.keys().hasOnly(['lay', 'clerk', 'greeter', 'greet', 'posters', 'screen', 'out', 'notify', 'pk', 'at', 'open'])
+        && request.resource.data.get('open', true) is bool;
     }
     // Order emails for Neon Row partners (sent by the Trigger Email extension). A player can only queue one email,
     // for their own real order, to that store's own email, and only when the store turned email alerts on.

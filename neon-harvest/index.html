@@ -5309,7 +5309,7 @@ const HELP=[
     ["They notice the world",["Residents talk about the weather and the season, open umbrellas when it rains, flinch at lightning, and get moody in a blizzard or cheerful under the cherry blossoms.","They notice where you've just been, what you're holding, your companion, black market gear from Sim City, who's mayor, what's playing at the Stream Dome, and which other runners they saw around the city.","They gossip with each other about all of it, and pass on the forecast and the Midnight Deal."]]]}]},
 
  {id:"rewards",icon:"🎁",n:"Real rewards",topics:[
-  {id:"dcc",icon:"💠",n:"Data Collectors Club",sub:"The members-only club",steps:["Membership is a $1 one-time fee and lasts forever. Join from your Character screen or Smacked Shop.","Send $1 to the owner's Cash App or PayPal with the note \"Neon Harvest: your username\".","Pick your symbol and send your request. The owner turns it on after the payment arrives. There's nothing to renew."],secs:[
+  {id:"dcc",icon:"💠",n:"Data Collectors Club",sub:"The members-only club",steps:["Membership is $5 a month. Join from your Character screen or Smacked Shop.","Send $5 to the owner's Cash App or PayPal with the note \"Neon Harvest: your username\".","Pick your symbol and send your request. The owner turns it on for 30 days after the payment arrives. Pay again each month to keep it."],secs:[
     ["Perks",["An animated high-tech symbol (one of 20) next to your name over your head, in chat and in Who's online, plus a member card and a name glow.","Claim one free Neo Anime Drop item every month, earn double NRC, and earn Reward Points.","Only members earn RP and redeem Smacked Shop rewards. Anyone can browse the shop."]]],rel:["rp","smacked"]},
   {id:"rp",icon:"⭐",n:"Reward Points (RP)",sub:"How members earn them",secs:[
     ["Earn RP",["Members earn 1 RP for every credit earned from work: shifts at The Glitch, Byte Bowl Noodles, Cyber Buys & More, The Third Eye bar and Harvest Assembly (pay, tips and wages), Courier Hub package deliveries and story quest chapters.","RP Exchange machines (Sector 9, Byte Market, The Grid and Smacked Shop): trade ₵4,000 for 50 RP, up to 10 at a time. These don't count toward the daily limit."]],
@@ -5544,7 +5544,7 @@ function openWardrobe(tab="name",firstRun=false){
     btn.onclick=doIt; inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); doIt(); } });
     body.append(el("label",{class:"fld"},"Username",el("div",{class:"row"},inp,btn)),status);
     if(dccActive(myId)){ const d=dcc[myId]; body.append(el("div",{class:"detail"},dccCanvas(d.sym,40),el("div",{class:"info"},el("strong",{text:"Data Collectors Club member"}),el("span",{class:"sub",text:`${DCC_SYMS[d.sym].n} symbol · ${d.until?"active until "+new Date(d.until).toLocaleDateString():"no expiration"}`}),el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:"Change symbol",onclick:()=>openSymPick()}),el("button",{class:"btn",type:"button",text:"Renew",onclick:()=>openJoin()}))))); }
-    else if(!firstRun&&DB&&myId) body.append(el("div",{class:"detail",style:"border-color:#43f0a4"},el("div",{class:"info"},el("strong",{text:"Join the Data Collectors Club · $1 one time, yours for life"}),el("span",{class:"sub",text:"Real-life rewards, your own symbol, a name glow, a free digital item every month and double NRC."}),el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:"See membership",onclick:()=>openJoin()})))));
+    else if(!firstRun&&DB&&myId) body.append(el("div",{class:"detail",style:"border-color:#43f0a4"},el("div",{class:"info"},el("strong",{text:"Join the Data Collectors Club · $5 a month"}),el("span",{class:"sub",text:"Real-life rewards, your own symbol, a name glow, a free digital item every month and double NRC."}),el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:"See membership",onclick:()=>openJoin()})))));
     if(firstRun) body.append(el("div",{class:"row"},el("button",{class:"btn",type:"button",text:"Skip for now",onclick:closePanel})));
     setTimeout(()=>inp.focus(),30);
     return;
@@ -7355,6 +7355,8 @@ function openSmacked(tab="shop"){
   if(!DB||!myId){ body.append(el("div",{class:"empty",text:"Smacked Shop needs a signed-in claude.ai session so your pickup codes are saved to your account."})); return; }
   const tabs=el("div",{class:"tabs"}); const T2=[["shop","Shop"],["digital","Digital ✦"],["codes",`My pickup codes (${(myRedeem.codes||[]).length})`]]; if(IS_ADMIN) T2.push(["admin","Owner tools"]);
   T2.forEach(([k,l])=>tabs.append(el("button",{class:"btn"+(k==="admin"?" hot":""),type:"button","aria-pressed":String(tab===k),text:l,onclick:()=>openSmacked(k)}))); body.append(tabs);
+  if(IS_ADMIN&&(tab==="shop"||tab==="admin")) body.append(signToggle(shopSign.open!==false,on=>shopSetOpen(on).then(()=>openSmacked(tab))));
+  else if(shopSign.open===false) body.append(el("div",{class:"detail",style:"border-color:#ff5a6a"},el("div",{class:"info"},el("strong",{text:"🔴 Smacked Shop is CLOSED right now"}),el("span",{class:"sub",text:"You can still browse and redeem. Pick up when the sign says OPEN."}))));
   if(shopInfo.text) body.append(el("div",{class:"detail"},el("div",{class:"info"},el("strong",{text:"Pickup info"}),el("span",{style:"white-space:pre-wrap",text:shopInfo.text}))));
   if(tab==="admin"&&IS_ADMIN) return adminTools(body);
   if(tab==="codes") return myCodesView(body);
@@ -7372,7 +7374,7 @@ function smackedGate(){ if(IS_ADMIN) return el("div",{class:"detail"},el("div",{
     el("span",{text:`Reward Points: ${Math.floor(+save.rp||0).toLocaleString()} · Monthly reward limit: ${Math.round(capLeftC()/ECON.capc*100)}% left (resets on the 1st)`}),
     el("span",{class:"sub",text:"Earn points by working shifts, doing courier package runs, finishing story quests, and building on the assembly line."}))); }
   const d=dcc[myId]; const why=d&&d.on&&d.until&&d.until<=Date.now()?`Your membership expired on ${new Date(d.until).toLocaleDateString()}.`:d&&!d.on?"Your membership is switched off right now.":"You're not a member yet.";
-  return el("div",{class:"detail",style:"border-color:var(--mag)"},el("div",{class:"info"},el("strong",{text:"🔒 Members only: Data Collectors Club"}),el("span",{text:`Smacked Shop rewards can only be redeemed by Data Collectors Club members. ${why} Joining is a $1 one-time fee, and it never expires.`}),el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:"Join for $1 (one time)",onclick:()=>openJoin()})),el("span",{class:"sub",text:"You can still browse what's in stock, and any pickup codes you already have stay valid."}))); }
+  return el("div",{class:"detail",style:"border-color:var(--mag)"},el("div",{class:"info"},el("strong",{text:"🔒 Members only: Data Collectors Club"}),el("span",{text:`Smacked Shop rewards can only be redeemed by Data Collectors Club members. ${why} Joining is ${DCC_FEE} a month, approved by the owner.`}),el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:`Join for ${DCC_FEE} a month`,onclick:()=>openJoin()})),el("span",{class:"sub",text:"You can still browse what's in stock, and any pickup codes you already have stay valid."}))); }
 function redeemConfirm(it){
   const body=panel("Redeem: "+it.title,"This is a real item. After redeeming you get a pickup code to show in person."); currentView=null;
   const bal=Math.floor(+save.rp||0), left=remaining(it), price=itemRP(it), priced=it.cents>0, fits=it.cents<=capLeftC(), ok=canRedeem();
@@ -9934,7 +9936,7 @@ function drawSmacked(t){
     ctx.fillStyle="rgba(255,255,255,.06)"; ctx.beginPath(); ctx.moveTo(wx,wy); ctx.lineTo(wx+30,wy); ctx.lineTo(wx,wy+40); ctx.fill(); });
   // door
   ctx.fillStyle="#0a0510"; ctx.fillRect(740,170,120,92); ctx.strokeStyle="#ffb84a"; ctx.lineWidth=2; ctx.strokeRect(741,171,118,90); ctx.lineWidth=1;
-  ctx.fillStyle=`rgba(255,63,168,${.2+.1*Math.sin(t*3)})`; ctx.fillRect(748,178,104,76); ctx.fillStyle="#ffb84a"; ctx.font="9px 'IBM Plex Mono',monospace"; ctx.textAlign="center"; ctx.fillText("OPEN",800,200); ctx.fillText(`${shopItems.filter(i=>i.active&&remaining(i)).length} REWARDS`,800,214);
+  ctx.fillStyle=`rgba(255,63,168,${.2+.1*Math.sin(t*3)})`; ctx.fillRect(748,178,104,76); ctx.fillStyle="#ffb84a"; ctx.font="9px 'IBM Plex Mono',monospace"; ctx.textAlign="center"; ctx.fillText(`${shopItems.filter(i=>i.active&&remaining(i)).length} REWARDS`,800,228); drawOpenSign(ctx,800,198,shopSign.open!==false,t,1.1);
   // metro
   ctx.fillStyle="#0a0712"; ctx.fillRect(60,190,120,72); ctx.fillStyle="#ffb84a"; ctx.fillRect(56,180,128,8); neonText("◉ METRO",120,172,12,"#ffb84a",1);
   // pickup counter sign
@@ -10027,13 +10029,59 @@ function drawFront(c,cx,r,t,k,items){ const open=rowOpen(r), L=cx-140, st=open?r
     for(const px of [L+14,L+266]){ c.fillStyle="#1d3a24"; c.fillRect(px-10,236,20,26); c.fillStyle="#43f0a4"; for(let i=0;i<5;i++){ c.beginPath(); c.ellipse(px-8+i*4,230-(i%2)*6,5,9,(i-2)*.4,0,7); c.fill(); } } }
   else if(st<12) rowFacade(c,L,cx,st,col,t,k); else if(st<22) rowFacade2(c,L,cx,st,col,col2,t,k); else rowFacade3(c,L,cx,st,col,col2||col,t,k);
   rowAwning(c,L,st,col,col2,open,lk);
-  if(open){ rowSign(c,r,L,cx,col,col2,t,k,fl,lk); const live=items||[]; [L+16,L+188].forEach((wx,w)=>rowWindow(c,wx,w,col,col2,t,live[w],lk.win,k)); rowDoor(c,cx,col,col2,t,lk.door,live.length); rowFront2(c,L,cx,st,col,col2,t); rowExtras(c,L,cx,col,col2,t,k,lk.ex,live); }
+  if(open){ rowSign(c,r,L,cx,col,col2,t,k,fl,lk); const live=items||[]; [L+16,L+188].forEach((wx,w)=>rowWindow(c,wx,w,col,col2,t,live[w],lk.win,k)); rowDoor(c,cx,col,col2,t,lk.door,live.length,(()=>{ try{ return rowIsOpenNow(ROW_SLOTS[k]); }catch(e){ return true; } })()); rowFront2(c,L,cx,st,col,col2,t); rowExtras(c,L,cx,col,col2,t,k,lk.ex,live); }
   else { c.fillStyle="#1a1426"; c.fillRect(L+14,140,252,122); c.fillStyle="#241c34"; for(let y=144;y<262;y+=8) c.fillRect(L+14,y,252,4);
-    c.fillStyle="#0b0716"; c.fillRect(L+30,78,220,34); c.strokeStyle="#ffb84a"; c.strokeRect(L+30.5,78.5,219,33); rowNeon(c,"FOR LEASE",cx,101,16,"#ffb84a",t?flick(41+k,t):1); rowNeon(c,"$30 / MONTH",cx,126,9,"#ffd36a",1);
+    c.fillStyle="#0b0716"; c.fillRect(L+30,78,220,34); c.strokeStyle="#ffb84a"; c.strokeRect(L+30.5,78.5,219,33); rowNeon(c,"FOR LEASE",cx,101,16,"#ffb84a",t?flick(41+k,t):1); rowNeon(c,ROW_RENT+" / MONTH",cx,126,9,"#ffd36a",1);
     c.fillStyle="#e9e2ff"; c.font="9px 'IBM Plex Mono',monospace"; c.textAlign="center"; c.fillText(`SPOT ${k+1} · YOUR BUSINESS HERE`,cx,196); }
   c.fillStyle="#9a8cc0"; c.font="8px 'IBM Plex Mono',monospace"; c.textAlign="center"; c.fillText(`NO. ${k+1}`,L+250,256);
   if(open) try{ rowOutAds(c,cx,r,t,k); }catch(e){}
+  if(open) try{ drawOpenSign(c,L+252,214,rowIsOpenNow(ROW_SLOTS[k]),t||0); }catch(e){}
 }
+
+/* --- Neon Row storefront applications: a business fills out the form and sends it to Rassir (the owner's inbox, Admin → Store apps) */
+let rowAppsInbox=[];
+function openRowApply(k){ const body=panel("🏪 Rent a Neon Row storefront",`Spot ${k+1} is for lease.`); currentView=null;
+  body.append(el("div",{class:"detail",style:"border-color:#ffb84a"},el("div",{class:"info"},el("strong",{text:`${ROW_RENT} a month`}),
+    el("span",{text:`To rent a Neon Row storefront, the fee is ${ROW_RENT} a month. You will have access to your store editing, ads and inventory lists.`}))));
+  if(!DB||!myId){ body.append(el("div",{class:"empty",text:"Sign in to apply for a storefront."})); return; }
+  const fs="width:100%;box-sizing:border-box;background:#0d0818;color:var(--text);border:1px solid var(--line);padding:8px;font:inherit";
+  const F={biz:el("input",{maxlength:"60",style:fs,placeholder:"Your business name"}),what:el("input",{maxlength:"120",style:fs,placeholder:"e.g. Smoke shop, clothing, food truck"}),
+    where:el("input",{maxlength:"120",style:fs,placeholder:"City, or your shop's address"}),contact:el("input",{maxlength:"120",style:fs,placeholder:"Email or phone the owner can reach you at"}),
+    msg:el("textarea",{rows:"3",maxlength:"500",style:fs,placeholder:"Anything else Rassir should know: what you'd put in your store, when you'd like to start…"})};
+  for(const x of Object.values(F)) x.addEventListener("keydown",e=>e.stopPropagation());
+  const st=el("div",{class:"sub",role:"status"});
+  const send=el("button",{class:"btn hot",type:"button",text:"Send to Rassir",onclick:async()=>{ const v=k2=>F[k2].value.trim().replace(/\s+/g," ");
+      if(!v("biz")||!v("what")||!v("where")||!v("contact")){ st.textContent="Fill out your business name, what you sell, where you are and how to reach you."; return; }
+      if(rcd("rowapp")){ st.textContent=`You already sent an application. You can send another in ${cdTxt(rcd("rowapp"))}.`; return; }
+      send.disabled=true; st.textContent="Sending…"; const o=await ownerLookup(); if(!o){ send.disabled=false; st.textContent="Applications aren't set up yet. Try again later."; return; }
+      const app={chat:"__rowapp",by:myId,at:Date.now(),text:`Storefront application: ${v("biz")}`.slice(0,200),spot:k+1,name:(myName||"Runner").slice(0,40),biz:v("biz").slice(0,60),what:v("what").slice(0,120),where:v("where").slice(0,120),contact:v("contact").slice(0,120),msg:F.msg.value.trim().slice(0,500)};
+      try{ await DB.collection(`inbox/${o}/msgs`).add(app); setCd("rowapp",12*36e5); persist();
+        const b2=panel("Application sent ✓","Rassir got your storefront application."); currentView=null;
+        b2.append(el("p",{text:`Thanks! Rassir will look at your application for spot ${k+1} and contact you at ${app.contact}. Once the ${ROW_RENT}/month rent is set up, you'll get access to your store editing, ads and inventory lists.`}),el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:"OK",onclick:()=>closePanel()})));
+        beep(1100,.06); setTimeout(()=>beep(1500,.08),80); }
+      catch(e){ send.disabled=false; st.textContent="Couldn't send it. Try again in a minute."; } }});
+  body.append(el("strong",{text:"📝 Storefront application"}),el("label",{class:"fld"},"Business name",F.biz),el("label",{class:"fld"},"What you sell",F.what),el("label",{class:"fld"},"Location",F.where),
+    el("label",{class:"fld"},"How to reach you",F.contact),el("label",{class:"fld"},"Message to Rassir (optional)",F.msg),el("div",{class:"row"},send,el("button",{class:"btn",type:"button",text:"Not now",onclick:()=>closePanel()})),st,
+    el("p",{class:"sub",text:"Only Rassir sees your application. Don't send passwords or card numbers."})); }
+function adminRowApps(body){ const L=[...rowAppsInbox].sort((a,b)=>b.at-a.at);
+  body.append(el("p",{class:"sub",text:`Businesses who want a Neon Row storefront (${ROW_RENT}/month). Contact them, collect the rent, then set up their spot in the Neon Row tab.`}));
+  if(!L.length){ body.append(el("div",{class:"empty",text:"No storefront applications yet."})); return; }
+  const l=el("div",{class:"list"}); for(const a of L) l.append(el("div",{class:"li",style:"align-items:flex-start"},el("span",{style:"font-size:18px",text:"🏪"}),
+    el("div",{class:"grow"},el("strong",{text:`${String(a.biz||"").slice(0,60)} · spot ${a.spot|0}`}),el("div",{class:"sub",text:`${String(a.what||"").slice(0,120)} · ${String(a.where||"").slice(0,120)}`}),
+      el("div",{text:`Contact: ${String(a.contact||"").slice(0,120)}`}),a.msg?el("div",{class:"sub",style:"white-space:pre-wrap;border-left:3px solid #ffb84a;padding:4px 8px;margin:4px 0",text:String(a.msg).slice(0,500)}):null,
+      el("div",{class:"sub",text:`from ${cleanName(a.name||"")||nameOf(a.by)} · ${new Date(a.at).toLocaleString()}`})),
+    el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:"Set up spot",onclick:()=>{ const s=ROW_SLOTS[(a.spot|0)-1]; if(s){ rowEdit={slot:s,...(rowStores[s]||cleanRow({})),name:String(a.biz||"").slice(0,40)}; openAdmin("row"); } }}),
+      el("button",{class:"btn",type:"button",text:"Dismiss",onclick:async()=>{ try{ await DB.doc(`inbox/${myId}/msgs/${a.id}`).delete(); }catch(e){} rowAppsInbox=rowAppsInbox.filter(x=>x.id!==a.id); openAdmin("rowapps"); }})))); body.append(l); }
+/* --- OPEN / CLOSED signs: each store's partner (or Rassir) flips their sign; Rassir flips Smacked Shop's */
+let shopSign={open:true,at:0};
+function rowIsOpenNow(s){ const I=rowInOf(s); return I.open!==false; }
+function rowSetOpen(s,on){ rowSaveIn(s,{open:!!on},on?"Your sign says OPEN.":"Your sign says CLOSED."); refreshRow&&refreshRow(); }
+async function shopSetOpen(on){ if(!IS_ADMIN||!DB) return; try{ await DB.doc("shopinfo/sign").set({open:!!on,at:Date.now()}); shopSign={open:!!on,at:Date.now()}; toast(on?"Smacked Shop sign: OPEN.":"Smacked Shop sign: CLOSED.","#43f0a4"); }catch(e){ toast("Couldn't change the sign."); } }
+function signToggle(on,fn){ return el("div",{class:"detail",style:`border-color:${on?"#43f0a4":"#ff5a6a"}`},el("div",{class:"info"},el("strong",{text:on?"🟢 Your sign says OPEN":"🔴 Your sign says CLOSED"}),el("span",{class:"sub",text:"Players see this sign on your storefront, so they know if you're open right now."})),
+  el("button",{class:"btn hot",type:"button",text:on?"Flip to CLOSED":"Flip to OPEN",onclick:()=>fn(!on)})); }
+function drawOpenSign(c,x,y,on,t,sc){ sc=sc||1; c.save(); c.translate(x,y); c.scale(sc,sc); c.fillStyle="#3a3f55"; c.fillRect(-1,-14,2,8); c.fillRect(-14,-14,28,2);
+  c.fillStyle="#07040d"; c.fillRect(-24,-6,48,16); const col=on?"#43f0a4":"#ff4a5a", fl=on?(.85+.15*Math.sin(t*5)):(.55+.45*(Math.sin(t*1.3)>-.7?1:.2));
+  c.strokeStyle=col; c.globalAlpha=fl; c.shadowColor=col; c.shadowBlur=8; c.lineWidth=1.5; c.strokeRect(-23.5,-5.5,47,15); c.fillStyle=col; c.font="700 9px Silkscreen, monospace"; c.textAlign="center"; c.fillText(on?"OPEN":"CLOSED",0,6); c.restore(); }
 /* ============================================================ NEON ROW INTERIORS: walk inside, hired clerks, posters & ads, order alerts, pickup collectibles */
 const RI_W=1400, RI_DOOR=80, RI_COUNTER=530, RI_GREET=200, RI_PED=[790,890,990,1090,1190,1290], RI_POST=[260,700,1010,1330];
 const RI_LAYS=[
@@ -10086,7 +10134,7 @@ function cleanRowIn(d){ d=d&&typeof d==="object"?d:{}; const n=(v,a,b,dv)=>{ v=M
   const img=v=>typeof v==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<=60000?v:"";
   const ad=a=>{ a=a&&typeof a==="object"?a:{}; return {t:String(a.t||"").slice(0,28),l:String(a.l||"").slice(0,48),c:n(a.c,0,ROW_COLS.length-1,0),s:n(a.s,0,RI_POSTSTY.length-1,0),img:img(a.img)}; };
   const arr=(v,k)=>Array.from({length:k},(_,i)=>ad(Array.isArray(v)?v[i]:null));
-  return {lay:n(d.lay,0,RI_LAYS.length-1,0),clerk:n(d.clerk,-1,RI_CLERKS.length-1,-1),greeter:n(d.greeter,-1,RI_CLERKS.length-1,-1),greet:String(d.greet||"").slice(0,80),posters:arr(d.posters,4),screen:arr(d.screen,3),out:arr(d.out,2),notify:d.notify===true,pk:n(d.pk,-1,RP_COLL.length-1,-1),at:+d.at||0}; }
+  return {lay:n(d.lay,0,RI_LAYS.length-1,0),clerk:n(d.clerk,-1,RI_CLERKS.length-1,-1),greeter:n(d.greeter,-1,RI_CLERKS.length-1,-1),greet:String(d.greet||"").slice(0,80),posters:arr(d.posters,4),screen:arr(d.screen,3),out:arr(d.out,2),notify:d.notify===true,pk:n(d.pk,-1,RP_COLL.length-1,-1),at:+d.at||0,...(typeof d.open==="boolean"?{open:d.open}:{})}; }
 function rowInOf(s){ return rowIn[s]||cleanRowIn({}); }
 function rowAdHas(a){ return !!(a&&(a.t||a.l||a.img)); }
 function rowImg(src){ if(!src) return null; let im=rowImgCache[src]; if(!im){ im=new Image(); im.src=src; rowImgCache[src]=im; const k=Object.keys(rowImgCache); if(k.length>60) delete rowImgCache[k[0]]; } return im.complete&&im.naturalWidth?im:null; }
@@ -10342,7 +10390,7 @@ function rowPickCelebrate(list){ if(!list.length) return; const body=panel("✨ 
 function stashPickups(body){ const L=myPick(); if(!L.length) return; body.append(el("strong",{text:`🎁 Pickup collectibles (${L.length})`})); const g=el("div",{style:"display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px"});
   for(const p of [...L].reverse().slice(0,60)) g.append(el("div",{style:"display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center"},rowPickCanvas(p,92),el("div",{style:"font-size:12px",text:RP_COLL[p.d].n}),el("div",{class:"sub",style:`color:${RP_TCOL[p.tier]};font-size:11px`,text:`${RP_TIER[p.tier]} · ${p.store} #${p.n}`}))); body.append(g); }
 // --- partner management tabs
-function rowSaveIn(s,patch,msg){ const cur=rowInOf(s), d={...cur,...patch,at:Date.now()}; rowIn[s]=cleanRowIn(d); const out={lay:d.lay,clerk:d.clerk,greeter:d.greeter,greet:d.greet,posters:d.posters,screen:d.screen,out:d.out,notify:d.notify,pk:d.pk,at:d.at};
+function rowSaveIn(s,patch,msg){ const cur=rowInOf(s), d={...cur,...patch,at:Date.now()}; rowIn[s]=cleanRowIn(d); const out={lay:d.lay,clerk:d.clerk,greeter:d.greeter,greet:d.greet,posters:d.posters,screen:d.screen,out:d.out,notify:d.notify,pk:d.pk,at:d.at,...(typeof d.open==="boolean"?{open:d.open}:{})};
   if(!DB){ toast("Saved (offline preview)."); return; } DB.doc("rowin/"+s).set(out).then(()=>{ if(msg) toast(msg,"#43f0a4"); }).catch(()=>toast("Couldn't save. Check your connection and try again.")); }
 function rowInPreview(s,lay,w){ const cv=document.createElement("canvas"), W=w||300, Hh=Math.round(W*.26); cv.width=W*2; cv.height=Hh*2; cv.style.cssText=`width:${W}px;max-width:100%;height:auto;aspect-ratio:${W}/${Hh};border:1px solid var(--line);border-radius:6px;display:block;background:#000`;
   const loop=()=>{ if(!cv.isConnected&&cv._s) return; if(cv.isConnected) cv._s=1; const c=cv.getContext("2d"); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height); const k=cv.width/RI_W; c.setTransform(k,0,0,k,0,0); const I={...rowInOf(s),lay}; try{ rowInterior(c,rowStores[s],I,performance.now()/1000,0,RI_W,true); }catch(e){} requestAnimationFrame(loop); }; requestAnimationFrame(loop); return cv; }
@@ -10426,14 +10474,14 @@ function rowWindow(c,wx,w,col,col2,t,it,kind,k){ c.fillStyle="#0d0818"; c.fillRe
   else if(kind===4){ c.fillStyle="rgba(255,200,120,.35)"; c.fillRect(wx+2,152,72,58); c.fillStyle="#7a5a3a"; for(let y=154;y<210;y+=5) c.fillRect(wx+2,y,72,2); c.fillStyle="#3a2a1a"; c.fillRect(wx+37,152,1,58); }
   else { c.fillStyle="#2a2238"; for(const y of [170,196]) c.fillRect(wx+4,y,68,2); const pal=[col,col2,"#e9e2ff","#ffb84a","#43f0a4"]; for(let i=0;i<10;i++){ const x=wx+6+(i%5)*13, y=i<5?160:186; c.fillStyle=pal[(i+k)%pal.length]; c.fillRect(x,y,9,10); } }
   c.fillStyle="rgba(255,255,255,.06)"; c.beginPath(); c.moveTo(wx,150); c.lineTo(wx+28,150); c.lineTo(wx,186); c.fill(); }
-function rowDoor(c,cx,col,col2,t,d,n){ const L=cx-40;
+function rowDoor(c,cx,col,col2,t,d,n,op){ op=op!==false; const L=cx-40;
   if(d===1){ c.fillStyle="#4a2c18"; c.fillRect(L,160,80,102); for(let x=L+8;x<L+80;x+=16){ c.fillStyle="#3a2212"; c.fillRect(x,160,1,102); } c.strokeStyle=col; c.lineWidth=2; c.strokeRect(L+1,161,78,100); c.lineWidth=1; c.fillStyle="#ffb84a"; c.beginPath(); c.arc(L+68,214,3,0,7); c.fill(); c.fillStyle="#0b0716"; c.fillRect(L+16,176,48,22); }
   else if(d===2){ c.fillStyle="#0a0510"; c.fillRect(L,160,80,102); const up=30+10*Math.sin(t*.5); c.fillStyle="#5a6070"; c.fillRect(L,160,80,up); for(let y=160;y<160+up;y+=5){ c.fillStyle="#3a404c"; c.fillRect(L,y,80,1); } c.fillStyle=col; c.fillRect(L,158+up,80,3); c.strokeStyle=col; c.strokeRect(L+.5,160.5,79,101); }
   else if(d===3){ c.fillStyle="#0a0510"; c.beginPath(); c.moveTo(L,262); c.lineTo(L,190); c.arc(cx,190,40,Math.PI,0); c.lineTo(L+80,262); c.fill(); c.strokeStyle=col; c.lineWidth=2; c.stroke(); c.lineWidth=1; c.fillStyle="rgba(255,255,255,.05)"; c.fillRect(L+8,196,64,60); }
   else if(d===4){ const o=(Math.sin(t*1.2)+1)*6; c.fillStyle="#0a0510"; c.fillRect(L,160,80,102); c.fillStyle="#1c2433"; c.fillRect(L,160,40-o,102); c.fillRect(cx+o,160,40-o,102); c.fillStyle=col; c.fillRect(L,160,80,3); c.fillStyle=col2; c.globalAlpha=.6; c.fillRect(cx-o-1,166,2,92); c.fillRect(cx+o-1,166,2,92); c.globalAlpha=1; c.strokeStyle=col; c.strokeRect(L+.5,160.5,79,101); }
   else if(d===5){ c.fillStyle="#0a0510"; c.fillRect(L-8,160,96,102); c.strokeStyle=col; c.lineWidth=2; c.strokeRect(L-7,161,94,100); c.lineWidth=1; c.fillStyle="rgba(255,255,255,.05)"; c.fillRect(L-2,168,40,86); c.fillRect(cx+2,168,40,86); c.fillStyle=col2; c.fillRect(cx-6,206,3,14); c.fillRect(cx+3,206,3,14); }
   else { c.fillStyle="#0a0510"; c.fillRect(L,160,80,102); c.strokeStyle=col; c.lineWidth=2; c.strokeRect(L+1,161,78,100); c.lineWidth=1; c.fillStyle="rgba(255,255,255,.05)"; c.fillRect(L+8,168,64,86); }
-  c.fillStyle=col; c.font="9px 'IBM Plex Mono',monospace"; c.textAlign="center"; c.fillText("OPEN",cx,d===3?212:190); c.fillStyle="#e9e2ff"; c.fillText(`${n} REWARD${n===1?"":"S"}`,cx,d===3?226:204); }
+  c.fillStyle=col; c.font="9px 'IBM Plex Mono',monospace"; c.textAlign="center"; if(!op) c.fillStyle="#ff4a5a"; c.fillText(op?"OPEN":"CLOSED",cx,d===3?212:190); c.fillStyle="#e9e2ff"; c.fillText(`${n} REWARD${n===1?"":"S"}`,cx,d===3?226:204); }
 function rowExtras(c,L,cx,col,col2,t,k,ex,items){ const has=i=>(ex>>i)&1;
   if(has(3)){ c.strokeStyle="#2a2238"; c.beginPath(); c.moveTo(L-4,138); c.quadraticCurveTo(cx,154,L+284,138); c.stroke(); for(let i=0;i<=14;i++){ const a=i/14, x=L-4+288*a, y=138+32*a*(1-a); const on=Math.floor(t*3+i)%3!==0; c.fillStyle=i%2?col2:col; c.globalAlpha=on?1:.35; c.beginPath(); c.arc(x,y+2,2.4,0,7); c.fill(); } c.globalAlpha=1; }
   if(has(7)) for(const x of [L+40,L+240]){ const sw=Math.sin(t*1.3+x)*1.5; c.strokeStyle="#3a3048"; c.beginPath(); c.moveTo(x,136); c.lineTo(x+sw,146); c.stroke(); c.fillStyle="#6b3a22"; c.fillRect(x-6+sw,146,12,7); c.fillStyle="#43f0a4"; for(let j=0;j<4;j++){ c.beginPath(); c.ellipse(x-5+j*3.4+sw,156+(j%2)*5,2.4,6,0,0,7); c.fill(); } }
@@ -10549,7 +10597,7 @@ function drawRow(t){
 }
 function rowHot(){ return [{x:120,hw:60,label:"Take the metro",act:()=>openMetro()},{x:NRC_X,hw:24,label:save.nrcCheck===utcDay()?"NRC kiosk: checked in today (see your NRC)":"NRC kiosk: daily check-in",act:()=>save.nrcCheck===utcDay()?openNRC():nrcCheckin()},
   ...ROW_SLOTS.map((s,k)=>{ const r=rowStores[s], open=rowOpen(r);
-    return {x:ROW_X[k],hw:120,label:open?`Walk into ${r.name}`:IS_ADMIN?`Set up spot ${k+1} (owner)`:`Spot ${k+1}: for lease (${ROW_RENT}/month)`,act:()=>open?enterRowStore(s):IS_ADMIN?(rowEdit={slot:s,...(r||cleanRow({}))},openAdmin("row")):toast(`This storefront is for lease: ${ROW_RENT} a month. Businesses can rent it from the game's owner.`)}; })]; }
+    return {x:ROW_X[k],hw:120,label:open?`Walk into ${r.name} (${rowIsOpenNow(s)?"open":"closed right now"})`:IS_ADMIN?`Set up spot ${k+1} (owner)`:`Spot ${k+1}: for lease (${ROW_RENT}/month)`,act:()=>open?enterRowStore(s):IS_ADMIN?(rowEdit={slot:s,...(r||cleanRow({}))},openAdmin("row")):openRowApply(k)}; })]; }
 
 /* --- live data */
 function rowWatch(db){
@@ -10589,13 +10637,14 @@ function openStore(s,tab="rewards",refresh){ const r=rowStores[s]; if(!r){ toast
   const mine=rowMine.filter(e=>e.slot===s); const T=[["rewards","Rewards"],["codes",`My codes (${mine.length})`]];
   const partnerish=r.email&&myEmail&&r.email===myEmail&&rowOpen(r); if(IS_ADMIN||partnerish) T.push(["manage",IS_ADMIN&&!partnerish?"Manage (owner)":"Manage my store"]);
   const tabs=el("div",{class:"tabs"}); T.forEach(([k,l])=>tabs.append(el("button",{class:"btn"+(k==="manage"?" hot":""),type:"button","aria-pressed":String(tab===k),text:l,onclick:()=>{ rowEdit=null; openStore(s,k); }}))); body.append(tabs);
-  if(tab==="manage"){ body.append(el("div",{class:"sub",style:"margin:2px 0 6px",text:`Storefront rent: ${ROW_RENT} a month, paid to the game's owner. ${r.until?`Paid until ${new Date(r.until).toLocaleDateString()}.`:""}`})); return rowManage(body,s); }
+  if(tab==="manage"){ body.append(signToggle(rowIsOpenNow(s),on=>{ rowSetOpen(s,on); setTimeout(()=>openStore(s,"manage",true),60); })); body.append(el("div",{class:"sub",style:"margin:2px 0 6px",text:`Storefront rent: ${ROW_RENT} a month, paid to the game's owner. ${r.until?`Paid until ${new Date(r.until).toLocaleDateString()}.`:""}`})); return rowManage(body,s); }
   if(tab==="codes"){ if(!mine.length){ body.append(el("div",{class:"empty",text:"You haven't redeemed anything here yet."})); return; }
     const l=el("div",{class:"list"}); for(const e of [...mine].reverse()){ const st=rowCodeSt[e.code]||"ready";
       l.append(el("div",{class:"li"},el("div",{class:"grow"},el("div",{class:"bigcode sm",text:e.code}),el("div",{text:e.title}),el("div",{class:"sub",text:`${rowDocPrice(e)} · ${new Date(e.at).toLocaleString()}`}),rowReqInfo(e)),
         el("span",{class:"tag "+(st==="picked"?"r-uncommon":st==="refunded"?"r-epic":""),style:st==="ready"?"color:var(--amber)":"",text:st==="picked"?"Picked up":st==="refunded"?"Cancelled · refunded":"Ready for pickup"}))); }
     body.append(l); return; }
-  body.append(el("div",{class:"sub",text:canRedeem()?`You have ${nrcBal().toLocaleString()} NRC and ${Math.floor(+save.rp||0).toLocaleString()} RP. Free items just need a short request form. Rewards are given by the store and don't count toward your Smacked Shop monthly limit.`:"🔒 Neon Row stores are for Data Collectors Club members. Join with the $1 membership; the game's owner approves each one. You can look around, but you need to be a member to redeem or request anything."}));
+  if(!rowIsOpenNow(s)) body.append(el("div",{class:"detail",style:"border-color:#ff5a6a"},el("div",{class:"info"},el("strong",{text:"🔴 CLOSED right now"}),el("span",{class:"sub",text:"The store flipped its sign to closed. Check back later before heading over for a pickup."}))));
+  body.append(el("div",{class:"sub",text:canRedeem()?`You have ${nrcBal().toLocaleString()} NRC and ${Math.floor(+save.rp||0).toLocaleString()} RP. Free items just need a short request form. Rewards are given by the store and don't count toward your Smacked Shop monthly limit.`:"🔒 Neon Row stores are for Data Collectors Club members. Join for $5 a month; the game's owner approves each one. You can look around, but you need to be a member to redeem or request anything."}));
   const live=rowLive(s); if(!live.length){ body.append(el("div",{class:"empty",text:"No rewards on the shelves yet. Check back soon."})); return; }
   const g=el("div",{class:"grid",style:"grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"});
   for(const it of live){ const left=Math.max(0,it.stock-it.sold); const c=el("button",{class:"card",type:"button",onclick:()=>rowConfirm(s,it)}); const dg=it.dig&&rowDigi[it.dig]; let v; if(dg){ v=el("div",{style:"width:100%;display:grid;place-items:center;padding:8px 0;background:radial-gradient(circle at 50% 45%,#2a1640,#0d0818 70%)"},digiArt(dg,84)); } else { v=giftCanvas(96); v.style.cssText="width:100%;aspect-ratio:1;max-width:100%;background:radial-gradient(circle at 50% 45%,#2a1640,#0d0818 70%)"; }
@@ -10615,7 +10664,7 @@ function rowConfirm(s,it){ const r=rowStores[s]; rowVisit(s,it.id); const dg=it.
   if(!ok||(!free&&(!(price>0)||bal<price))||!left||owned) go.disabled=true;
   body.append(el("div",{class:"row"},go,!ok?el("button",{class:"btn",type:"button",text:"Join the Data Collectors Club",onclick:()=>openJoin()}):null,el("button",{class:"btn",type:"button",text:"Back",onclick:()=>openStore(s)})));
   if(ok&&!free&&bal<price) body.append(el("div",{class:"r-epic",text:it.cur==="nrc"?`You need ${(price-bal).toLocaleString()} more NRC. Earn NRC by working and with the daily check-in at the NRC kiosk.`:`You need ${(price-bal).toLocaleString()} more Reward Points.`}));
-  if(!ok) body.append(el("div",{class:"sub",text:"Neon Row stores are for Data Collectors Club members, even for free items. The membership is a $1 one-time fee, and the game's owner approves each member."})); }
+  if(!ok) body.append(el("div",{class:"sub",text:"Neon Row stores are for Data Collectors Club members, even for free items. The membership is $5 a month, and the game's owner approves each member."})); }
 async function rowRedeem(s,it,btn,form){ const r=rowStores[s]; const fresh=(rowItems[s]||[]).find(x=>x.id===it.id);
   if(!fresh||!rowCanBuy(fresh)||!rowOpen(r)) return openStore(s); if(!fresh.active||fresh.sold>=fresh.stock){ toast("That reward just sold out."); return openStore(s); }
   const cur=fresh.cur, price=rowPrice(fresh); let req=null;
@@ -11563,17 +11612,18 @@ function cleanTag(v,re){ v=String(v||"").trim(); return re.test(v)?v:""; }
 function payCash(){ return cleanTag(PAY.cashtag,/^\$[A-Za-z][A-Za-z0-9_]{0,19}$/); }
 function payPal(){ return cleanTag(String(PAY.paypal||"").replace(/^@/,""),/^[A-Za-z0-9]{1,20}$/); }
 function payNote(){ return `Neon Harvest: ${myName||"Runner"}`; }
-const DCC_FEE="$1", ROW_RENT="$30";
+const DCC_FEE="$5", ROW_RENT="$50", DCC_DAYS=30;
 const DCC_PERKS=[["Real-life rewards","Earn Reward Points from work and redeem them at Smacked Shop"],["Pick your own symbol","Choose any of the 20 animated symbols, shown by your name everywhere"],["Supporter glow","Your name glows over your head, with your symbol in chat and Who's online"],["A free digital item every month","Claim one Neo Anime Drop item free each month"],["Double NRC","Earn Neon Row Coins twice as fast, up to 600 a day"]];
 function symPicker(cur,onPick){ const g=el("div",{class:"dccgrid"}); DCC_SYMS.forEach((S,i)=>g.append(el("button",{class:"card",type:"button","aria-pressed":String(cur===i),style:cur===i?`outline:2px solid ${S.c};outline-offset:-2px`:"",onclick:()=>onPick(i)},dccCanvas(i,40),el("div",{class:"nm",text:S.n})))); return g; }
-function openJoin(){ const member=dccActive(myId); const body=panel(member?"Your membership":"Join the Data Collectors Club",`A ${DCC_FEE} one-time fee. Pay once with Cash App or PayPal, send your request, and the owner turns on your membership for life.`); currentView="join";
+function openJoin(){ const member=dccActive(myId); const body=panel(member?"Your membership":"Join the Data Collectors Club",`${DCC_FEE} a month. Pay with Cash App or PayPal, send your request, and the owner turns on your membership for ${DCC_DAYS} days. Pay again each month to keep it.`); currentView="join";
   if(!DB||!myId){ body.append(el("div",{class:"empty",text:"Sign in to join."})); return; }
-  if(member){ const d=dcc[myId]; body.append(el("div",{class:"detail"},dccCanvas(d.sym,40),el("div",{class:"info"},el("strong",{text:"You're a member"}),el("span",{class:"r-uncommon",text:d.until?`Active until ${new Date(d.until).toLocaleDateString()}. Pay the ${DCC_FEE} one-time fee to make it lifetime.`:"Lifetime member. You never pay again."})))); }
+  if(member){ const d=dcc[myId]; body.append(el("div",{class:"detail"},dccCanvas(d.sym,40),el("div",{class:"info"},el("strong",{text:"You're a member"}),el("span",{class:"r-uncommon",text:d.until?`Active until ${new Date(d.until).toLocaleDateString()}. Renew any time: each ${DCC_FEE} payment adds ${DCC_DAYS} days.`:"Lifetime member (you joined before monthly memberships). You never pay again."})))); }
   body.append(el("strong",{text:"What you get"}),el("div",{class:"list"},...DCC_PERKS.map(([a,b])=>el("div",{class:"li"},el("span",{class:"tag",style:"color:#43f0a4;border-color:#43f0a4",text:"✓"}),el("div",{class:"grow"},el("div",{text:a}),el("div",{class:"sub",text:b}))))));
   if(myReq&&myReq.status==="pending"){ body.append(el("div",{class:"detail",style:"border-color:var(--amber)"},el("div",{class:"info"},el("strong",{text:"Request sent ✓"}),el("span",{text:`Waiting for the owner to find your ${myReq.via==="paypal"?"PayPal":"Cash App"} payment from ${myReq.paypal} with the note "${myReq.note||payNote()}". Your membership turns on as soon as it's approved.`}),el("span",{class:"sub",text:`Sent ${new Date(myReq.at).toLocaleString()}`})))); }
-  else if(myReq&&myReq.status==="declined") body.append(el("div",{class:"r-epic",text:"Your last request wasn't approved. Check that your $1 payment went through with the note, then send a new request."}));
+  else if(myReq&&myReq.status==="declined") body.append(el("div",{class:"r-epic",text:`Your last request wasn't approved. Check that your ${DCC_FEE} payment went through with the note, then send a new request.`}));
   if(member&&!dcc[myId].until){ body.append(el("p",{class:"sub",text:"You're all set. Lifetime members never need to pay or renew."})); return; }
-  body.append(el("strong",{text:`Step 1 · Pay the ${DCC_FEE} one-time fee`}),el("span",{class:"sub",text:`It's ${DCC_FEE}, one time, and your membership never expires. Send it with Cash App or PayPal.`}));
+  if(member) body.append(el("strong",{text:"Renew your membership"}));
+  body.append(el("strong",{text:`Step 1 · Pay the ${DCC_FEE} monthly fee`}),el("span",{class:"sub",text:`It's ${DCC_FEE} for ${DCC_DAYS} days of membership. Send it with Cash App or PayPal.`}));
   const note=payNote(), noteEl=el("div",{class:"bigcode sm",text:note,style:"user-select:all"});
   const copy=el("button",{class:"btn",type:"button",text:"Copy note",onclick:()=>{ navigator.clipboard.writeText(note).then(()=>copy.textContent="Copied").catch(()=>{ const r=document.createRange(); r.selectNodeContents(noteEl); const se=getSelection(); se.removeAllRanges(); se.addRange(r); copy.textContent="Selected, press copy"; }); }});
   body.append(el("div",{class:"detail",style:"border-color:var(--amber);flex-direction:column;align-items:stretch"},el("strong",{text:"Put this exact note on your payment:"}),noteEl,el("div",{class:"row"},copy),el("span",{class:"sub",text:"The note is how the owner matches your payment to your account. Payments without it can't be approved."})));
@@ -11581,7 +11631,7 @@ function openJoin(){ const member=dccActive(myId); const body=panel(member?"Your
   if(ct) ways.append(el("div",{class:"li"},el("div",{class:"grow"},el("div",{text:"Cash App"}),el("div",{class:"bigcode sm",text:ct,style:"user-select:all"})),el("a",{class:"btn hot",href:`https://cash.app/${ct}`,target:"_blank",rel:"noopener noreferrer",style:"text-decoration:none",text:"Open Cash App ↗"})));
   if(pp) ways.append(el("div",{class:"li"},el("div",{class:"grow"},el("div",{text:"PayPal"}),el("div",{class:"bigcode sm",text:"@"+pp,style:"user-select:all"})),el("a",{class:"btn hot",href:`https://paypal.me/${pp}`,target:"_blank",rel:"noopener noreferrer",style:"text-decoration:none",text:"Open PayPal ↗"})));
   if(!ct&&!pp) ways.append(el("div",{class:"empty",text:"The owner hasn't set up payments yet. Check back soon."}));
-  body.append(ways,el("p",{class:"sub",text:`Just ${DCC_FEE}, once. There's nothing to renew.`}));
+  body.append(ways,el("p",{class:"sub",text:`${DCC_FEE} a month. Your membership runs ${DCC_DAYS} days from when the owner approves it; pay again to renew. You get a reminder in your Town Life mailbox before it runs out.`}));
   body.append(el("strong",{text:"Step 2 · Pick your symbol"}));
   const pickWrap=el("div"); const draw=()=>{ pickWrap.innerHTML=""; pickWrap.append(symPicker(joinSym,i=>{ joinSym=i; draw(); })); }; joinSym=member?dcc[myId].sym:(myReq?myReq.sym|0:joinSym); draw(); body.append(pickWrap);
   body.append(el("strong",{text:"Step 3 · Tell the owner you paid"}));
@@ -11594,7 +11644,7 @@ function openJoin(){ const member=dccActive(myId); const body=panel(member?"Your
     el("p",{class:"sub",text:"Payments go straight to the game's owner. Only pay the Cash App and PayPal tags shown here, and never share a password with anyone."})); }
 function openSymPick(){ if(!dccActive(myId)){ openJoin(); return; } const body=panel("Your symbol","Pick the symbol that shows next to your name. You can change it anytime."); currentView=null; const cur=dcc[myId].sym;
   body.append(symPicker(cur,async i=>{ try{ await DB.doc("dcc/"+myId).update({sym:i}); dcc[myId]={...dcc[myId],sym:i}; pushPresence(true); toast(`Your symbol is now ${DCC_SYMS[i].n}.`,"#43f0a4"); openSymPick(); }catch(e){ toast("Couldn't change it. Try again."); } })); }
-function adminJoin(body){ body.append(el("p",{class:"sub",text:"Players send the $1 one-time fee to your Cash App or PayPal with the note \"Neon Harvest: their username\", then send a request here. Find the payment in your Cash App or PayPal history first, then approve. Approving turns on a lifetime membership with the symbol they picked."}));
+function adminJoin(body){ body.append(el("p",{class:"sub",text:`Players send the ${DCC_FEE} monthly fee to your Cash App or PayPal with the note "Neon Harvest: their username", then send a request here. Find the payment in your Cash App or PayPal history first, then approve. Approving adds ${DCC_DAYS} days to their membership (members from before monthly pricing stay lifetime).`}));
   const cash=el("input",{class:"num",id:"pay_cash",maxlength:"21",placeholder:"$cashtag",style:"width:160px",value:PAY.cashtag||""}), pal=el("input",{class:"num",id:"pay_pal",maxlength:"21",placeholder:"PayPal username",style:"width:160px",value:PAY.paypal||""}); const lm=el("div",{class:"sub",role:"status"});
   body.append(el("div",{class:"row"},el("label",{class:"fld"},"Cash App $cashtag",cash),el("label",{class:"fld"},"PayPal @username",pal),el("button",{class:"btn hot",type:"button",text:"Save",onclick:async()=>{ const c=cash.value.trim(), q=pal.value.trim().replace(/^@/,""); if(c&&!/^\$[A-Za-z][A-Za-z0-9_]{0,19}$/.test(c)){ lm.textContent="A cashtag starts with $ and has letters or numbers."; return; } if(q&&!/^[A-Za-z0-9]{1,20}$/.test(q)){ lm.textContent="The PayPal username is letters and numbers only."; return; }
       try{ await DB.doc("shopinfo/pay").set({cashtag:c,paypal:q,at:Date.now()}); PAY={cashtag:c,paypal:q}; lm.textContent="Saved. Players see these on the Join screen."; }catch(e){ lm.textContent="Couldn't save."; } }})),lm);
@@ -11602,11 +11652,12 @@ function adminJoin(body){ body.append(el("p",{class:"sub",text:"Players send the
   if(!ids.length){ body.append(el("div",{class:"empty",text:"No join requests yet."})); return; }
   const l=el("div",{class:"list"}); for(const id of ids){ const r=dccReqs[id], pend=r.status==="pending", cur=dcc[id];
     const row=el("div",{class:"li"},dccCanvas(Math.max(0,Math.min(19,r.sym|0)),28),el("div",{class:"grow"},el("div",{text:`${cleanName(r.name||"")||nameOf(id)} · ${r.via==="paypal"?"PayPal":"Cash App"} from ${String(r.paypal||"").slice(0,120)}`}),el("div",{class:"r-uncommon",text:`Look for the note: ${String(r.note||("Neon Harvest: "+(r.name||""))).slice(0,80)}`}),el("div",{class:"sub",text:`${new Date(r.at||0).toLocaleString()} · ${pend?"waiting":r.status}${cur&&dccActive(id)?` · member until ${cur.until?new Date(cur.until).toLocaleDateString():"forever"}`:""}`})));
-    if(pend) row.append(el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:"Approve (lifetime)",onclick:async()=>{ const until=0;
+    if(pend) row.append(el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:`Approve (+${DCC_DAYS} days)`,onclick:async()=>{ const until=cur&&cur.on===true&&!cur.until?0:Math.max(Date.now(),(cur&&cur.on===true&&+cur.until)||0)+DCC_DAYS*864e5;
         if(await saveDcc(id,{on:true,sym:Math.max(0,Math.min(19,r.sym|0)),until})){ try{ await DB.doc("dccreq/"+id).set({...r,status:"approved",done:Date.now()}); }catch(e2){} openAdmin("join"); } }}),
       el("button",{class:"btn",type:"button",text:"Decline",onclick:async()=>{ try{ await DB.doc("dccreq/"+id).set({...r,status:"declined",done:Date.now()}); toast("Request declined."); }catch(e2){ toast("Couldn't update it."); } openAdmin("join"); }})));
     l.append(row); } body.append(l); }
-function joinWatch(db){ db.doc("shopinfo/pay").onSnapshot(s=>{ const d=s.exists?s.data()||{}:null; PAY=d&&("cashtag" in d||"paypal" in d)&&!/^https:/.test(d.paypal||"")?{cashtag:String(d.cashtag||""),paypal:String(d.paypal||"")}:{...PAY_DEFAULT}; },()=>{});
+function joinWatch(db){ db.doc("shopinfo/sign").onSnapshot(s=>{ const d=s.exists?s.data()||{}:{}; shopSign={open:d.open!==false,at:+d.at||0}; },()=>{});
+  db.doc("shopinfo/pay").onSnapshot(s=>{ const d=s.exists?s.data()||{}:null; PAY=d&&("cashtag" in d||"paypal" in d)&&!/^https:/.test(d.paypal||"")?{cashtag:String(d.cashtag||""),paypal:String(d.paypal||"")}:{...PAY_DEFAULT}; },()=>{});
   db.doc("dccreq/"+myId).onSnapshot(s=>{ const d=s.exists?s.data():null; myReq=d&&typeof d.paypal==="string"?{...d}:null; if(currentView==="join"&&!$("#overlay").hidden&&!(document.activeElement&&document.activeElement.tagName==="INPUT")) openJoin(); },()=>{});
   if(IS_ADMIN) db.collection("dccreq").onSnapshot(s=>{ dccReqs={}; s.docs.forEach(d=>dccReqs[d.id]=d.data()||{}); resolveNames(Object.keys(dccReqs)); updAdminBtn&&updAdminBtn(); if(currentView&&currentView.startsWith("admin")&&!$("#overlay").hidden&&!(document.activeElement&&document.activeElement.tagName==="INPUT")) refreshAdmin(); },()=>{}); }
 function joinPending(){ return Object.values(dccReqs).filter(r=>r.status==="pending").length; }
@@ -13487,11 +13538,12 @@ let dccTab="dcc", dccQ="", stLastPanel="";
 function refreshAdmin(){ if(currentView==="admin") openAdmin(dccTab); }
 function adminPlayers(){ const ids=new Set([...Object.keys(homes||{}),...Object.keys(dcc)]); for(const p of peers.values()) if(p.by) ids.add(p.by); if(myId) ids.add(myId); return [...ids].filter(Boolean); }
 function openAdmin(tab){ if(!IS_ADMIN){ toast("Admins only."); return; } dccTab=tab||dccTab; const body=panel("Admin Panel","Owner-only tools. Only your account can see or use these."); currentView="admin";
-  const tabs=el("div",{class:"tabs"}); for(const [k,n] of [["stats","Player stats"],["city","City & Roles"],["dcc","Data Collectors Club"],["members",`Members (${Object.keys(dcc).filter(dccActive).length})`],["join",`Join requests${joinPending()?` (${joinPending()})`:""}`],["symbols","Symbols"],["row","Neon Row"],["reports",`🚩 Reports${reportsInbox.length?` (${reportsInbox.length})`:""}`],["mydex","📇 MyDex"],["hm","🌕 Harvest Moon"]]) tabs.append(el("button",{class:"btn",type:"button","aria-pressed":String(dccTab===k),text:n,onclick:()=>openAdmin(k)})); body.append(tabs);
+  const tabs=el("div",{class:"tabs"}); for(const [k,n] of [["stats","Player stats"],["city","City & Roles"],["dcc","Data Collectors Club"],["members",`Members (${Object.keys(dcc).filter(dccActive).length})`],["join",`Join requests${joinPending()?` (${joinPending()})`:""}`],["symbols","Symbols"],["row","Neon Row"],["reports",`🚩 Reports${reportsInbox.length?` (${reportsInbox.length})`:""}`],["rowapps",`🏪 Store apps${rowAppsInbox.length?` (${rowAppsInbox.length})`:""}`],["mydex","📇 MyDex"],["hm","🌕 Harvest Moon"]]) tabs.append(el("button",{class:"btn",type:"button","aria-pressed":String(dccTab===k),text:n,onclick:()=>openAdmin(k)})); body.append(tabs);
   if(!DB){ body.append(el("div",{class:"empty",text:"Sign in with the owner account to manage memberships."})); return; }
   if(dccTab==="mydex"){ dccTab="stats"; openMyDex("admin"); return; }
   if(dccTab==="hm") return adminHarvestMoon(body);
   if(dccTab==="reports") return adminReports(body);
+  if(dccTab==="rowapps") return adminRowApps(body);
   if(dccTab==="city") return adminCity(body);
   if(dccTab==="row") return adminRow(body);
   if(dccTab==="join") return adminJoin(body);
@@ -15187,10 +15239,11 @@ function isBlocked(id){ return (save.blocked||[]).includes(id); }
 function msgOK(){ return !!(window.claude&&window.claude.provider==="firebase"); }
 function startInbox(db){ if(!myId||!msgOK()) return; let first=true;
   db.collection(`inbox/${myId}/msgs`).orderBy("at","desc").limit(400).onSnapshot(sn=>{
-    const allIn=sn.docs.map(d=>({id:d.id,...d.data()})).filter(m=>m&&typeof m.by==="string"&&typeof m.chat==="string"&&typeof m.text==="string"&&Number.isFinite(+m.at)); reportsInbox=allIn.filter(m=>m.chat==="__report").map(m=>({...m,at:+m.at}));
-    inbox=allIn.filter(m=>m.chat!=="__report").map(m=>m.e2e?{...m,at:+m.at,text:e2eText(m),e2eOk:!!(E2E.plain.get(m.id)||{}).ok}:{...m,at:+m.at,text:m.text.slice(0,MSG_LEN)}); e2eDecryptAll();
+    const allIn=sn.docs.map(d=>({id:d.id,...d.data()})).filter(m=>m&&typeof m.by==="string"&&typeof m.chat==="string"&&typeof m.text==="string"&&Number.isFinite(+m.at)); reportsInbox=allIn.filter(m=>m.chat==="__report").map(m=>({...m,at:+m.at})); rowAppsInbox=allIn.filter(m=>m.chat==="__rowapp").map(m=>({...m,at:+m.at}));
+    inbox=allIn.filter(m=>m.chat!=="__report"&&m.chat!=="__rowapp").map(m=>m.e2e?{...m,at:+m.at,text:e2eText(m),e2eOk:!!(E2E.plain.get(m.id)||{}).ok}:{...m,at:+m.at,text:m.text.slice(0,MSG_LEN)}); e2eDecryptAll();
     resolveNames([...new Set(inbox.flatMap(m=>[m.by,...(Array.isArray(m.members)?m.members:[])]).filter(x=>typeof x==="string"))]);
-    if(!first) for(const ch of sn.docChanges()){ if(ch.type!=="added") continue; const m={id:ch.doc.id,...ch.doc.data()}; if(m.chat==="__report"){ if(IS_ADMIN&&Date.now()-(+m.at||0)<120e3) toast("🚩 New player report. Open Admin → Reports.","#ff7a7a"); continue; } if(m.by===myId||m.sys||isBlocked(m.by)||typeof m.text!=="string") continue; if(Date.now()-(+m.at||0)>120e3) continue;
+    if(!first) for(const ch of sn.docChanges()){ if(ch.type!=="added") continue; const m={id:ch.doc.id,...ch.doc.data()}; if(m.chat==="__report"){ if(IS_ADMIN&&Date.now()-(+m.at||0)<120e3) toast("🚩 New player report. Open Admin → Reports.","#ff7a7a"); continue; }
+      if(m.chat==="__rowapp"){ if(IS_ADMIN&&Date.now()-(+m.at||0)<120e3){ toast(`🏪 ${String(m.biz||"Someone").slice(0,40)} applied for a Neon Row storefront. Open Admin → Store apps.`,"#ffb84a"); beep(880,.08); setTimeout(()=>beep(1320,.1),100); try{ cozyMail("Neon Row","🏪 New storefront application",`${String(m.biz||"").slice(0,60)} (${String(m.what||"").slice(0,120)}) wants spot ${m.spot|0}. Contact: ${String(m.contact||"").slice(0,120)}. See Admin → Store apps.`); persist(); }catch(e){} } continue; } if(m.by===myId||m.sys||isBlocked(m.by)||typeof m.text!=="string") continue; if(Date.now()-(+m.at||0)>120e3) continue;
       if(currentView==="chat"&&msgView===m.chat&&!$("#overlay").hidden) continue; const c=buildChats().find(x=>x.id===m.chat); toast(m.e2e?`🔒 ${c?chatTitle(c):nameOf(m.by)} sent you a private message`:`💬 ${c?chatTitle(c):nameOf(m.by)}: ${m.text.slice(0,60)}`,"#ff3fa8"); beep(1320,.05); setTimeout(()=>beep(1760,.05),70); }
     first=false; inboxReady=true; updMsgBadge(); refreshMsgViews(); },()=>{ inboxReady=true; }); }
 function buildChats(){ const map=new Map();
@@ -15536,6 +15589,7 @@ function cozyDaily(){ if(!save||SAVE_LOCK) return; const z=cozy(), d=dayKey(); t
   for(const th of (z.thanks||[])) if(th.d!==d){ const R=cozyR(th.id); if(R) cozyMail(R.name,"Thanks for the gift",`I'm still smiling about the ${th.it} you gave me. Here's a little something back!`,{cr:30+Math.floor(Math.random()*50)}); } z.thanks=(z.thanks||[]).filter(th=>th.d===d);
   const ev=cozyEvent(); if(ev){ if(z.evSeen!==ev.id+new Date().getFullYear()){ z.evSeen=ev.id+new Date().getFullYear(); cozyMail("City of Sector 9",`${ev.ic} ${ev.n} has started!`,ev.d+" Check 🏡 Town Life every day while it's on."); }
     if(ev.id==="winter"||ev.id==="newcycle") cozyMail("Winter Sleet Fest","❄️ Today's festival gift","A little warmth for a cold night. Happy holidays from Sector 9!",{cr:150,item:rollItem(.2)}); }
+  try{ const md=dcc[myId]; if(md&&md.on===true&&+md.until>0){ const left=+md.until-Date.now(); if(left>0&&left<3*864e5&&z.dccRem!==+md.until){ z.dccRem=+md.until; cozyMail("Data Collectors Club","⏳ Your membership ends soon",`Your membership ends on ${new Date(+md.until).toLocaleDateString()}. Pay the ${DCC_FEE} monthly fee and send a renewal request (Character → Data Collectors Club) to keep shopping on Neon Row and at Smacked Shop.`); } } }catch(e){}
   if(new Date().getDay()===0) cozyMail("Chip Exchange","🌱 Neon Sprouts are in!","Sunday only: buy Neon Sprouts at the Chip Exchange in Byte Market. Sell them Monday to Saturday when the price is right. They spoil next Sunday!");
   persist(); cozyBadge(); }
 // ---- hot item and night market
