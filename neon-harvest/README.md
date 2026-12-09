@@ -44,6 +44,17 @@ The owner account gets an Admin tab inside MyDex (also on the board at MyDex Hub
 | `database.rules.json` | Rules for live player positions and multiplayer events |
 | `build.py` | Rebuilds `index.html` from the claude.ai version of the game |
 
+## Rooftop Defense (the nightly hack raid)
+
+Tower defense on your roof. Hacker drones fly along the cable trench toward your print farm and try to steal tonight's chips. The ROOF ACCESS door is in the Harvest Homes lobby, just left of Tower A.
+
+- **Your parts are your towers.** Owning a part type unlocks its tower, your best rarity of that type sets the Mk tier (Mk.I to Mk.IV), and how many you own sets how many you can place. Pulse Turret (chips, unlimited), Cryo Fan (fans), Laser Rig (GPUs), Tesla Coil (PSUs and power cells), Overclock Node (processors), Decoy Server (drives and RAM).
+- **Drones:** scouts (fast), haulers (armored), glitch drones (cloak), swarm pods (split into mites) and the Data Leech boss on wave 10.
+- **During a raid:** kills pay ⚡ for building and upgrading, towers upgrade twice, target modes (first, strongest, closest), early wave calls pay bonus ⚡, and kills charge the EMP Burst.
+- **Every night is different:** the roof map and a condition (neon rain, heatwave, blackout, solar flare, rush hour) rotate by date.
+- **Rewards:** one nightly raid per real day pays the chips you protect, credits, XP and drone scrap parts. Wins raise your threat level and build a win streak; a perfect defense adds a rare or better part. Practice raids are free any time and pay a little.
+- **Rooftop board:** the highest threat level each player has beaten. It's saved on their `homes` document as `rd`, so no rules change is needed.
+
 ## Idle mode
 
 Send your runner off to work, dig, party or live a day in the city on their own.
