@@ -44,18 +44,17 @@ The owner account gets an Admin tab inside MyDex (also on the board at MyDex Hub
 | `database.rules.json` | Rules for live player positions and multiplayer events |
 | `build.py` | Rebuilds `index.html` from the claude.ai version of the game |
 
-## Rooftop Defense (the base defense core)
+## The Blocks (the base defense core)
 
-Every runner owns a rooftop base around their print farm. The ROOF ACCESS door is in the Harvest Homes lobby, just left of Tower A.
+Every runner owns a block: a Neon Row style street with 8 lots and 8 firewall gate posts between the west end, where hacker drones fly in, and their print farm. Ride the Metro to **The Blocks** (or use the THE BLOCKS door in the Harvest Homes lobby).
 
-- **Build your base.** Firewall walls and towers block tiles, so hacker drones fly the shortest open route from the left edge to your farm. Shape that route past your towers. Style it with a base name, 8 floors, 8 neon trims, 4 wall styles and 10 kinds of decor. Upgrade base towers with chips (permanent).
-- **Every part has a job.** Chips → Pulse Turrets (6 + 1 per chip), fans → Cryo Fans, GPUs → Laser Rigs, PSUs and power cells → Tesla Coils, processors → Overclock Nodes, cameras → Spotlight Cams, drives and RAM → Decoy Servers, motherboards → extra walls, screens → tower range, quantum cores → vault shield. Every part also powers your Drone Bay (tougher raid drones). Best rarity sets each tower's Mk tier.
-- **Nightly hack raid.** Once per real day, 10 waves of AI drones hit your saved base. Add towers with ⚡ mid-raid and drop EMP Bursts. Pays protected chips, credits, XP and scrap parts. Wins raise your threat level and build a win streak. Practice raids any time.
-- **Raids.** Build a drone squad (scouts, haulers, glitch drones, swarm pods, and the Data Leech from 150 trophies) and attack other players' saved bases or the daily rival crews. Tap a left-edge entry to send drones in. Stars and trophies come from how much of the vault you drain. The first 8 raids a day pay loot the game creates, so nobody loses real chips or parts.
-- **Defense log.** Your saved base defends itself while you're away. Raids on your base, trophy changes and a Revenge button show up in the log.
-- **Records.** Trophies, raid wins and losses, base defenses held and broken, and nightly wins and losses. Bases and records are published on each player's `homes` document as `bd`.
-
-**Firestore rule needed:** raids on other players are logged in the `bdRaids` collection. Add the `match /bdRaids/{id}` block from [`firestore.rules`](firestore.rules) to the live rules in the Firebase console (don't paste the whole file over the live rules). Until then, raids still work, but defenders won't see raids made on their base.
+- **Storefront towers.** Walk up to a lot and press E to build a storefront tower. Each one has a turret on its awning: Pulse Arcade (chips), Cryo Café (fans), Laser Lounge (GPUs), Tesla Bar (PSUs and power cells), Overclock Lab (processors), Spotlight Cinema (cameras), Decoy Bodega (drives and RAM). Your best rarity of each part type sets the turret's Mk tier, and how many you own sets how many you can build.
+- **Every part counts.** Motherboards add firewall gates (2 to 8), screens add turret range, quantum cores shield the farm, and every part powers your Drone Bay (tougher raid drones).
+- **Make it yours.** Every storefront gets its own sign, any Neon Row building style and any neon color. The block board sets the block name on the arch, the neon trim and the street. Upgrade storefronts and gates with chips (permanent).
+- **Nightly hack raid.** Once per real day, 10 waves of drones hit your block while you're out on the street. F or tap shoots with what's in your hand, E at a storefront boosts it, E at a gate repairs it for ⚡, and X drops an EMP Burst. Pays protected chips, credits, XP and scrap parts. Wins raise your threat level and build a win streak.
+- **Raids.** From the block board, raid another player's block or a daily rival crew. Build a drone squad, pick a lane (high, middle, low), send drones, and shoot their gates to help. Stars and trophies come from how much of their vault you drain. The first 8 raids a day pay loot the game creates, so nobody loses real chips or parts.
+- **Coming home to the damage.** If your block gets broken while you're away (or you lose the nightly raid), it's on fire: smoke, broken signs, police tape, a cracked street, rubble and knocked-out citizens. Walk it and press E to clean up (+chips, +XP), then use Revenge from the defense log.
+- **Records.** Trophies, raid wins and losses, defenses held and broken, and nightly wins and losses, on a trophy board. Blocks and records are published on each player's `homes` document as `bd`. Raids on other players are logged in `bdRaids` (rule already in `firestore.rules`).
 
 ## Idle mode
 
