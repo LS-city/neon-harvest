@@ -197,6 +197,7 @@ canvas.dccsym{vertical-align:-3px;margin-right:4px;display:inline-block}
 .bkmap{flex:1 1 160px;min-width:120px;height:16px;display:block}
 .bkbtns{display:flex;gap:4px;flex-wrap:wrap}.bkbtns .btn{min-height:30px;padding:2px 8px;font-size:11px}.bklanes,.bkdrones{display:flex;gap:4px;flex-wrap:wrap}.bkbtns .btn.on{outline:2px solid #fff;outline-offset:1px}.bkdrones .btn{border-color:var(--c);color:var(--c)}
 #game.mobile .bkhud{top:calc(48px + env(safe-area-inset-top,0px));padding:4px 6px}#game.mobile .bkstats{font-size:11px}#game.mobile .bkbtns .btn{min-height:30px;font-size:11px;padding:2px 7px}
+.bkinst{display:flex;flex-direction:column;gap:6px}.bkinst>canvas{width:48px;height:48px}.bkinst .li canvas{width:32px;height:32px}.bkinst b{color:#43f0a4}.bkinst small{color:#9a8cc0;display:block}
 #gccj{position:absolute;inset:0;z-index:70;background:#07041a;display:flex;flex-direction:column}
 #gccj .g1bar{display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid #3c2367;background:#140a36}
 #gccj .g1bar strong{font-family:var(--f-display);color:#ffd36a;text-shadow:2px 2px 0 #ff3fa8;letter-spacing:.1em}
@@ -5132,6 +5133,11 @@ const HELP=[
   {id:"bkbase",icon:"🏗",n:"Your block",sub:"Build storefront towers and firewall gates",where:"Metro → The Blocks (or the THE BLOCKS door in the Harvest Homes lobby)",steps:["Ride the Metro to The Blocks. Your block runs from the west end (where drones fly in) to your print farm.","Walk up to a lot and press E to build a storefront tower. Every storefront has a turret on its roof.","Press E at a gate post to build a firewall gate. Gates stop drones until they break through, which keeps them in range."],secs:[
     ["Every part has a job",["Chips: Pulse Arcades. Fans: Cryo Cafés. GPUs: Laser Lounges. PSUs and power cells: Tesla Bars.","Processors: Overclock Labs. Cameras: Spotlight Cinemas. Drives and RAM: Decoy Bodegas.","Motherboards add gates. Screens add range to every turret. Quantum cores shield your farm. Every part you own also makes your raid drones tougher.","Your best rarity of each type sets the turret's Mk tier (Mk.I to Mk.IV)."]],
     ["Make it yours",["Each storefront: its own sign, any of the Neon Row building styles and any neon color.","Block board → Block style: block name on the arch, neon trim and street.","Upgrade storefronts (30, then 80 chips) and gates (25, then 60 chips). Upgrades are permanent."]]]},
+  {id:"bkinstall",icon:"🔫",n:"Installing weapons and rigs",sub:"Give every storefront a weapon and a rig",where:"The Blocks → walk up to a storefront → E",steps:["Walk up to one of your storefronts and press E.","🔫 Weapon mount: mount any weapon from your stash on the awning. In raids it swivels and fires on its own, in that weapon's style.","🖥 Window rig: install a rig you built at the Workbench in the shop window. Each storefront only takes the rigs that fit it, and the rig powers its turret."],secs:[
+    ["Which rigs fit where",["Pulse Arcade: Gaming PCs and Mini PCs (fire rate). Cryo Café: Home Servers (slow and range). Laser Lounge: Streaming Rigs and Quantum Rigs (beam damage).","Tesla Bar: mining rigs, Phone Farms and Credit Miners (lightning damage, plus an extra jump at Mk.III and up). Overclock Lab: Cyberdecks and Netrunner Stations (boost). Spotlight Cinema: Recon Drones (range and marking; the drone circles the roof). Decoy Bodega: Retro Terminals and phones (toughness).","The rig's Mk sets the bonus: +20% (Mk.I) to +70% (Mk.IV)."]],
+    ["Weapon styles",["Flame, blast and slam weapons hit a group. Chain, shock and bolt weapons arc between drones. Rail, beam, sniper and arrow weapons pierce armor. Frost weapons slow drones. Everything else lands heavy single hits.","Installed weapons and rigs leave your stash while they're mounted. Uninstall (or demolish the storefront) to get them back."]]]},
+  {id:"bkmechs",icon:"🤖",n:"Your tiny mech army",sub:"Mechs that patrol your block and fight drones",where:"The Blocks → MECH BAY (next to your print farm) → E",steps:["Walk to the MECH BAY by your print farm and press E.","Build mechs from parts: Scrap Gunner (blaster), Volt Lancer (armor-piercing beam), Frost Sprite (slowing aura that reveals cloaked drones), Rocket Rhino (splash rockets, tanky) and Medic Pod (repairs mechs and gates).","Your army patrols your street all day and fights in every raid, including raids while you're offline."],secs:[
+    ["Details",["A mech's Mk comes from the rarity of the parts you use. Building uses your lowest-rarity parts first.","Your Mech Bay holds 4 mechs, and grows as your stash grows (up to 12).","Drones shoot back. Wrecked mechs stay down until you repair them at the Mech Bay with chips."]]]},
   {id:"bknight",icon:"🛰",n:"The nightly hack raid",sub:"AI drones hit your block once a day",where:"The Blocks → block board → Tonight's hack raid",steps:["Start tonight's raid from the block board. You're out on the street with your block.","F (or tap a drone) shoots with whatever's in your hand. E at a storefront boosts it (+80% fire for 6s). E at a gate repairs it for 40⚡.","Survive 10 waves, including the Data Leech boss. X drops an EMP Burst when it's charged."],secs:[["Rewards",["Pays every chip you protect, credits, XP and drone scrap parts. Win to raise your threat level and build a win streak. A perfect defense adds a rare or better part.","Lose, and the drones wreck your block. Practice raids are free any time and pay a little."]]]},
   {id:"bkraid",icon:"⚔",n:"Raiding other blocks",sub:"Send a drone squad down someone else's street",where:"The Blocks → block board → Raid a block",steps:["Pick a player or a rival crew and build your squad.","Pick a lane (6, 7, 8) and send drones with 1 to 5 or the drone buttons. F shoots their firewall gates.","Drain 25% of their vault for ★, 60% for ★★, all of it for ★★★. You have 2 minutes."],secs:[["When you get raided",["Your block defends itself while you're away. If it gets broken, you come home to fires, rubble and knocked-out citizens.","Walk the street and press E at each one to clean up (+chips, +XP). The defense log shows who did it, with a ⚔ Revenge button.","Nobody can take your real chips or parts. The first 8 raids a day pay loot the game creates, and you can hit the same block twice a day."]]]}]},
  {id:"neonrow",icon:"🏪",n:"Neon Row",topics:[
@@ -7363,7 +7369,7 @@ function openUpload(){
    - Come home to the damage: when someone breaks your block while you're away, it's on fire, the street is wrecked
      and citizens are knocked out. Walk it and press E to clean up, then hit back from the defense log. */
 const RD_WAVES=10, RD_EMP_MAX=30, RD_ATK_TIME=120, RD_RAID_LOOT=8, RD_ATKB=+(window.__ATKB||2.2), RD_ATKS=+(window.__ATKS||250);
-const BK={w:3600,metro:140,board:330,farm:3300,farmX:3170,lots:[600,930,1260,1590,1920,2250,2580,2910],gx:[440,770,1100,1430,1760,2090,2420,2750],ty:136,lanes:[92,150,206]};
+const BK={w:3600,metro:140,board:330,farm:3300,farmX:3170,bay:3108,lots:[600,930,1260,1590,1920,2250,2580,2910],gx:[440,770,1100,1430,1760,2090,2420,2750],ty:136,lanes:[92,150,206]};
 const RD_SPOT={hhomes:{x:470,hw:52}};
 const RD_TW={
   pulse:{n:"Pulse Turret",shop:"PULSE ARCADE",ic:"◎",col:"#38e8ff",part:"chip",dmg:10,rate:2.2,range:300,st:2,c:1,d:"Fast single shots. Your chips decide how many you can build."},
@@ -7414,38 +7420,39 @@ function rdDailyReady(){ try{ return rdS().day!==dayKey(); }catch(e){ return fal
 function rdSeed(s){ let h=7; for(const ch of (s||dayKey())) h=(h*31+ch.charCodeAt(0))>>>0; return h; }
 function rdToday(){ const h=rdSeed(); return {mod:((h>>>4)%RD_MODS.length)}; }
 function rdYesterday(){ const t=new Date(); t.setDate(t.getDate()-1); return t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate(); }
-function bkLotClean(o){ if(!o||typeof o!=="object"||!RD_TW[o.k]) return null; return {k:o.k,l:clamp(Math.floor(+o.l)||1,1,3),st:clamp(Math.floor(+o.st)||0,0,ROW_STYLES.length-1),c:clamp(Math.floor(+o.c)||0,0,ROW_COLS.length-1),nm:typeof o.nm==="string"?o.nm.slice(0,20):""}; }
+function bkLotClean(o){ if(!o||typeof o!=="object"||!RD_TW[o.k]) return null; return {k:o.k,l:clamp(Math.floor(+o.l)||1,1,3),st:clamp(Math.floor(+o.st)||0,0,ROW_STYLES.length-1),c:clamp(Math.floor(+o.c)||0,0,ROW_COLS.length-1),nm:typeof o.nm==="string"?o.nm.slice(0,20):"",w:typeof o.w==="string"&&BY[o.w]&&BY[o.w].t==="weapon"&&WSTATS[o.w]?o.w:"",m:typeof o.m==="string"&&BY[o.m]&&BY[o.m].t==="build"?o.m:""}; }
 function bkParse(b,L){ b=b&&typeof b==="object"?b:{}; const lots=Array.from({length:8},(_,i)=>bkLotClean((b.lots||[])[i])); const gates=Array.from({length:8},(_,i)=>clamp(Math.floor(+((b.gates||[])[i]))||0,0,3));
   if(L){ const cnt={}; lots.forEach((o,i)=>{ if(!o) return; cnt[o.k]=(cnt[o.k]||0)+1; if(cnt[o.k]>L.A[o.k].n) lots[i]=null; }); let g=0; gates.forEach((v,i)=>{ if(v){ g++; if(g>L.gates) gates[i]=0; } }); }
   else { let g=0; gates.forEach((v,i)=>{ if(v){ g++; if(g>8) gates[i]=0; } }); }
   const d=b.dmg&&typeof b.dmg==="object"&&+b.dmg.lv>0?{lv:clamp(Math.floor(+b.dmg.lv),1,3),at:+b.dmg.at||0,by:String(b.dmg.by||"").slice(0,24),lots:(Array.isArray(b.dmg.lots)?b.dmg.lots:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<8),rub:(Array.isArray(b.dmg.rub)?b.dmg.rub:[]).filter(x=>isFinite(+x)).map(Number).slice(0,10),ko:(Array.isArray(b.dmg.ko)?b.dmg.ko:[]).filter(x=>isFinite(+x)).map(Number).slice(0,8),seed:+b.dmg.seed||1}:null;
-  return {v:3,lots,gates,nm:typeof b.nm==="string"?b.nm.slice(0,24):"",tr:clamp(Math.floor(+b.tr)||0,0,RD_TRIMS.length-1),sw:clamp(Math.floor(+b.sw)||0,0,BK_STREETS.length-1),dmg:d}; }
+  const army=(Array.isArray(b.army)?b.army:[]).filter(m=>m&&BK_MECH[m.k]).slice(0,12).map(m=>({k:m.k,t:clamp(Math.floor(+m.t)||0,0,3),w:m.w?1:0}));
+  return {v:3,lots,gates,army,nm:typeof b.nm==="string"?b.nm.slice(0,24):"",tr:clamp(Math.floor(+b.tr)||0,0,RD_TRIMS.length-1),sw:clamp(Math.floor(+b.sw)||0,0,BK_STREETS.length-1),dmg:d}; }
 function bkMkLot(k){ const B=RD_TW[k]; return {k,l:1,st:B.st,c:B.c,nm:""}; }
 function bkDefault(L){ const lots=Array(8).fill(null), A=L.A; lots[0]=bkMkLot("pulse"); lots[2]=bkMkLot("pulse"); lots[4]=bkMkLot("pulse"); lots[6]=bkMkLot("pulse");
   if(A.cryo.n) lots[1]=bkMkLot("cryo"); if(A.laser.n) lots[5]=bkMkLot("laser"); if(A.decoy.n) lots[3]=bkMkLot("decoy"); if(A.tesla.n) lots[7]=bkMkLot("tesla");
   for(let i=0;i<8;i++) if(!lots[i]&&lots.filter(o=>o&&o.k==="pulse").length<A.pulse.n) lots[i]=bkMkLot("pulse");
-  return {v:3,lots,gates:[0,0,1,0,0,1,0,0],nm:"",tr:0,sw:0,dmg:null}; }
+  return {v:3,lots,gates:[0,0,1,0,0,1,0,0],army:[],nm:"",tr:0,sw:0,dmg:null}; }
 function bkMine(){ const L=rdLimits(); if(!save.blk||typeof save.blk!=="object"||save.blk.v!==3) save.blk=bkDefault(L); save.blk=bkParse(save.blk,L); return save.blk; }
-function rdPub(){ try{ if(!save||!save.blk) return null; const B=bdS(), R=save.rd||{}, b=bkParse(save.blk); const d=b.dmg; return {b:{v:3,lots:b.lots,gates:b.gates,nm:b.nm,tr:b.tr,sw:b.sw,dmg:d?{lv:d.lv,at:d.at,by:d.by,lots:d.lots,rub:d.rub,ko:d.ko,seed:d.seed}:null},p:rdProf(),tro:B.tro,aw:B.aw,al:B.al,dw:B.dw,dl:B.dl,nw:+R.wins||0,t:+R.best||0}; }catch(e){ return null; } }
+function rdPub(){ try{ if(!save||!save.blk) return null; const B=bdS(), R=save.rd||{}, b=bkParse(save.blk); const d=b.dmg; return {b:{v:3,lots:b.lots,gates:b.gates,army:b.army,nm:b.nm,tr:b.tr,sw:b.sw,dmg:d?{lv:d.lv,at:d.at,by:d.by,lots:d.lots,rub:d.rub,ko:d.ko,seed:d.seed}:null},p:rdProf(),tro:B.tro,aw:B.aw,al:B.al,dw:B.dw,dl:B.dl,nw:+R.wins||0,t:+R.best||0}; }catch(e){ return null; } }
 function bkPower(b,prof){ let p=b.gates.reduce((s,g)=>s+(g?8+6*g:0),0); for(const o of b.lots) if(o) p+=Math.round(12*(RD_MK[(prof&&prof.t[o.k])||0])*(1+.45*(o.l-1))); return p; }
 
 /* ---------- views: whose block is on screen */
 function bkViewMine(){ BV={own:true,key:"me:"+(myId||"self"),uid:myId,name:myName||"Runner",b:bkMine(),prof:rdProf()}; bkBuild(); }
 function bkViewOf(T){ BV={own:false,key:(T.npc?"npc:":"u:")+T.uid,uid:T.uid,npc:T.npc,name:T.name,b:T.b,prof:T.prof,T}; bkBuild(); }
 function bkBuild(){ const b=BV.b; BV.trim=RD_TRIMS[b.tr]||RD_TRIMS[0]; BV.towers=[]; BV.gates=[];
-  b.lots.forEach((o,i)=>{ if(!o) return; const tw={i,k:o.k,x:BK.lots[i],y:BK.ty,lvl:o.l,tier:BV.prof.t[o.k]||0,cd:0,ang:Math.PI,heat:0,tgt:null,boostT:0,boostCd:0,mode:"first"}; BV.towers.push(tw); });
+  b.lots.forEach((o,i)=>{ if(!o) return; const tw={i,k:o.k,x:BK.lots[i],y:BK.ty,lvl:o.l,tier:BV.prof.t[o.k]||0,cd:0,ang:Math.PI,heat:0,tgt:null,boostT:0,boostCd:0,mode:"first",wpn:o.w||"",mod:o.m&&bkModFits(o.k,o.m)?o.m:"",wcd:Math.random()}; BV.towers.push(tw); });
   b.gates.forEach((g,i)=>{ if(!g) return; BV.gates.push({i,x:BK.gx[i],lvl:g,max:260*(1+.6*(g-1)),hp:260*(1+.6*(g-1)),down:false}); });
-  bkRecalc(); for(const t of BV.towers) if(t.k==="decoy") t.hp=t.st.hp;
+  bkRecalc(); for(const t of BV.towers) if(t.k==="decoy") t.hp=t.st.hp; bkMkArmy();
   BV.store=b.lots.map((o,i)=>o?{name:(o.nm||RD_TW[o.k].shop).toUpperCase(),tagline:`${RD_TW[o.k].n} ${MK[BV.prof.t[o.k]||0]} · ${"★".repeat(o.l)}`,color:o.c,style:o.st,active:true,until:Infinity,col2:-1,sign:0,font:0,fx:0,awn:0,win:0,door:0,ex:0}:null); }
-function bkStat(tw){ const B=RD_TW[tw.k], mk=RD_MK[tw.tier]||1, lv=1+.45*(tw.lvl-1), M=(BR&&BR.mod)||{};
-  const range=B.range*(1+.06*tw.tier+.1*(tw.lvl-1))*(M.range||1)*(1+(BV.prof.rng||0));
-  if(tw.k==="pulse") return {range,dmg:B.dmg*mk*lv,rate:B.rate};
-  if(tw.k==="cryo") return {range,dmg:B.dmg*mk*lv,rate:B.rate,slow:Math.min(.75,B.slow*(1+.12*tw.tier+.12*(tw.lvl-1))*(M.cryo||1)),sd:B.sd};
-  if(tw.k==="laser") return {range,dps:B.dps*mk*lv*(M.laser||1)};
-  if(tw.k==="tesla") return {range,dmg:B.dmg*mk*lv*(M.tesla||1),rate:B.rate,chain:B.chain+(tw.lvl>=3?1:0)+(tw.tier>=3?1:0)};
-  if(tw.k==="clock") return {range,buff:B.buff*(1+.25*(tw.lvl-1))*(1+.15*tw.tier)};
-  if(tw.k==="cam") return {range,mark:B.mark*(1+.25*(tw.lvl-1))*(1+.15*tw.tier)};
-  return {range:B.range,hp:B.hp*mk*lv}; }
+function bkStat(tw){ const B=RD_TW[tw.k], mk=RD_MK[tw.tier]||1, lv=1+.45*(tw.lvl-1), M=(BR&&BR.mod)||{}, mb=tw.mod?bkModBonus(tw.mod):0;
+  let range=B.range*(1+.06*tw.tier+.1*(tw.lvl-1))*(M.range||1)*(1+(BV.prof.rng||0)); if(tw.k==="cryo") range*=1+mb*.3; if(tw.k==="cam") range*=1+mb*.4;
+  if(tw.k==="pulse") return {range,dmg:B.dmg*mk*lv,rate:B.rate*(1+mb)};
+  if(tw.k==="cryo") return {range,dmg:B.dmg*mk*lv,rate:B.rate,slow:Math.min(.8,B.slow*(1+.12*tw.tier+.12*(tw.lvl-1))*(M.cryo||1)*(1+mb*.6)),sd:B.sd};
+  if(tw.k==="laser") return {range,dps:B.dps*mk*lv*(M.laser||1)*(1+mb)};
+  if(tw.k==="tesla") return {range,dmg:B.dmg*mk*lv*(M.tesla||1)*(1+mb),rate:B.rate,chain:B.chain+(tw.lvl>=3?1:0)+(tw.tier>=3?1:0)+(mb>=.5?1:0)};
+  if(tw.k==="clock") return {range,buff:B.buff*(1+.25*(tw.lvl-1))*(1+.15*tw.tier)*(1+mb)};
+  if(tw.k==="cam") return {range,mark:B.mark*(1+.25*(tw.lvl-1))*(1+.15*tw.tier)*(1+mb)};
+  return {range:B.range,hp:B.hp*mk*lv*(1+mb*2)}; }
 function bkRecalc(){ const clocks=BV.towers.filter(t=>t.k==="clock"); for(const t of BV.towers){ t.st=bkStat(t); t.boost=0; } for(const t of BV.towers){ if(["clock","decoy","cam"].includes(t.k)) continue; for(const c of clocks) if(Math.abs(c.x-t.x)<=c.st.range) t.boost=Math.max(t.boost,c.st.buff); } }
 
 /* ---------- Harvest Homes door → The Blocks */
@@ -7491,7 +7498,8 @@ function bkHot(){ if(!BV) bkViewMine(); const out=[{x:BK.metro,hw:60,label:"Take
     if(BR&&BR.mode==="night"&&g){ out.push({x,hw:34,label:g.down||g.hp<g.max?`🛠 Repair firewall gate (40⚡ · ${Math.round(g.hp/g.max*100)}%)`:"Firewall gate: holding",act:()=>bkRepair(g)}); return; }
     if(BR||!BV.own) return; out.push({x,hw:34,label:gl?`Firewall gate ${"★".repeat(gl)}: upgrade or remove`:"Gate post: build a firewall gate",act:()=>bkGatePanel(i)}); });
   if(d){ for(const x of d.rub) out.push({x,hw:30,label:"🧱 Clear the rubble",act:()=>bkCleanup("rub",x)}); for(const x of d.ko) out.push({x,hw:26,label:"🩹 Help this citizen up",act:()=>bkCleanup("ko",x)}); }
-  out.push({x:BK.farm,hw:120,label:BV.own?"Your print farm (the drones' target)":`${BV.name}'s print farm`,act:()=>toast(BV.own?`Your farm${BV.prof.sh?` has a ${Math.round(BV.prof.sh*100)}% quantum shield`:""}. Every drone that reaches it steals chips.`:"Their vault. In a raid, drain it to earn stars.")});
+  if(BV.own&&!BR) out.push({x:BK.bay,hw:42,label:`🤖 Mech Bay: your tiny mech army (${(BV.b.army||[]).filter(m=>!m.w).length} ready${(BV.b.army||[]).some(m=>m.w)?`, ${(BV.b.army||[]).filter(m=>m.w).length} wrecked`:""})`,act:()=>bkMechBay()});
+  out.push({x:BK.farm,hw:110,label:BV.own?"Your print farm (the drones' target)":`${BV.name}'s print farm`,act:()=>toast(BV.own?`Your farm${BV.prof.sh?` has a ${Math.round(BV.prof.sh*100)}% quantum shield`:""}. Every drone that reaches it steals chips.`:"Their vault. In a raid, drain it to earn stars.")});
   return out; }
 
 /* ---------- panels: block board, lots, gates, style */
@@ -7527,7 +7535,15 @@ function bkLotPanel(i){ if(!BV||!BV.own||BR) return; const L=rdLimits(), b=BV.b,
   const B=RD_TW[o.k], uc=RD_UPC[o.l]||0, a=L.A[o.k], p=a.part&&BY[a.part];
   body.append(el("p",{class:"sub",text:`${B.d} ${p?`Powered by your ${p.n} (best ${B.part==="store"?"drive or RAM":B.part} you own).`:""}`}));
   body.append(el("div",{class:"row",style:"flex-wrap:wrap"},el("button",{class:"btn hot",type:"button",disabled:o.l>=3||save.chips<uc||null,text:o.l>=3?"Max level":`⬆ Upgrade for ${uc} chips`,onclick:()=>{ if(save.chips<uc) return; save.chips-=uc; o.l++; bkSave(); hud(); beep(784,.06); setTimeout(()=>beep(1046,.08),70); bkLotPanel(i); }}),
-    el("button",{class:"btn",type:"button",text:"🧱 Demolish",onclick:()=>{ b.lots[i]=null; bkSave(); closePanel(); toast("Lot cleared."); }})));
+    el("button",{class:"btn",type:"button",text:"🧱 Demolish",onclick:()=>{ if(o.w) addItem(o.w,1); if(o.m) addItem(o.m,1); b.lots[i]=null; bkSave(); hud(); closePanel(); toast("Lot cleared. Installed gear went back to your stash."); }})));
+  { const MD=BK_MODS[o.k]; const wpns=Object.keys(save.inv||{}).filter(id=>BY[id]&&BY[id].t==="weapon"&&WSTATS[id]&&save.inv[id]>0), mods=Object.keys(save.inv||{}).filter(id=>save.inv[id]>0&&bkModFits(o.k,id));
+    const wBox=el("div",{class:"bkinst"}); if(o.w){ const st=WSTATS[o.w]; wBox.append(el("div",{class:"li"},itemCanvas(o.w,40),el("div",{class:"grow"},el("b",{text:BY[o.w].n}),el("small",{text:`Mounted on the awning: ${Math.round(st.dmg*2)} dmg, ${BK_WFXN[bkWpnFx(o.w)]}.`})),el("button",{class:"btn",type:"button",text:"Uninstall",onclick:()=>{ addItem(o.w,1); o.w=""; bkSave(); hud(); bkLotPanel(i); }}))); }
+    else if(wpns.length){ for(const id of wpns.slice(0,8)){ const st=WSTATS[id]; wBox.append(el("div",{class:"li"},itemCanvas(id,32),el("div",{class:"grow"},el("div",{text:BY[id].n}),el("div",{class:"sub",text:`${Math.round(st.dmg*2)} dmg · ${st.kind==="ranged"?"long range":"close range"} · ${BK_WFXN[bkWpnFx(id)]}`})),el("button",{class:"btn hot",type:"button",text:"Mount",onclick:()=>{ addItem(id,-1); o.w=id; bkSave(); hud(); beep(520,.06,"square",.04); bkLotPanel(i); }}))); } }
+    else wBox.append(el("div",{class:"empty",text:"No weapons in your stash. Buy one at Volt Armory or Rook's Arms, then mount it here."}));
+    const mBox=el("div",{class:"bkinst"}); if(o.m){ mBox.append(el("div",{class:"li"},itemCanvas(o.m,40),el("div",{class:"grow"},el("b",{text:BY[o.m].n}),el("small",{text:`${MD.d}: +${Math.round(bkModBonus(o.m)*100)}% ${MD.what}.`})),el("button",{class:"btn",type:"button",text:"Uninstall",onclick:()=>{ addItem(o.m,1); o.m=""; bkSave(); hud(); bkLotPanel(i); }}))); }
+    else if(mods.length){ for(const id of mods.slice(0,8)) mBox.append(el("div",{class:"li"},itemCanvas(id,32),el("div",{class:"grow"},el("div",{text:BY[id].n}),el("div",{class:"sub",text:`+${Math.round(bkModBonus(id)*100)}% ${MD.what}`})),el("button",{class:"btn hot",type:"button",text:"Install",onclick:()=>{ addItem(id,-1); o.m=id; bkSave(); hud(); beep(660,.06,"square",.04); bkLotPanel(i); }}))); }
+    else mBox.append(el("div",{class:"empty",text:`Fits: ${MD.fits}. Build one at your Workbench (home) or buy one at Byte Market, then install it here. Higher Mk = bigger bonus (+20% to +70%).`}));
+    body.append(el("h4",{text:"🔫 Weapon mount"}),el("p",{class:"sub",text:"Mount any weapon from your stash on the awning. It fires on its own in raids, in the weapon's own style."}),wBox,el("h4",{text:`🖥 Window rig (fits ${MD.fits})`}),el("p",{class:"sub",text:"Put a rig you built at the Workbench in the shop window. It powers this storefront's turret."}),mBox); }
   const nm=el("input",{type:"text",maxlength:"20",value:o.nm||"",placeholder:B.shop,class:"rdname"}); nm.addEventListener("change",()=>{ let v=String(cleanName(nm.value)||"").slice(0,20); try{ if(v&&nameProblem(v)){ toast("Pick a different sign."); return; } }catch(e){} o.nm=v; bkSave(); });
   const sty=el("select",{class:"rdname"}); ROW_STYLES.forEach((n,j)=>sty.append(el("option",{value:String(j),text:n}))); sty.value=String(o.st); sty.onchange=()=>{ o.st=+sty.value; bkSave(); bkLotPanel(i); };
   const cols=el("div",{class:"rdsw"},...ROW_COLS.map(([n,c],j)=>el("button",{class:"btn"+(j===o.c?" on":""),type:"button",title:n,"aria-label":n,style:`--sw:${c}`,onclick:()=>{ o.c=j; bkSave(); bkLotPanel(i); }})));
@@ -7577,7 +7593,7 @@ function bkSquad(T){ if(!T) return; if((bdS().hit[T.uid]||0)>=2){ toast("You've 
 /* ---------- raids on the street */
 function bkRaidBase(mode){ return {mode,en:[],shots:[],fx:[],txt:[],t:0,kills:0,leaks:0,emp:0,shootCd:0,shake:0,flash:0}; }
 function bkNightStart(daily){ closePanel(); bkViewMine(); const S=rdS(); BR={...bkRaidBase("night"),daily:!!daily,threat:S.threat,mod:RD_MODS[rdToday().mod],wave:0,waveOn:false,q:[],qt:0,cd:6,energy:60};
-  BR.haul0=Math.round((80+20*(BR.threat-1))*(BR.mod.haul||1)); BR.haul=BR.haul0; bkRecalc(); for(const t of BV.towers){ t.boostT=0; t.boostCd=0; if(t.k==="decoy"){ t.hp=t.st.hp; t.down=false; } }
+  BR.haul0=Math.round((80+20*(BR.threat-1))*(BR.mod.haul||1)); BR.haul=BR.haul0; bkMkArmy(); bkRecalc(); for(const t of BV.towers){ t.boostT=0; t.boostCd=0; if(t.k==="decoy"){ t.hp=t.st.hp; t.down=false; } }
   if(me.x>BK.lots[0]) me.x=BK.lots[0]-60; bkHudShow(); chatLine(null,`🛰 Hack raid incoming (${BR.mod.n}). F or tap a drone to shoot, E at a storefront to boost it, E at a gate to repair it. Protect the print farm!`,"sys"); toast("🛰 Drones inbound in 6 seconds!","#ff5a4a"); beep(220,.15,"sawtooth",.05); }
 function bkWaveList(w){ const L=[]; let t=0; const add=(k,n,gap)=>{ for(let i=0;i<n;i++){ L.push({k,at:t}); t+=gap; } t+=1.2; };
   switch(w){ case 1: add("scout",8,1.1); break; case 2: add("scout",8,.9); add("hauler",2,2); break; case 3: add("swarm",4,1.6); add("scout",6,.8); break; case 4: add("hauler",5,1.5); add("scout",6,.7); break;
@@ -7607,6 +7623,7 @@ function bkPick(tw,list){ if(!list.length) return null; let b=list[0]; for(const
 function bkStep(dt){ BR.t+=dt;
   if(BR.mode==="night"){ if(BR.waveOn){ BR.qt+=dt; while(BR.q.length&&BR.q[0].at<=BR.qt) bkSpawn(BR.q.shift().k); } else if(BR.cd>0){ BR.cd-=dt; if(BR.cd<=0){ BR.cd=-1; bkNextWave(); } } }
   else { BR.time-=dt; BR.dcd-=dt; if(BR.time<=0){ bkAttackEnd(); return; } }
+  try{ bkWpnTick(dt); bkArmyTick(dt); bkMechHurt(dt); }catch(err){ console.error(err); }
   BR.shootCd-=dt; const reveal=BV.towers.filter(t=>t.k==="clock"||t.k==="cam"), cams=BV.towers.filter(t=>t.k==="cam");
   for(const t of BV.towers){ if(t.boostT>0) t.boostT-=dt; if(t.boostCd>0) t.boostCd-=dt; }
   for(const e of [...BR.en]){ if(e.dead) continue; const E=RD_EN[e.k];
@@ -7625,7 +7642,7 @@ function bkStep(dt){ BR.t+=dt;
     else if(tw.k==="tesla"){ if(tw.cd<=0){ let e=bkPick(tw,bkTargets(tw,s.range)); if(e){ tw.cd=1/rate; const hit=[e], pts=[[tw.x,tw.y-14],[e.x,e.y]]; let dmg=s.dmg; bkHit(e,dmg,false);
           for(let j=1;j<s.chain;j++){ let nb=null, nd=110; for(const o of BR.en){ if(o.dead||hit.includes(o)||(o.cloaked&&!o.rev)) continue; const dd=Math.hypot(o.x-e.x,o.y-e.y); if(dd<nd){ nd=dd; nb=o; } } if(!nb) break; dmg*=.85; hit.push(nb); pts.push([nb.x,nb.y]); bkHit(nb,dmg,false); e=nb; }
           BR.fx.push({k:"bolt",pts,t:0,d:.18,col:"#f5e663"}); } } } }
-  for(const sh of BR.shots){ const e=sh.e; if(!e||e.dead){ sh.dead=true; continue; } const dx=e.x-sh.x, dy=e.y-sh.y, dd=Math.hypot(dx,dy), mv=sh.sp*dt; if(dd<=mv+4){ bkHit(e,sh.dmg,!!sh.pierce); sh.dead=true; BR.fx.push({k:"spark",x:e.x,y:e.y,t:0,d:.15,col:sh.col}); } else { sh.x+=dx/dd*mv; sh.y+=dy/dd*mv; } }
+  for(const sh of BR.shots){ const e=sh.e; if(!e||e.dead){ sh.dead=true; continue; } const dx=e.x-sh.x, dy=e.y-sh.y, dd=Math.hypot(dx,dy), mv=sh.sp*dt; if(dd<=mv+4){ if(sh.splash){ for(const o of BR.en) if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<sh.splash) bkHit(o,sh.dmg,false); BR.fx.push({k:"ring",x:e.x,y:e.y,r:sh.splash,t:0,d:.35,col:"#ffb84a"}); } else bkHit(e,sh.dmg,!!sh.pierce); sh.dead=true; BR.fx.push({k:"spark",x:e.x,y:e.y,t:0,d:.15,col:sh.col}); } else { sh.x+=dx/dd*mv; sh.y+=dy/dd*mv; } }
   BR.shots=BR.shots.filter(s=>!s.dead); BR.en=BR.en.filter(e=>!e.dead);
   for(const f of BR.fx){ f.t+=dt; if(f.vx!=null){ f.x+=f.vx*dt; f.y+=f.vy*dt; f.vx*=.92; f.vy*=.92; } } BR.fx=BR.fx.filter(f=>f.t<f.d); if(BR.fx.length>360) BR.fx.splice(0,BR.fx.length-360);
   for(const x of BR.txt){ x.t+=dt; x.y-=14*dt; } BR.txt=BR.txt.filter(x=>x.t<x.d);
@@ -7701,7 +7718,7 @@ function bkHudTick(){ if(!BR||!bkHudEl||!BR.sEls) return; const [a,b,c]=BR.sEls;
 
 /* ---------- per-frame tick (called from the main loop) */
 function blkTick(dt){ if(me.scene!=="blocks"){ if(BR){ const m=BR.mode; bkRaidClose(); toast(m==="attack"?"You left mid-raid, so it ended.":"You left your block, so the raid stopped. Tonight's raid wasn't used up."); } if(BV&&!BV.own) BV=null; return; }
-  if(!BV) bkViewMine(); bkCitTick(dt);
+  if(!BV) bkViewMine(); bkCitTick(dt); if(!BR) try{ bkArmyTick(dt); }catch(e){}
   if(BV.own&&!BR&&BV.b.dmg&&bkWelcome!==String(BV.b.dmg.at)){ bkWelcome=String(BV.b.dmg.at); setTimeout(()=>{ try{ chatLine(null,`🔥 ${BV.b.dmg.by||"Someone"} broke your block while you were gone. Walk the street and press E at the fires, rubble and knocked-out citizens to clean up. Your defense log has a Revenge button.`,"sys"); toast("🔥 Your block got hit! Time to clean up.","#ff5a4a"); }catch(e){} },400); }
   if(!BR) return; if(!BR.over){ let left=Math.min(.05,dt); while(left>0&&BR&&!BR.over){ const s=Math.min(1/60,left); bkStep(s); left-=s; } }
   if(!BR) return; if(BR.shake>0) BR.shake=Math.max(0,BR.shake-dt*1.5); if(BR.flash>0) BR.flash=Math.max(0,BR.flash-dt); BR.hudT=(BR.hudT||0)-dt; if(BR.hudT<=0){ BR.hudT=.12; bkHudTick(); } }
@@ -7714,7 +7731,7 @@ function bkTap(wx,wy){ if(me.scene!=="blocks"||!BR||BR.mode!=="night") return fa
 function bkCitTick(dt){ if(!bkCit){ bkCit=[]; for(let i=0;i<6;i++){ const L={...exResLook(i+3)}; bkCit.push({x:500+i*460,y:290+((i*17)%40),dir:i%2?1:-1,phase:0,look:L,sp:22+(i%3)*8,pause:0}); } }
   const panic=!!BR; for(const c of bkCit){ if(c.pause>0){ c.pause-=dt; c.moving=false; continue; } const sp=panic?c.sp*2.6:c.sp; c.x+=c.dir*sp*dt; c.phase+=dt*(panic?14:7); c.moving=true;
     if(c.x<420||c.x>3100){ c.dir*=-1; c.x=clamp(c.x,420,3100); } if(!panic&&Math.random()<dt*.15){ c.pause=1+Math.random()*3; } } }
-function blkEnts(ents){ if(!BV) return; const d=BV.b.dmg&&!BR?BV.b.dmg:null;
+function blkEnts(ents){ if(!BV) return; const d=BV.b.dmg&&!BR?BV.b.dmg:null; try{ bkArmyEnts(ents); }catch(e){}
   for(const c of (bkCit||[])){ ents.push({x:c.x,y:c.y,o:{dir:c.dir,phase:c.phase,moving:c.moving,look:c.look,name:"",say:BR&&Math.sin(T*2+c.x)>.97?{text:["Drones!","Run!","Not again!","Get inside!"][Math.floor(c.x)%4],t:T}:null}}); }
   if(d) for(const x of d.ko){ const y=300+((x*7)%30); ents.push({x,y,draw:(c,X,Y,s,t)=>bkDrawKO(c,X,Y,s,t,x)}); } }
 function bkDrawKO(c,x,y,s,t,seed){ c.save(); c.translate(x,y); c.scale(s,s); c.fillStyle="rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(0,2,34,6,0,0,7); c.fill();
@@ -7729,7 +7746,7 @@ function bkDrawFront(ctx,cx,i,t){ const st=BV.store[i]; if(!st) return; try{ dra
       ctx.fillStyle="#0a0510"; ctx.fillRect(cx-37,164,74,94); ctx.save(); ctx.textAlign="center"; ctx.shadowColor=B.col; ctx.shadowBlur=12; ctx.fillStyle=B.col; ctx.font="bold 30px sans-serif"; ctx.fillText(B.ic,cx,205); ctx.shadowBlur=0;
       ctx.font="bold 9px Silkscreen, monospace"; ctx.fillStyle="#e9e2ff"; ctx.fillText(MK[(tw&&tw.tier)||0],cx,226); ctx.fillStyle="#ffb84a"; ctx.fillText("★".repeat(o.l)+"☆".repeat(3-o.l),cx,242);
       for(const wx of [L+16,L+188]){ ctx.fillStyle="#0d0818"; ctx.fillRect(wx+2,152,72,58); } ctx.fillStyle=col; ctx.globalAlpha=.85; ctx.font="bold 8px Silkscreen, monospace"; ctx.fillText(B.n.toUpperCase().slice(0,14),L+54,176); ctx.fillText(tw&&tw.boostT>0?"BOOSTED!":BR?"DEFENDING":"ON GUARD",L+226,176);
-      ctx.globalAlpha=1; for(let k=0;k<5;k++){ const on=BR?Math.sin(t*8+k)>0:k<o.l+2; ctx.fillStyle=on?B.col:"#2a2040"; ctx.fillRect(L+30+k*10,188,7,12); ctx.fillRect(L+202+k*10,192-(on?6:0),7,8+(on?6:0)); } ctx.restore(); }
+      ctx.globalAlpha=1; ctx.restore(); ctx.save(); try{ bkDrawModule(ctx,cx,i,t); }catch(e){} ctx.restore(); ctx.save(); for(let k=0;k<5;k++){ const on=BR?Math.sin(t*8+k)>0:k<o.l+2; ctx.fillStyle=on?B.col:"#2a2040"; if(!o.m) ctx.fillRect(L+30+k*10,188,7,12); ctx.fillRect(L+202+k*10,192-(on?6:0),7,8+(on?6:0)); } ctx.restore(); }
 
 function bkFire(c,x,y,w,h,t,seed){ for(let i=0;i<5;i++){ const fx=x+((i*37+seed*13)%Math.max(1,w)), fh=h*(.6+.4*Math.sin(t*9+i*2+seed)), fw=10+((i*7)%8);
     c.fillStyle=i%2?"#ff8a2a":"#ffd23a"; c.globalAlpha=.85; c.beginPath(); c.moveTo(fx-fw,y); c.quadraticCurveTo(fx-fw*.6,y-fh*.6,fx,y-fh); c.quadraticCurveTo(fx+fw*.6,y-fh*.6,fx+fw,y); c.closePath(); c.fill();
@@ -7778,7 +7795,8 @@ function drawBlocks(t){ if(!BV) bkViewMine(); const b=BV.b, trim=BV.trim, S=BK_S
   ctx.fillStyle=trim; ctx.globalAlpha=.35; ctx.fillRect(camX,262,VW,1.5); ctx.globalAlpha=1;
   if(d){ let s=d.seed; const r=()=>{ s=(s*16807)%2147483647; return s/2147483647; }; for(let i=0;i<14;i++){ const x=420+r()*2700; if(x<camX-60||x>camX+VW+60) continue; ctx.strokeStyle="#07040c"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x,266+r()*20); ctx.lineTo(x+20+r()*20,290+r()*20); ctx.lineTo(x+10+r()*30,330+r()*8); ctx.stroke(); ctx.fillStyle="rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(x+30,300+r()*20,30+r()*20,8,0,0,7); ctx.fill(); } ctx.lineWidth=1;
     for(const x of d.rub){ if(x<camX-60||x>camX+VW+60) continue; for(let k=0;k<7;k++){ ctx.fillStyle=["#3a3448","#2a2438","#4a4058"][k%3]; ctx.beginPath(); ctx.moveTo(x-24+k*7,300); ctx.lineTo(x-18+k*7,284-((k*5)%10)); ctx.lineTo(x-10+k*7,300); ctx.closePath(); ctx.fill(); } ctx.fillStyle="#5a4a3a"; ctx.fillRect(x-12,292,26,6); } }
-  for(const tw of BV.towers) if(tw.x+60>camX&&tw.x-60<camX+VW) bkDrawTurret(ctx,tw,t); }
+  { const x=BK.bay; if(x+60>camX&&x-60<camX+VW){ ctx.fillStyle="#120c22"; ctx.fillRect(x-42,150,84,112); ctx.strokeStyle=trim; ctx.strokeRect(x-41.5,150.5,83,111); ctx.fillStyle="#1d1830"; ctx.fillRect(x-34,176,68,86); ctx.fillStyle="#2a2440"; for(let y=180;y<262;y+=8) ctx.fillRect(x-34,y,68,3); neonText("MECH BAY",x,168,9,"#43f0a4",flick(91,t)); const n=(BV.b.army||[]).length; ctx.fillStyle="#43f0a4"; ctx.font="bold 7px Silkscreen, monospace"; ctx.textAlign="center"; ctx.fillText(`${n} MECH${n===1?"":"S"}`,x,256); } }
+  for(const tw of BV.towers) if(tw.x+160>camX&&tw.x-60<camX+VW){ bkDrawTurret(ctx,tw,t); try{ bkDrawMounts(ctx,tw,t); }catch(e){} } }
 
 /* ---------- drawing: drones, shots and fire (in front of people) */
 function bkDrawDrone(c,e,t){ const E=RD_EN[e.k], x=e.x, y=e.y+Math.sin(t*5+e.ph)*3, r=E.r*1.15; let a=1; if(e.cloaked) a=e.rev?.55:.14+.08*Math.sin(t*20);
@@ -7802,6 +7820,7 @@ function drawBlocksFront(t){ if(!BV) return; const c=ctx, d=BV.b.dmg&&!BR?BV.b.d
   for(const tw of BV.towers) if(tw.k==="laser"&&tw.tgt&&!tw.tgt.dead){ const e=tw.tgt, ox=tw.x+Math.cos(tw.ang)*16, oy=tw.y+Math.sin(tw.ang)*16; c.strokeStyle="#ff3fa8"; c.shadowColor="#ff3fa8"; c.shadowBlur=14; c.lineWidth=2+tw.heat*2.2; c.beginPath(); c.moveTo(ox,oy); c.lineTo(e.x,e.y); c.stroke(); c.strokeStyle="#fff"; c.lineWidth=1; c.stroke(); c.shadowBlur=0; }
   for(const g of BV.gates) if(!g.down&&g.hp<g.max){ const f=g.hp/g.max; c.fillStyle="rgba(0,0,0,.7)"; c.fillRect(g.x-20,40,40,4); c.fillStyle=f>.5?"#ff3fa8":"#ff5a4a"; c.fillRect(g.x-20,40,40*f,4); }
   for(const tw of BV.towers) if(tw.k==="decoy"&&!tw.down&&tw.hp<tw.st.hp){ const f=tw.hp/tw.st.hp; c.fillStyle="rgba(0,0,0,.7)"; c.fillRect(tw.x-20,22,40,4); c.fillStyle="#ffb84a"; c.fillRect(tw.x-20,22,40*f,4); }
+  try{ bkArmyFront(c,t); }catch(e){}
   for(const e of BR.en) if(e.x>camX-60&&e.x<camX+VW+60) bkDrawDrone(c,e,t);
   c.fillStyle="#bff4ff"; for(const s of BR.shots){ c.beginPath(); c.arc(s.x,s.y,3,0,7); c.fill(); }
   for(const fx of BR.fx){ const p=fx.t/fx.d; if(fx.k==="p"){ c.globalAlpha=1-p; c.fillStyle=fx.col; c.fillRect(fx.x-fx.s/2,fx.y-fx.s/2,fx.s,fx.s); }
@@ -7812,6 +7831,93 @@ function drawBlocksFront(t){ if(!BV) return; const c=ctx, d=BV.b.dmg&&!BR?BV.b.d
   c.globalAlpha=1; c.textAlign="center"; for(const x of BR.txt){ const p=x.t/x.d; c.globalAlpha=p<.8?1:(1-p)*5; c.font=`bold ${x.s.length>20?12:11}px Silkscreen, monospace`; c.fillStyle="#05030a"; c.fillText(x.s,x.x+1.5,x.y+1.5); c.fillStyle=x.col; c.fillText(x.s,x.x,x.y); } c.globalAlpha=1;
   if(BR.mode==="attack"&&me.x<700){ c.fillStyle="#ff5a4a"; c.globalAlpha=.5+.4*Math.sin(t*5); BK.lanes.forEach((y,i)=>{ c.beginPath(); c.moveTo(6,y-10); c.lineTo(22,y); c.lineTo(6,y+10); c.closePath(); c.fill(); if(i===BR.lane){ c.strokeStyle="#ffffff"; c.lineWidth=2; c.stroke(); c.lineWidth=1; } }); c.globalAlpha=1; }
   if(shk) c.restore(); }
+
+/* ---------- installs: weapons on awnings and bench-built rigs in shop windows */
+// Which Workbench builds belong in which storefront, and what they do there.
+const BK_MODS={
+  pulse:{fits:"Gaming PCs and Mini PCs",ok:(k,c)=>k==="pc"||k==="mpc"||c==="pc",what:"fire rate",d:"A gaming rig in the window overclocks the turret"},
+  cryo:{fits:"Home Servers",ok:k=>k==="server",what:"slow and range",d:"Server cooling loops chill the frost blast"},
+  laser:{fits:"Streaming Rigs and Quantum Rigs",ok:k=>k==="stream"||k==="qrig",what:"beam damage",d:"Streaming GPUs feed the beam"},
+  tesla:{fits:"Mining rigs, Phone Farms and Credit Miners",ok:(k,c)=>["miner","pfarm","cminer"].includes(k)||c==="miner",what:"lightning damage and jumps",d:"Mining power supplies charge the coil"},
+  clock:{fits:"Cyberdecks and Netrunner Stations",ok:k=>k==="deck"||k==="netrun",what:"overclock boost",d:"Hacker gear pushes the neighbors harder"},
+  cam:{fits:"Recon Drones",ok:k=>k==="drone",what:"spotlight range and marking",d:"A Recon Drone circles above the cinema"},
+  decoy:{fits:"Retro Terminals and phones",ok:(k,c)=>k==="retro"||c==="phone"||String(k).startsWith("ph_"),what:"decoy toughness",d:"Old terminals make convincing bait"}
+};
+const BK_MODB=[.2,.35,.5,.7];
+function bkModFits(tk,id){ const it=BY[id]; if(!it||it.t!=="build") return false; const look=(typeof BUILD_LOOK!=="undefined"&&BUILD_LOOK[it.k])||{}; return !!BK_MODS[tk]&&BK_MODS[tk].ok(it.k,look.cat); }
+function bkModBonus(id){ const it=BY[id]; return it?BK_MODB[TIER[it.r]||0]:0; }
+function bkWpnFx(w){ const st=WSTATS[w]||{}; const fx=st.fx||""; if(fx==="frost"||st.slow) return "slow"; if(["chain","shock","bolt","swarm"].includes(fx)||st.multi) return "chain"; if(["rail","beam","snipe","arrow","thrust"].includes(fx)||st.pierce) return "pierce"; if(["flame","boom","blast","hole","slam","rift","spread"].includes(fx)) return "splash"; return "hit"; }
+const BK_WFXN={slow:"chills drones (slow)",chain:"arcs between drones",pierce:"pierces armor",splash:"blasts a group",hit:"heavy single hits"};
+
+/* ---------- tiny mech army: built at the Mech Bay from parts, patrols your street, fights in raids */
+const BK_MECH={
+  gunner:{n:"Scrap Gunner",look:"Pip Racer",hp:60,dmg:8,rate:1.6,range:260,need:[["chip",["chip"],1],["power cell or PSU",["batt","psu"],1],["fan",["fan"],1]],d:"Quick blaster shots at the nearest drone."},
+  lancer:{n:"Volt Lancer",look:"Star Cadet",hp:70,dps:18,range:300,need:[["processor",["cpu"],1],["chip",["chip"],1],["power cell or PSU",["batt","psu"],1]],d:"A ray-gun beam that burns through hauler armor."},
+  frost:{n:"Frost Sprite",look:"Glitch Sprite",hp:50,dmg:3,slow:.3,range:180,need:[["fans",["fan"],2],["chip",["chip"],1]],d:"A chilling aura that slows drones overhead and reveals cloaked ones."},
+  rhino:{n:"Rocket Rhino",look:"Lil Rhino",hp:110,dmg:20,rate:.6,range:280,splash:70,need:[["GPU",["gpu"],1],["power cell or PSU",["psu","batt"],1],["motherboard",["mobo"],1]],d:"Slow, tanky, fires rockets that hit a whole group."},
+  medic:{n:"Medic Pod",look:"Mini Medic",hp:55,heal:9,range:170,need:[["RAM",["ram"],1],["drive",["ssd","hdd"],1],["chip",["chip"],1]],d:"Repairs nearby mechs and firewall gates during raids."}
+};
+const BK_MK=Object.keys(BK_MECH), BK_REPAIR=[10,15,20,30];
+function bkArmyCap(L){ L=L||rdLimits(); return 4+Math.min(8,Math.floor(L.pts/8)); }
+function bkLookIdx(name){ try{ const i=WARD.style.opts.findIndex(o=>o[0]===name); return i<0?0:i; }catch(e){ return 0; } }
+function bkPickParts(M){ const take=[]; const inv={...save.inv}; for(const [,types,q] of M.need){ for(let n=0;n<q;n++){ let best=null; for(const [id,c] of Object.entries(inv)){ const p=BY[id]; if(!p||!(c>0)||!types.includes(p.t)) continue; if(!best||TIER[p.r]<TIER[BY[best].r]) best=id; } if(!best) return null; inv[best]--; take.push(best); } } return take; }
+function bkBuildMech(k){ const b=bkMine(), M=BK_MECH[k]; if((b.army||[]).length>=bkArmyCap()){ toast("Your Mech Bay is full."); return; } const take=bkPickParts(M); if(!take){ toast("You're missing parts for that mech."); return; }
+  for(const id of take) addItem(id,-1); const tier=clamp(Math.floor(take.reduce((s,id)=>s+TIER[BY[id].r],0)/take.length+.34),0,3); b.army=[...(b.army||[]),{k,t:tier,w:0}]; save.blk=b; if(BV&&BV.own){ BV.b=b; bkBuild(); } persist(); hud();
+  [523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.07,"square",.04),i*80)); toast(`🤖 ${M.n} ${MK[tier]} joined your army!`,"#43f0a4"); try{ questEvent("rd:mech"); }catch(e){} }
+function bkMechBay(){ if(!BV||!BV.own||BR) return; const b=bkMine(), L=rdLimits(), cap=bkArmyCap(L), army=b.army||[]; const body=panel("🤖 Mech Bay",`Your tiny mech army: ${army.length}/${cap} · they patrol your block and fight in every raid, even when you're away`); currentView="bkmech";
+  const l=el("div",{class:"list"}); if(!army.length) l.append(el("div",{class:"empty",text:"No mechs yet. Build your first one below."}));
+  army.forEach((m,i)=>{ const M=BK_MECH[m.k], rc=BK_REPAIR[m.t]; l.append(el("div",{class:"li"},el("span",{class:"tag",style:m.w?"color:#ff5a4a;border-color:#ff5a4a":"color:#43f0a4;border-color:#43f0a4",text:m.w?"WRECKED":"READY"}),el("div",{class:"grow"},el("div",{text:`${M.n} ${MK[m.t]}`}),el("div",{class:"sub",text:M.d})),
+    m.w?el("button",{class:"btn hot",type:"button",disabled:save.chips<rc||null,text:`🔧 Repair ${rc} chips`,onclick:()=>{ if(save.chips<rc) return; save.chips-=rc; m.w=0; save.blk=b; BV.b=b; bkBuild(); persist(); hud(); beep(660,.06); bkMechBay(); }}):null,
+    el("button",{class:"btn",type:"button",text:"Scrap",title:"Take it apart (parts are not returned)",onclick:()=>{ b.army.splice(i,1); save.blk=b; BV.b=b; bkBuild(); persist(); bkMechBay(); }}))); });
+  const bl=el("div",{class:"list"}); for(const k of BK_MK){ const M=BK_MECH[k], take=bkPickParts(M); const tier=take?clamp(Math.floor(take.reduce((s,id)=>s+TIER[BY[id].r],0)/take.length+.34),0,3):0;
+    bl.append(el("div",{class:"li"},el("div",{class:"grow"},el("div",{text:`${M.n}${take?` · would be ${MK[tier]}`:""}`}),el("div",{class:"sub",text:`${M.d} Needs: ${M.need.map(([n,,q])=>(q>1?q+" ":"")+n).join(", ")}.`})),
+      el("button",{class:"btn hot",type:"button",disabled:!take||army.length>=cap||null,text:!take?"Missing parts":army.length>=cap?"Bay full":"🔨 Build",onclick:()=>{ bkBuildMech(k); bkMechBay(); }}))); }
+  body.append(el("h4",{text:"Your army"}),l,el("h4",{text:"Build a mech (uses your lowest-rarity parts first)"}),bl,el("p",{class:"sub",text:`Mech level (Mk) comes from the rarity of the parts you use. Bay size grows as your stash grows (up to 12). Wrecked mechs stay down until you repair them here.`})); }
+
+/* ---------- army on the street */
+function bkMkArmy(){ BV.army=(BV.b.army||[]).map((m,i)=>{ const M=BK_MECH[m.k], mk=RD_MK[m.t]||1; const hx=BK.lots[i%8]+((i*37)%120)-60; return {i,k:m.k,t:m.t,w:!!m.w,max:M.hp*mk,hp:m.w?0:M.hp*mk,x:hx,hx,y:296+((i*13)%34),dir:i%2?-1:1,phase:0,cd:Math.random(),tgt:null,look:{...DEFAULT_LOOK,style:bkLookIdx(M.look),skin:i%8,accent:(i*3)%10},atkT:-9,pause:Math.random()*2}; }); }
+function bkArmyTick(dt){ if(!BV||!BV.army) return; const raid=BR&&!BR.over; for(const m of BV.army){ if(m.w){ m.moving=false; continue; } const M=BK_MECH[m.k], mk=RD_MK[m.t]||1;
+    if(!raid){ if(m.pause>0){ m.pause-=dt; m.moving=false; continue; } const tx=m.hx+Math.sin(T*.2+m.i)*90; const dx=tx-m.x; if(Math.abs(dx)>6){ m.dir=dx>0?1:-1; m.x+=m.dir*28*dt; m.phase+=dt*6; m.moving=true; } else { m.moving=false; if(Math.random()<dt*.3) m.pause=1+Math.random()*3; } continue; }
+    let tgt=null, bd=1e9; for(const e of BR.en){ if(e.dead||(e.cloaked&&!e.rev&&!(m.k==="frost"&&Math.abs(e.x-m.x)<M.range))) continue; const d=Math.abs(e.x-m.x); if(d<bd){ bd=d; tgt=e; } }
+    if(m.k==="medic"){ let need=null; for(const o of BV.army) if(!o.w&&o!==m&&o.hp<o.max&&Math.abs(o.x-m.x)<600&&(!need||o.hp/o.max<need.hp/need.max)) need=o; const gt=BV.gates.find(g=>!g.down&&g.hp<g.max&&Math.abs(g.x-m.x)<700);
+      const goal=need?need.x:gt?gt.x:(tgt?tgt.x-120:m.hx); const dx=goal-m.x; if(Math.abs(dx)>40){ m.dir=dx>0?1:-1; m.x+=m.dir*70*dt; m.phase+=dt*10; m.moving=true; } else m.moving=false;
+      if(need&&Math.abs(need.x-m.x)<M.range){ need.hp=Math.min(need.max,need.hp+M.heal*mk*dt); if(Math.random()<dt*4) BR.fx.push({k:"p",x:need.x,y:need.y-50,vx:0,vy:-30,t:0,d:.6,col:"#43f0a4",s:3}); } if(gt&&Math.abs(gt.x-m.x)<M.range){ gt.hp=Math.min(gt.max,gt.hp+M.heal*1.4*mk*dt); } continue; }
+    if(tgt){ const want=tgt.x+(m.k==="rhino"?-160:-40); const dx=want-m.x; if(Math.abs(dx)>30){ m.dir=dx>0?1:-1; m.x+=m.dir*(m.k==="rhino"?45:80)*dt; m.phase+=dt*10; m.moving=true; } else { m.moving=false; m.dir=tgt.x>=m.x?1:-1; } }
+    else { m.moving=false; } m.x=clamp(m.x,300,3120); m.cd-=dt; if(!tgt) continue; const dist=Math.hypot(tgt.x-m.x,tgt.y-(m.y-50));
+    if(m.k==="frost"){ for(const e of BR.en){ if(e.dead) continue; if(Math.abs(e.x-m.x)<M.range){ e.slowF=Math.max(e.slowF,M.slow*(1+.1*m.t)); e.slowT=Math.max(e.slowT,.4); if(e.cloaked) e.rev=true; bkHit(e,M.dmg*mk*dt); } } if(Math.random()<dt*3) BR.fx.push({k:"ring",x:m.x,y:m.y-40,r:M.range*.6,t:0,d:.5,col:"#8ff0ff"}); continue; }
+    if(dist>M.range) continue;
+    if(m.k==="lancer"){ bkHit(tgt,M.dps*mk*dt,true); m.beam=tgt; m.atkT=T; continue; }
+    if(m.cd>0) continue; m.cd=1/M.rate; m.atkT=T;
+    if(m.k==="rhino"){ BR.shots.push({x:m.x,y:m.y-60,e:tgt,dmg:M.dmg*mk,sp:420,col:"#ffb84a",splash:M.splash}); beep(200,.05,"sawtooth",.02); }
+    else BR.shots.push({x:m.x+m.dir*10,y:m.y-58,e:tgt,dmg:M.dmg*mk,sp:620,col:"#a6ff3a"}); }
+  for(const m of BV.army) if(m.k!=="lancer"||!raid) m.beam=null; }
+function bkMechHurt(dt){ if(!BV.army) return; for(const e of BR.en){ if(e.dead||e.stunT>0) continue; const E=RD_EN[e.k]; const dps=E.boss?22:e.k==="hauler"?6:e.k==="glitch"?4:e.k==="scout"?1.5:0; if(!dps) continue;
+    let tg=null; for(const m of BV.army){ if(m.w) continue; if(Math.abs(m.x-e.x)<150){ tg=m; break; } } if(!tg) continue; tg.hp-=dps*dt; if(Math.random()<dt*2) BR.fx.push({k:"zap",x1:e.x,y1:e.y,x2:tg.x,y2:tg.y-40,t:0,d:.1,col:"#ff5a4a"});
+    if(tg.hp<=0){ tg.hp=0; tg.w=true; bkBurst(tg.x,tg.y-30,"#ff8a2a",26,140); bkFloat(tg.x,tg.y-80,`${BK_MECH[tg.k].n} wrecked!`,"#ff5a4a",1.4); beep(150,.2,"square",.05); if(BV.own&&BR.mode==="night"){ const b=bkMine(); if(b.army&&b.army[tg.i]){ b.army[tg.i].w=1; save.blk=b; persist(); } } } } }
+function bkArmyEnts(ents){ if(!BV||!BV.army) return; for(const m of BV.army){ const M=BK_MECH[m.k];
+    if(m.w){ ents.push({x:m.x,y:m.y,draw:(c,X,Y,s,t)=>{ c.save(); c.translate(X,Y); c.scale(s,s); c.fillStyle="rgba(0,0,0,.4)"; c.beginPath(); c.ellipse(0,2,26,6,0,0,7); c.fill(); c.fillStyle="#3a3448"; c.fillRect(-20,-10,16,10); c.fillRect(-2,-14,22,14); c.fillStyle="#5a5068"; c.fillRect(6,-20,8,6); if(Math.sin(t*9+m.i)>.4){ c.fillStyle="#ffd23a"; c.fillRect(-6+Math.random()*12,-18-Math.random()*8,2,2); } c.fillStyle="rgba(60,52,72,.5)"; c.beginPath(); c.arc(0,-26-((t*20)%20),6,0,7); c.fill(); c.restore(); }}); continue; }
+    ents.push({x:m.x,y:m.y,o:{dir:m.dir,phase:m.phase,moving:!!m.moving,look:m.look,name:`${M.n} ${MK[m.t]}`,emote:T-m.atkT<.3?{e:"atk",t:m.atkT}:null}});
+    if(m.hp<m.max) ents.push({x:m.x,y:m.y+.1,draw:(c,X,Y)=>{ const f=clamp(m.hp/m.max,0,1); c.fillStyle="rgba(0,0,0,.7)"; c.fillRect(X-16,Y-118,32,4); c.fillStyle=f>.5?"#43f0a4":f>.25?"#ffb84a":"#ff5a4a"; c.fillRect(X-16,Y-118,32*f,4); }}); } }
+function bkArmyFront(c,t){ if(!BV||!BV.army||!BR) return; for(const m of BV.army){ if(m.w||!m.beam||m.beam.dead) continue; c.strokeStyle="#b98cff"; c.shadowColor="#b98cff"; c.shadowBlur=10; c.lineWidth=2; c.beginPath(); c.moveTo(m.x+m.dir*10,m.y-58); c.lineTo(m.beam.x,m.beam.y); c.stroke(); c.shadowBlur=0; } }
+
+/* ---------- weapon mounts firing */
+function bkWpnTick(dt){ for(const tw of BV.towers){ if(!tw.wpn) continue; const st=WSTATS[tw.wpn]; if(!st) continue; tw.wcd-=dt; const ranged=st.kind==="ranged", R=ranged?320:200, wx=tw.x+100, wy=tw.y-6;
+    let tgt=null, bd=1e9; for(const e of BR.en){ if(e.dead||(e.cloaked&&!e.rev)) continue; const d=Math.hypot(e.x-wx,e.y-wy); if(d<=R&&d<bd){ bd=d; tgt=e; } } if(!tgt) continue; tw.wang=Math.atan2(tgt.y-wy,tgt.x-wx); if(tw.wcd>0) continue;
+    tw.wcd=Math.max(.35,st.cd*1.4)/((tw.boostT>0)?1.8:1); tw.watk=T; const mk=RD_MK[tw.tier]||1, dmg=st.dmg*2*mk, fx=bkWpnFx(tw.wpn);
+    if(fx==="splash"){ for(const e of BR.en) if(!e.dead&&Math.hypot(e.x-tgt.x,e.y-tgt.y)<80) bkHit(e,dmg*.8,false); BR.fx.push({k:"ring",x:tgt.x,y:tgt.y,r:80,t:0,d:.35,col:st.col||"#ffb84a"}); }
+    else if(fx==="chain"){ const hit=[tgt]; let e=tgt, d2=dmg; bkHit(e,d2,false); for(let j=0;j<2;j++){ let nb=null, nd=120; for(const o of BR.en){ if(o.dead||hit.includes(o)) continue; const dd=Math.hypot(o.x-e.x,o.y-e.y); if(dd<nd){ nd=dd; nb=o; } } if(!nb) break; d2*=.8; hit.push(nb); bkHit(nb,d2,false); e=nb; } BR.fx.push({k:"bolt",pts:[[wx,wy],...hit.map(q=>[q.x,q.y])],t:0,d:.16,col:st.col||"#f5e663"}); }
+    else { bkHit(tgt,dmg,fx==="pierce"); if(fx==="slow"){ tgt.slowF=Math.max(tgt.slowF,.35); tgt.slowT=Math.max(tgt.slowT,1.2); } }
+    if(fx!=="chain") BR.fx.push({k:"zap",x1:wx,y1:wy,x2:tgt.x,y2:tgt.y,t:0,d:ranged?.1:.16,col:st.col||"#e9e2ff"}); } }
+function bkDrawMounts(c,tw,t){ const o=BV.b.lots[tw.i]; if(!o) return;
+  if(tw.wpn&&BY[tw.wpn]){ const wx=tw.x+100, wy=tw.y-6, a=tw.wang!=null?tw.wang:Math.PI*.9+Math.sin(t+tw.i)*.2, kick=T-(tw.watk||-9)<.15; c.save(); c.translate(wx,wy); c.fillStyle="#2a2440"; c.fillRect(-4,0,8,22); c.fillStyle="#3a3458"; c.beginPath(); c.arc(0,0,8,0,7); c.fill();
+    c.rotate(a); c.translate(kick?-5:0,0); try{ drawItem(c,tw.wpn,20,0,44,t); }catch(e){} if(kick){ c.fillStyle=(WSTATS[tw.wpn]||{}).col||"#fff"; c.globalAlpha=.85; c.beginPath(); c.arc(46,0,8,0,7); c.fill(); c.globalAlpha=1; } c.restore(); } }
+function bkDrawModule(c,cx,i,t){ const o=BV.b.lots[i]; if(!o||!o.m||!BY[o.m]) return; const L=cx-140, wx=L+16, B=RD_TW[o.k];
+  c.save(); c.fillStyle="#0d0818"; c.fillRect(wx+2,152,72,58); c.beginPath(); c.rect(wx+2,152,72,58); c.clip();
+  c.fillStyle=B.col; c.globalAlpha=.10+.06*Math.sin(t*3+i); c.fillRect(wx+2,152,72,58); c.globalAlpha=1;
+  const bob=Math.sin(t*2+i)*2; try{ drawItem(c,o.m,wx+38,184+bob,40,t); }catch(e){}
+  c.fillStyle=B.col; c.globalAlpha=.25; const sy=152+((t*30+i*11)%58); c.fillRect(wx+2,sy,72,2); c.globalAlpha=1;
+  if(o.k==="cam"){ const a=t*1.6+i; c.restore(); c.save(); const dx=cx+Math.cos(a)*90, dy=60+Math.sin(a*2)*14; try{ drawItem(c,o.m,dx,dy,22,t); }catch(e){} c.restore(); return; }
+  c.restore(); c.fillStyle=B.col; c.font="bold 7px Silkscreen, monospace"; c.textAlign="center"; c.fillText(`+${Math.round(bkModBonus(o.m)*100)}% ${BK_MODS[o.k].what.split(" ")[0].toUpperCase()}`,wx+38,218); }
 
 /* ============================================================ SMACKED SHOP (real-life rewards, owner-run) */
 let IS_ADMIN=false, ASSETS=null;
