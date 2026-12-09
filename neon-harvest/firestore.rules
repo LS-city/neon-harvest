@@ -20,6 +20,21 @@ service cloud.firestore {
     // Apartments (shelves, look, decor, name, wins): readable by all, writable by the owner of the apartment.
     match /homes/{uid} { allow read: if signedIn(); allow write: if signedIn() && me() == uid; }
 
+    // Rooftop Defense raid log: the attacker records each raid on another player's base; the defender's game reads
+    // the raids on their base and applies the trophy change to their own save. Entries can't be edited or removed.
+    match /bdRaids/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.att == me()
+        && request.resource.data.keys().hasOnly(['att', 'an', 'def', 'stars', 'pct', 'dt', 'at'])
+        && request.resource.data.def is string && request.resource.data.def != me()
+        && request.resource.data.an is string && request.resource.data.an.size() <= 24
+        && request.resource.data.stars is int && request.resource.data.stars >= 0 && request.resource.data.stars <= 3
+        && request.resource.data.pct is int && request.resource.data.pct >= 0 && request.resource.data.pct <= 100
+        && request.resource.data.dt is int && request.resource.data.dt >= -60 && request.resource.data.dt <= 30
+        && request.resource.data.at is int;
+      allow update, delete: if false;
+    }
+
     // Gifts and bounties: you can only send as yourself; the sender or receiver can remove one.
     match /gifts/{id} {
       allow read: if signedIn();

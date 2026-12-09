@@ -44,16 +44,18 @@ The owner account gets an Admin tab inside MyDex (also on the board at MyDex Hub
 | `database.rules.json` | Rules for live player positions and multiplayer events |
 | `build.py` | Rebuilds `index.html` from the claude.ai version of the game |
 
-## Rooftop Defense (the nightly hack raid)
+## Rooftop Defense (the base defense core)
 
-Tower defense on your roof. Hacker drones fly along the cable trench toward your print farm and try to steal tonight's chips. The ROOF ACCESS door is in the Harvest Homes lobby, just left of Tower A.
+Every runner owns a rooftop base around their print farm. The ROOF ACCESS door is in the Harvest Homes lobby, just left of Tower A.
 
-- **Your parts are your towers.** Owning a part type unlocks its tower, your best rarity of that type sets the Mk tier (Mk.I to Mk.IV), and how many you own sets how many you can place. Pulse Turret (chips, unlimited), Cryo Fan (fans), Laser Rig (GPUs), Tesla Coil (PSUs and power cells), Overclock Node (processors), Decoy Server (drives and RAM).
-- **Drones:** scouts (fast), haulers (armored), glitch drones (cloak), swarm pods (split into mites) and the Data Leech boss on wave 10.
-- **During a raid:** kills pay ⚡ for building and upgrading, towers upgrade twice, target modes (first, strongest, closest), early wave calls pay bonus ⚡, and kills charge the EMP Burst.
-- **Every night is different:** the roof map and a condition (neon rain, heatwave, blackout, solar flare, rush hour) rotate by date.
-- **Rewards:** one nightly raid per real day pays the chips you protect, credits, XP and drone scrap parts. Wins raise your threat level and build a win streak; a perfect defense adds a rare or better part. Practice raids are free any time and pay a little.
-- **Rooftop board:** the highest threat level each player has beaten. It's saved on their `homes` document as `rd`, so no rules change is needed.
+- **Build your base.** Firewall walls and towers block tiles, so hacker drones fly the shortest open route from the left edge to your farm. Shape that route past your towers. Style it with a base name, 8 floors, 8 neon trims, 4 wall styles and 10 kinds of decor. Upgrade base towers with chips (permanent).
+- **Every part has a job.** Chips → Pulse Turrets (6 + 1 per chip), fans → Cryo Fans, GPUs → Laser Rigs, PSUs and power cells → Tesla Coils, processors → Overclock Nodes, cameras → Spotlight Cams, drives and RAM → Decoy Servers, motherboards → extra walls, screens → tower range, quantum cores → vault shield. Every part also powers your Drone Bay (tougher raid drones). Best rarity sets each tower's Mk tier.
+- **Nightly hack raid.** Once per real day, 10 waves of AI drones hit your saved base. Add towers with ⚡ mid-raid and drop EMP Bursts. Pays protected chips, credits, XP and scrap parts. Wins raise your threat level and build a win streak. Practice raids any time.
+- **Raids.** Build a drone squad (scouts, haulers, glitch drones, swarm pods, and the Data Leech from 150 trophies) and attack other players' saved bases or the daily rival crews. Tap a left-edge entry to send drones in. Stars and trophies come from how much of the vault you drain. The first 8 raids a day pay loot the game creates, so nobody loses real chips or parts.
+- **Defense log.** Your saved base defends itself while you're away. Raids on your base, trophy changes and a Revenge button show up in the log.
+- **Records.** Trophies, raid wins and losses, base defenses held and broken, and nightly wins and losses. Bases and records are published on each player's `homes` document as `bd`.
+
+**Firestore rule needed:** raids on other players are logged in the `bdRaids` collection. Add the `match /bdRaids/{id}` block from [`firestore.rules`](firestore.rules) to the live rules in the Firebase console (don't paste the whole file over the live rules). Until then, raids still work, but defenders won't see raids made on their base.
 
 ## Idle mode
 

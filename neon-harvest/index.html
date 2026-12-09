@@ -184,6 +184,14 @@ canvas.dccsym{vertical-align:-3px;margin-right:4px;display:inline-block}
 #game.mobile .rdbar{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
 #game.mobile .rdtb{min-width:96px;padding:3px 8px;gap:0 6px}#game.mobile .rdtb .rdic{font-size:18px}#game.mobile .rdtb .rdtn{font-size:11px}
 #game.mobile .rdcard{padding:6px 8px;gap:4px;font-size:12px}#game.mobile .rdcard .btn{min-height:32px;padding:2px 8px;font-size:12px}
+.rdacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.rdact{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:10px 12px;background:#0d0726;border:1px solid #3c2367;color:#e9e2ff;cursor:pointer;font:inherit;min-height:92px}
+.rdact:hover:not([disabled]){border-color:#38e8ff;box-shadow:0 0 14px rgba(56,232,255,.25)}.rdact.hot{border-color:#ffb84a;box-shadow:0 0 14px rgba(255,184,74,.25)}.rdact[disabled]{opacity:.5;cursor:default}
+.rdact b{font-size:14px;color:#38e8ff}.rdact.hot b{color:#ffb84a}.rdact small{font-size:11px;color:#9a8cc0;line-height:1.35}.rdai2{font-size:22px}
+.rdroles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 12px;margin-top:6px}.rdroles div{display:flex;flex-direction:column;font-size:12px;padding:4px 0;border-bottom:1px solid #2a1f4a}.rdroles b{color:#43f0a4}.rdroles span{color:#b8a7d6}
+.rdsw{display:flex;flex-wrap:wrap;gap:6px}.rdsw .btn{min-height:34px;min-width:44px;background:var(--sw,#140a36);border:1px solid var(--sw2,#3c2367);color:#e9e2ff;font-size:12px}.rdsw .btn.on{outline:2px solid #fff;outline-offset:1px}
+.rdname{width:100%;padding:8px 10px;background:#0d0726;border:1px solid #3c2367;color:#e9e2ff;font:inherit}
+.rdsq{display:flex;flex-direction:column;gap:6px}.rdsqr{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#0d0726;border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}.rdsqr b{color:var(--c);font-size:13px}.rdsqr small{display:block;color:#9a8cc0;font-size:11px}.rdsqr strong{min-width:22px;text-align:center}.rdsqr .btn{min-height:32px;min-width:36px}.rdsqr.locked{opacity:.5}
 #gccj{position:absolute;inset:0;z-index:70;background:#07041a;display:flex;flex-direction:column}
 #gccj .g1bar{display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid #3c2367;background:#140a36}
 #gccj .g1bar strong{font-family:var(--f-display);color:#ffd36a;text-shadow:2px 2px 0 #ff3fa8;letter-spacing:.1em}
@@ -5111,10 +5119,15 @@ const HELP=[
     ["Report and block",["Tap any player for 🚩 Report (it goes privately to the owner) or Block (you stop seeing their chat, speech bubbles and requests).","The big-screen view has a 🚩 Report button for movies. Manage your blocked list in Messages."]]]}]},
 
  {id:"roofdef",icon:"🛰",n:"Rooftop Defense",topics:[
-  {id:"rdraid",icon:"🛰",n:"The nightly hack raid",sub:"Defend your print farm from hacker drones",where:"Harvest Homes lobby → the ROOF ACCESS door, left of Tower A",steps:["Walk to the ROOF ACCESS door in the Harvest Homes lobby and press E.","Pick a tower in the bar at the bottom, then tap a free roof tile to build it. Decoy Servers go on the glowing trench.","Press ▶ Start wave 1 (or Space). Survive all 10 waves, including the Data Leech boss on wave 10."],secs:[
-    ["Your parts are your towers",["Pulse Turret (chips): unlimited, the backbone of every roof.","Cryo Fan (fans): slows every drone nearby. Laser Rig (GPUs): a heating beam that burns through armor.","Tesla Coil (PSUs and power cells): chain lightning for swarms. Overclock Node (processors): +35% fire rate nearby and reveals cloaked drones.","Decoy Server (drives and RAM): drones stop to hack it. Rebuilds every wave.","Your best rarity of each part type sets the tower's Mk tier (Mk.I to Mk.IV). How many you own sets how many you can place."]],
-    ["During a raid",["Kills pay ⚡ for building and upgrading. Tap a tower to upgrade it (2 levels), change its target (first, strongest, closest) or sell it.","Call the next wave early for bonus ⚡. Kills charge the EMP Burst: drop it to stun everything in the blast.","Each night has its own roof map and condition (rain, heatwave, blackout and more) that changes which towers shine."]],
-    ["Rewards",["The nightly raid (once per real day) pays every chip you protect, credits, XP and drone scrap parts. Win it to raise your threat level for bigger hauls tomorrow, and keep a win streak for bonus credits.","A perfect defense (no drone gets through) adds a guaranteed rare or better part.","Practice raids are free any time, pay a little and never change your threat level. The best threat levels beaten show on the Rooftop board."]]]}]},
+  {id:"rdbase",icon:"🏗",n:"Your base",sub:"Build the roof around your print farm",where:"Harvest Homes lobby → the ROOF ACCESS door, left of Tower A → Build my base",steps:["Open the ROOF ACCESS door and pick Build my base.","Pick a tool in the bar at the bottom and tap the roof. Drag to paint walls.","Walls and towers block tiles, so drones fly the shortest open route from the left edge to your farm. Make that route long and run it past your towers."],secs:[
+    ["Every part has a job",["Chips: Pulse Turrets (6 plus 1 per chip). Fans: Cryo Fans. GPUs: Laser Rigs. PSUs and power cells: Tesla Coils.","Processors: Overclock Nodes. Cameras: Spotlight Cams. Drives and RAM: Decoy Servers.","Motherboards add firewall walls. Screens add range to every tower. Quantum cores shield your vault. Every part you own also makes your raid drones tougher.","Your best rarity of each type sets the tower's Mk tier (Mk.I to Mk.IV)."]],
+    ["Make it yours",["🎨 Style: base name, 8 floors, 8 neon trim colors and 4 wall styles.","10 kinds of decor (planters, neon signs, dishes, lamps and more). Decor is just for looks, and drones fly right over it.","Tap a tower with no tool picked to upgrade it with chips (30, then 80). Base upgrades are permanent."]]]},
+  {id:"rdraid",icon:"🛰",n:"The nightly hack raid",sub:"AI drones hit your base once a day",where:"ROOF ACCESS door → Tonight's hack raid",steps:["Start tonight's raid. Your saved base is already set up.","Add extra towers with ⚡ (kills pay more), then press ▶ Start wave 1 (or Space).","Survive 10 waves, including the Data Leech boss on wave 10."],secs:[
+    ["During a raid",["Tap a tower to upgrade it, change its target or sell it (towers you added during the raid only). Call waves early for bonus ⚡.","Kills charge the EMP Burst: drop it to stun everything in the blast. Every night has its own condition (rain, heatwave, blackout and more)."]],
+    ["Rewards",["Pays every chip you protect, credits, XP and drone scrap parts. Win to raise your threat level and build a win streak. A perfect defense adds a rare or better part.","Practice raids are free any time and pay a little."]]]},
+  {id:"rdpvp",icon:"⚔",n:"Raiding other bases",sub:"Send a drone squad at another player's base",where:"ROOF ACCESS door → Raid a base",steps:["Pick a player (or a rival crew) and build your squad: scouts, haulers, glitch drones, swarm pods, and the Data Leech at 150 trophies.","Tap an open entry (red arrow) on the left edge of their roof to send the selected drone in. You have 2 minutes.","Drain 25% of their vault for ★, 60% for ★★, all of it for ★★★."],secs:[
+    ["Trophies and loot",["Stars win trophies (more for beating a higher-ranked base). A raid with no stars costs a few.","Your first 8 raids each day pay chips and credits. Loot is created by the game, so nobody loses real chips or parts. You can raid the same base twice a day."]],
+    ["When you get raided",["Your saved base defends itself while you're away. Holding wins you trophies; getting broken costs some.","The defense log shows who hit you and how it went, with a ⚔ Revenge button."]]]}]},
  {id:"neonrow",icon:"🏪",n:"Neon Row",topics:[
   {id:"rowinside",icon:"🏬",n:"Shopping inside stores",sub:"Walk in, browse, order at the counter",where:"Neon Row → walk up to an open store and press E",steps:["Walk up to an open storefront and press E to step inside.","Browse the pedestals: walk up to one to see that reward.","Order from the clerk at the counter (or the kiosk if the store has no clerk). You get a pickup code like always.","When the store confirms your pickup, you get an animated pickup collectible. Your 3rd, 5th and 10th pickup at the same store get rarer ones."],secs:[["For store partners",["Manage my store → 🏬 Inside & staff: choose from 14 animated interior layouts, hire a counter clerk and a door greeter from 10 characters, set their greeting, and pick the collectible your store gives.","🖼 Posters & ads: a sidewalk sign and rooftop billboard outside, 3 rotating ads on the big screen and 4 wall posters inside. Add a title, a line and a picture.","🔔 Order alerts: email alerts for every new order, plus desktop notifications on your device."]]]},
   {id:"neonrow_about",icon:"🏪",n:"What Neon Row is",sub:"Real local businesses, real rewards",where:"Metro → Neon Row",steps:[
@@ -7330,37 +7343,40 @@ function openUpload(){
   setMsg(prog.cleared>=UPL_LEVELS.length?"Every level cleared. Replay any level for credits and chips.":`Level ${uplSel+1} is ready. Press a direction to start.`); loop();
 }
 
-/* ============================================================ ROOFTOP DEFENSE: the daily hack raid on your roof (tower defense)
-   Hacker drones fly in along the cable trench and try to steal the chips your print farm made today.
-   Towers are built from the parts in your Stash: the part type unlocks the tower, your best rarity sets its Mk tier,
-   and how many you own sets how many you can place. One full-reward raid per real day; practice raids any time. */
-const RD_T=60, RD_W=16, RD_H=9, RD_VW=RD_W*RD_T, RD_VH=RD_H*RD_T, RD_PAD=40, RD_WAVES=10, RD_EMP_MAX=30;
+/* ============================================================ ROOFTOP DEFENSE: your base, raids and the nightly hack raid
+   NEON HARVEST's core loop. Every runner owns a rooftop base around their print farm. Firewall walls shape the route hacker
+   drones fly, towers built from your PC parts shoot them down, and the whole layout, its colors and decor are yours.
+   - Nightly hack raid (once per real day): AI drones attack YOUR base; pays chips, credits, XP and drone scrap parts.
+   - Raids: build a drone squad and attack other players' saved bases (or rival crews). Stars, trophies, capped loot.
+   - Your saved base defends itself while you're away. The defense log shows who hit you; revenge is one tap away.
+   Every PC part type has a job: chips, fans, GPUs, PSUs/cells, processors, cameras, drives/RAM build towers, boards add
+   firewall walls, screens add tower range, quantum cores shield the vault, and every part powers your Drone Bay. */
+const RD_T=60, RD_W=16, RD_H=9, RD_VW=RD_W*RD_T, RD_VH=RD_H*RD_T, RD_PAD=40, RD_WAVES=10, RD_EMP_MAX=30, RD_ATK_TIME=120, RD_RAID_LOOT=8, RD_ATKB=+(window.__ATKB||2.2), RD_ATKS=+(window.__ATKS||250);
 const RD_SPOT={hhomes:{x:470,hw:52}};
 const RD_TW={
-  pulse:{n:"Pulse Turret",ic:"◎",col:"#38e8ff",part:"chip",cost:50,dmg:9,rate:2.2,range:2.5,d:"Fast single shots. Unlimited (each extra one costs 20⚡ more), powered by your best chip."},
+  pulse:{n:"Pulse Turret",ic:"◎",col:"#38e8ff",part:"chip",cost:50,dmg:9,rate:2.2,range:2.5,d:"Fast single shots. Your chips decide how many you can build."},
   cryo:{n:"Cryo Fan",ic:"❄",col:"#8ff0ff",part:"fan",cost:60,dmg:4,rate:1,range:1.9,slow:.45,sd:1.4,d:"A frost pulse slows every drone around it. Hits cloaked drones too."},
   laser:{n:"Laser Rig",ic:"✦",col:"#ff3fa8",part:"gpu",cost:100,dps:30,range:3.1,d:"A beam that heats up the longer it holds one drone. Burns through hauler armor."},
   tesla:{n:"Tesla Coil",ic:"ϟ",col:"#f5e663",part:"psu",cost:90,dmg:16,rate:.95,range:2.4,chain:3,d:"Lightning that jumps between up to 3 drones. Shreds swarms."},
   clock:{n:"Overclock Node",ic:"⟳",col:"#43f0a4",part:"cpu",cost:80,range:1.7,buff:.35,d:"Towers in range fire 35% faster. Reveals cloaked glitch drones."},
-  decoy:{n:"Decoy Server",ic:"▤",col:"#ffb84a",part:"store",cost:60,hp:160,range:.5,d:"Goes on the trench. Drones stop to hack it. Rebuilds every wave."}
+  cam:{n:"Spotlight Cam",ic:"◉",col:"#ffd9a0",part:"cam",cost:70,range:2.2,mark:.2,d:"Reveals cloaked drones and marks every drone in its light: they take 20% more damage."},
+  decoy:{n:"Decoy Server",ic:"▤",col:"#ffb84a",part:"store",cost:60,hp:160,range:.5,d:"Sits on a route without blocking it. Drones stop to hack it. Rebuilds every wave."}
 };
-const RD_ORDER=["pulse","cryo","laser","tesla","clock","decoy"];
-const RD_PT={chip:["chip","core"],fan:["fan"],gpu:["gpu"],psu:["psu","batt"],cpu:["cpu"],store:["hdd","ssd","ram"]};
-const RD_PTN={chip:"a chip",fan:"a fan",gpu:"a GPU",psu:"a PSU or power cell",cpu:"a processor",store:"a drive or RAM stick"};
-const RD_MK=[1,1.35,1.8,2.5], RD_DROP=["chip","fan","gpu","psu","cpu","hdd","ssd","ram","mobo","batt"];
+const RD_ORDER=["pulse","cryo","laser","tesla","clock","cam","decoy"];
+const RD_PT={chip:["chip","core"],fan:["fan"],gpu:["gpu"],psu:["psu","batt"],cpu:["cpu"],cam:["cam"],store:["hdd","ssd","ram"]};
+const RD_PTN={chip:"a chip",fan:"a fan",gpu:"a GPU",psu:"a PSU or power cell",cpu:"a processor",cam:"a camera",store:"a drive or RAM stick"};
+const RD_PC=["chip","core","fan","gpu","psu","batt","cpu","cam","hdd","ssd","ram","mobo","screen"];
+const RD_ROLES=[["Chips","Pulse Turrets: 6 plus 1 per chip you own (up to 14)"],["Fans","Cryo Fans"],["GPUs","Laser Rigs"],["PSUs and power cells","Tesla Coils, plus Drone Bay squad space"],["Processors","Overclock Nodes"],["Cameras","Spotlight Cams"],["Drives and RAM","Decoy Servers"],["Motherboards","Extra firewall walls (+2 to +6 each by rarity)"],["Screens","Targeting screens: + tower range for your whole base"],["Quantum cores","Vault shield: drones steal less from your farm"],["Every part","Drone Bay power: tougher drones when you raid"]];
+const RD_MK=[1,1.35,1.8,2.5], RD_DROP=["chip","fan","gpu","psu","cpu","hdd","ssd","ram","mobo","batt","cam","screen"], RD_UPC=[0,30,80];
 const RD_EN={
-  scout:{n:"Scout drone",hp:28,spd:1.55,steal:2,b:3,col:"#ff5a4a",r:11},
-  hauler:{n:"Hauler",hp:110,spd:.8,steal:6,b:8,col:"#ff8a3a",r:15,armor:.45},
-  glitch:{n:"Glitch drone",hp:55,spd:1.15,steal:3,b:6,col:"#cf72ff",r:12,cloak:1},
-  swarm:{n:"Swarm pod",hp:48,spd:1.05,steal:3,b:4,col:"#ff3fa8",r:13,split:3},
-  mite:{n:"Mite",hp:12,spd:2,steal:1,b:1,col:"#ff9ad0",r:7},
-  boss:{n:"Data Leech",hp:1500,spd:.42,steal:30,b:60,col:"#ff3f6a",r:30,boss:1}
+  scout:{n:"Scout drone",hp:28,spd:1.55,steal:2,vs:4,b:3,col:"#ff5a4a",r:11,sq:1,d:"Fast and cheap."},
+  hauler:{n:"Hauler",hp:110,spd:.8,steal:6,vs:14,b:8,col:"#ff8a3a",r:15,armor:.45,sq:3,d:"Slow, armored, steals a lot."},
+  glitch:{n:"Glitch drone",hp:55,spd:1.15,steal:3,vs:7,b:6,col:"#cf72ff",r:12,cloak:1,sq:2,d:"Cloaks on and off. Towers can't see it unless something reveals it."},
+  swarm:{n:"Swarm pod",hp:48,spd:1.05,steal:3,vs:6,b:4,col:"#ff3fa8",r:13,split:3,sq:2,d:"Bursts into 3 mites when it's shot down."},
+  mite:{n:"Mite",hp:12,spd:2,steal:1,vs:2,b:1,col:"#ff9ad0",r:7},
+  boss:{n:"Data Leech",hp:1500,spd:.42,steal:30,vs:45,b:60,col:"#ff3f6a",r:30,boss:1,sq:12,d:"Huge, smashes decoys and drops scouts as it flies. Unlocks at 150 trophies."}
 };
-const RD_MAPS=[
-  {n:"Harvest Homes Roof",path:[[-1,1],[3,1],[3,6],[7,6],[7,2],[11,2],[11,6],[14,6]],block:[[1,4],[5,0],[9,4],[13,1],[5,8],[9,8],[13,3],[0,7]],farm:6},
-  {n:"Sector 9 Water Tower",path:[[-1,7],[2,7],[2,2],[6,2],[6,6],[10,6],[10,1],[13,1],[13,4],[14,4]],block:[[4,4],[4,5],[8,3],[8,8],[12,7],[0,3],[11,8]],farm:4},
-  {n:"Byte Market Skylights",path:[[-1,4],[2,4],[2,1],[6,1],[6,7],[9,7],[9,3],[12,3],[12,6],[14,6]],block:[[4,4],[4,5],[8,1],[11,8],[0,1],[14,1],[7,4]],farm:6}
-];
+const RD_SQ=["scout","hauler","glitch","swarm","boss"];
 const RD_MODS=[
   {n:"Clear night",d:"No surprises tonight. Just you and the drones."},
   {n:"Neon rain",d:"Tesla Coils hit 30% harder in the wet.",tesla:1.3},
@@ -7369,299 +7385,482 @@ const RD_MODS=[
   {n:"Solar flare",d:"Every tower gets +12% range.",range:1.12},
   {n:"Rush hour",d:"Drones fly 15% faster, but the farm printed 30% more chips to protect.",spd:1.15,haul:1.3}
 ];
-let RD=null, rdNotified="";
-function rdS(){ const r=save.rd&&typeof save.rd==="object"?save.rd:{}; save.rd={day:typeof r.day==="string"?r.day:"",threat:clamp(Math.floor(+r.threat)||1,1,25),best:Math.max(0,Math.floor(+r.best)||0),wins:Math.max(0,Math.floor(+r.wins)||0),raids:Math.max(0,Math.floor(+r.raids)||0),perfect:Math.max(0,Math.floor(+r.perfect)||0),streak:Math.max(0,Math.floor(+r.streak)||0),lastWin:typeof r.lastWin==="string"?r.lastWin:"",bestWave:clamp(Math.floor(+r.bestWave)||0,0,RD_WAVES)}; return save.rd; }
-function rdPub(){ const r=save&&save.rd; return r&&(r.best||r.wins)?{t:r.best|0,w:r.wins|0}:null; }
-function rdDailyReady(){ try{ return rdS().day!==dayKey(); }catch(e){ return false; } }
-function rdSeed(){ const k=dayKey(); let h=7; for(const ch of k) h=(h*31+ch.charCodeAt(0))>>>0; return h; }
-function rdToday(){ const h=rdSeed(); return {map:h%RD_MAPS.length,mod:((h>>>4)%RD_MODS.length)}; }
-function rdYesterday(){ const t=new Date(); t.setDate(t.getDate()-1); return t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate(); }
-function rdArsenal(){ const out={}; for(const k of RD_ORDER){ const types=RD_PT[RD_TW[k].part]; let n=0,best=-1,bestId=null;
-    for(const [id,c] of Object.entries(save.inv||{})){ const p=BY[id]; if(!p||!types.includes(p.t)||!(c>0)) continue; n+=c; const ti=TIER[p.r]; if(ti>best){ best=ti; bestId=id; } }
-    out[k]={n:k==="pulse"?99:Math.min(k==="decoy"?3:6,n),tier:Math.max(0,best),part:bestId,owned:n}; }
+const RD_FLOORS=[{n:"Midnight",a:"#1c1630",b:"#1f1834",l:"rgba(120,100,180,.10)"},{n:"Concrete",a:"#25252b",b:"#2a2a31",l:"rgba(200,200,220,.07)"},{n:"Neon grid",a:"#110922",b:"#140b28",l:"rgba(255,63,168,.22)"},{n:"Rust",a:"#2a1a16",b:"#2f1d18",l:"rgba(255,140,90,.08)"},
+  {n:"Toxic",a:"#0f2018",b:"#12261c",l:"rgba(67,240,164,.12)"},{n:"Ice",a:"#16222e",b:"#1a2836",l:"rgba(143,240,255,.12)"},{n:"Gold vault",a:"#2a2414",b:"#302917",l:"rgba(255,184,74,.12)"},{n:"Synthwave",a:"#24102e",b:"#2a1236",l:"rgba(56,232,255,.16)"}];
+const RD_TRIMS=["#38e8ff","#ff3fa8","#43f0a4","#ffb84a","#cf72ff","#ff5a4a","#f5e663","#e9e2ff"];
+const RD_WSTY=["Firewall","Server racks","Neon barrier","Cargo crates"];
+const RD_DECOR={ac:"AC unit",dish:"Satellite dish",plant:"Planter",sign:"Neon sign",tank:"Water tank",lamp:"Street lamp",bench:"Bench",antenna:"Antenna",vent:"Vent",flag:"Crew flag"};
+const RD_DK=Object.keys(RD_DECOR);
+const RD_CREWS=["Static Kings","Byte Bandits","Null Saints","Chrome Wolves","Glitch Mob","Ghostwire","Neon Vultures","Data Pirates","Circuit Saints","Voltage Ninjas"];
+let RD=null, rdNotified="", rdLogNew=0;
+
+/* ---------- saved state */
+function rdS(){ const r=save.rd&&typeof save.rd==="object"?save.rd:{}; save.rd={day:typeof r.day==="string"?r.day:"",threat:clamp(Math.floor(+r.threat)||1,1,25),best:Math.max(0,Math.floor(+r.best)||0),wins:Math.max(0,Math.floor(+r.wins)||0),raids:Math.max(0,Math.floor(+r.raids)||0),perfect:Math.max(0,Math.floor(+r.perfect)||0),streak:Math.max(0,Math.floor(+r.streak)||0),lastWin:typeof r.lastWin==="string"?r.lastWin:"",bestWave:clamp(Math.floor(+r.bestWave)||0,0,RD_WAVES),losses:Math.max(0,Math.floor(+r.losses)||0)}; return save.rd; }
+function bdS(){ const b=save.bd&&typeof save.bd==="object"?save.bd:{}; const n=v=>Math.max(0,Math.floor(+v)||0);
+  save.bd={tro:b.tro==null?100:n(b.tro),aw:n(b.aw),al:n(b.al),dw:n(b.dw),dl:n(b.dl),stars:n(b.stars),seen:n(b.seen),day:typeof b.day==="string"?b.day:"",loot:n(b.loot),hit:b.hit&&typeof b.hit==="object"?b.hit:{},sq:b.sq&&typeof b.sq==="object"?b.sq:{scout:8,hauler:2,glitch:2,swarm:1},
+    log:(Array.isArray(b.log)?b.log:[]).filter(x=>x&&typeof x==="object").slice(0,25)};
+  if(save.bd.day!==dayKey()){ save.bd.day=dayKey(); save.bd.loot=0; save.bd.hit={}; } return save.bd; }
+function rdPartCounts(){ const c={}; for(const [id,n] of Object.entries(save.inv||{})){ const p=BY[id]; if(!p||!RD_PC.includes(p.t)||!(n>0)) continue; (c[p.t]=c[p.t]||[]).push([p,n]); } return c; }
+function rdArsenal(){ const out={}; const C=rdPartCounts(); for(const k of RD_ORDER){ const types=RD_PT[RD_TW[k].part]; let n=0,best=-1,bestId=null;
+    for(const t of types) for(const [p,c] of (C[t]||[])){ n+=c; const ti=TIER[p.r]; if(ti>best){ best=ti; bestId=p.id; } }
+    out[k]={n:k==="pulse"?Math.min(14,6+n):Math.min(k==="decoy"||k==="cam"?3:6,n),tier:Math.max(0,best),part:bestId,owned:n}; }
   return out; }
-function rdBoard(){ const rows=[]; try{ for(const [uid,h] of Object.entries(homes||{})){ if(uid===myId) continue; const v=h&&h.rd; if(v&&+v.t>0) rows.push([nameOf(uid)||h.name||"Runner",+v.t,+v.w||0]); } }catch(e){}
-  const m=rdS(); if(m.best>0) rows.push([(myName||"You")+" (you)",m.best,m.wins]); return rows.sort((a,b)=>b[1]-a[1]||b[2]-a[2]).slice(0,8); }
+function rdLimits(){ const C=rdPartCounts(); let walls=12, rng=0, sh=0, pts=0, cells=0;
+  for(const [t,L] of Object.entries(C)) for(const [p,c] of L){ const w=TIER[p.r]+1; pts+=w*c; if(t==="mobo") walls+=[2,3,4,6][TIER[p.r]]*c; if(t==="screen") rng+=.025*w*c; if(t==="core") sh+=.1*c; if(t==="psu"||t==="batt") cells+=c; }
+  pts=Math.min(80,pts); return {A:rdArsenal(),walls:Math.min(40,walls),rng:Math.min(.2,rng),sh:Math.min(.3,sh),pts,cap:20+2*Math.min(10,cells),hp:1+pts*.01,decor:16}; }
+function rdProf(L){ L=L||rdLimits(); const t={}; for(const k of RD_ORDER) t[k]=L.A[k].tier; return {t,rng:+L.rng.toFixed(3),sh:+L.sh.toFixed(2)}; }
+function rdDefaultBase(){ const walls=[]; for(let y=0;y<=5;y++) walls.push([5,y]); for(let y=3;y<=8;y++) walls.push([10,y]); return {walls,tw:[["pulse",4,6,1],["pulse",9,2,1],["pulse",11,1,1],["pulse",6,6,1]],dc:[["plant",1,1],["ac",7,8],["dish",13,7]],fl:0,tr:0,ws:0,nm:""}; }
+function rdBaseParse(b,max){ b=b&&typeof b==="object"?b:{}; const ok=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<RD_W&&y<RD_H&&!(x>=14&&y>=3&&y<=5);
+  let walls=Array.isArray(b.walls)?b.walls:typeof b.w==="string"?b.w.split(";").filter(Boolean).map(s=>s.split(",").map(Number)):[];
+  const seen=new Set(), out={walls:[],tw:[],dc:[],fl:clamp(Math.floor(+b.fl)||0,0,RD_FLOORS.length-1),tr:clamp(Math.floor(+b.tr)||0,0,RD_TRIMS.length-1),ws:clamp(Math.floor(+b.ws)||0,0,RD_WSTY.length-1),nm:typeof b.nm==="string"?b.nm.slice(0,24):""};
+  for(const [x,y] of walls){ if(!ok(x,y)||seen.has(x+","+y)||out.walls.length>=(max?max.walls:40)) continue; seen.add(x+","+y); out.walls.push([x,y]); }
+  const cnt={}; for(const r of (Array.isArray(b.tw)?b.tw:[])){ if(!Array.isArray(r)) continue; const [k,x,y,l]=r; if(!RD_TW[k]||!ok(x,y)||seen.has(x+","+y)) continue; cnt[k]=(cnt[k]||0)+1; if(cnt[k]>(max?max.A[k].n:12)) continue; seen.add(x+","+y); out.tw.push([k,x,y,clamp(Math.floor(+l)||1,1,3)]); }
+  for(const r of (Array.isArray(b.dc)?b.dc:[])){ if(!Array.isArray(r)) continue; const [k,x,y]=r; if(!RD_DECOR[k]||!ok(x,y)||seen.has(x+","+y)||out.dc.length>=16) continue; seen.add(x+","+y); out.dc.push([k,x,y]); }
+  return out; }
+function rdMyBase(){ const L=rdLimits(); if(!save.base||typeof save.base!=="object"){ const d=rdDefaultBase(); if(L.A.cryo.n) d.tw.push(["cryo",4,5,1]); if(L.A.decoy.n) d.tw.push(["decoy",7,6,1]); if(L.A.laser.n) d.tw.push(["laser",9,6,1]); save.base=d; } let b=rdBaseParse(save.base,L); if(!rdRoutes(rdBlocked(b.walls,b.tw)).n){ b=rdBaseParse(rdDefaultBase(),L); } save.base=b; return b; }
+function rdBaseOut(b){ return {w:b.walls.map(p=>p.join(",")).join(";"),tw:b.tw,dc:b.dc,fl:b.fl,tr:b.tr,ws:b.ws,nm:b.nm}; }
+function rdPub(){ try{ if(!save||!save.base) return null; const B=bdS(), R=save.rd||{}; return {b:rdBaseOut(rdBaseParse(save.base)),p:rdProf(),tro:B.tro,aw:B.aw,al:B.al,dw:B.dw,dl:B.dl,nw:+R.wins||0,t:+R.best||0}; }catch(e){ return null; } }
+function rdDailyReady(){ try{ return rdS().day!==dayKey(); }catch(e){ return false; } }
+function rdSeed(s){ let h=7; for(const ch of (s||dayKey())) h=(h*31+ch.charCodeAt(0))>>>0; return h; }
+function rdToday(){ const h=rdSeed(); return {mod:((h>>>4)%RD_MODS.length)}; }
+function rdYesterday(){ const t=new Date(); t.setDate(t.getDate()-1); return t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate(); }
+function rdTroFor(uid){ if(uid===myId) return bdS().tro; const h=homes&&homes[uid]; return h&&h.bd?Math.max(0,Math.floor(+h.bd.tro)||0):0; }
 
-/* ---------- lobby door in Harvest Homes */
-function rdHot(sc){ const m=RD_SPOT[sc]; if(!m) return []; return [{x:m.x,hw:m.hw,label:rdDailyReady()?"🛰 Roof access: Rooftop Defense · tonight's hack raid is ready!":"🛰 Roof access: Rooftop Defense (practice raids)",act:()=>openRD()}]; }
-function drawRDDoor(t){ const m=RD_SPOT[me.scene]; if(!m) return; const c=ctx, x=m.x, y=262, ready=rdDailyReady(); c.save(); c.translate(x,y);
-  c.fillStyle="rgba(0,0,0,.45)"; c.beginPath(); c.ellipse(0,2,46,7,0,0,7); c.fill();
-  c.fillStyle="#120c22"; c.fillRect(-40,-128,80,128); c.strokeStyle="#38e8ff"; c.lineWidth=2; c.shadowColor="#38e8ff"; c.shadowBlur=10; c.strokeRect(-39,-127,78,126); c.shadowBlur=0;
-  c.fillStyle="#0a0716"; c.fillRect(-22,-92,44,92); c.strokeStyle="#2a3a5a"; c.lineWidth=1; c.strokeRect(-21.5,-91.5,43,91); c.fillStyle="#38e8ff"; c.fillRect(12,-48,4,8);
-  for(let k=0;k<5;k++){ c.fillStyle="rgba(56,232,255,"+(.08+.05*k)+")"; c.fillRect(-18,-14-k*14,36,3); }
-  c.fillStyle="#38e8ff"; c.fillRect(-40,-140,80,14); c.fillStyle="#05030a"; c.font="bold 8px Silkscreen, monospace"; c.textAlign="center"; c.fillText("ROOF ACCESS ↑",0,-130);
-  const bob=Math.sin(t*2.4)*4, dx=Math.sin(t*.9)*18; c.save(); c.translate(dx,-160+bob); c.strokeStyle="#ff5a4a"; c.lineWidth=2; for(const s of [-1,1]){ c.beginPath(); c.moveTo(s*4,0); c.lineTo(s*12,-3); c.stroke(); c.beginPath(); c.ellipse(s*13,-4,6,1.4,0,0,7); c.stroke(); }
-  c.fillStyle="#2a0e18"; c.beginPath(); c.arc(0,0,6,0,7); c.fill(); c.fillStyle=(Math.sin(t*8)>0||!ready)?"#ff5a4a":"#ffb84a"; c.shadowColor="#ff5a4a"; c.shadowBlur=8; c.beginPath(); c.arc(0,0,2.4,0,7); c.fill(); c.shadowBlur=0; c.restore();
-  if(ready){ c.fillStyle=Math.sin(t*5)>0?"#ffb84a":"#ff5a4a"; c.font="bold 7px Silkscreen, monospace"; c.fillText("RAID TONIGHT",0,-104); } else { c.fillStyle="#43f0a4"; c.font="bold 7px Silkscreen, monospace"; c.fillText("ROOF SECURE",0,-104); }
-  c.restore(); }
-setInterval(()=>{ try{ if(!save||$("#title")&&!$("#title").hidden||RD) return; const k=dayKey(); if(rdNotified===k||!rdDailyReady()) return; rdNotified=k; toast("🛰 Hack raid tonight: drones are coming for your print farm. Roof access is in the Harvest Homes lobby.","#ffb84a"); }catch(e){} },45000);
-
-/* ---------- path geometry */
-function rdBuildMap(mi){ const M=RD_MAPS[mi]; const pts=M.path.map(([x,y])=>[(x+.5)*RD_T,(y+.5)*RD_T]); const seg=[]; let tot=0;
-  for(let i=1;i<pts.length;i++){ const a=pts[i-1], b=pts[i], L=Math.hypot(b[0]-a[0],b[1]-a[1]); seg.push({a,b,L,s:tot}); tot+=L; }
-  const pathT=new Set(); for(let i=1;i<M.path.length;i++){ const [x0,y0]=M.path[i-1], [x1,y1]=M.path[i]; const sx=Math.sign(x1-x0), sy=Math.sign(y1-y0); let x=x0, y=y0; for(let g=0;g<40;g++){ if(x>=0&&y>=0&&x<RD_W&&y<RD_H) pathT.add(x+","+y); if(x===x1&&y===y1) break; x+=sx; y+=sy; } }
-  const block=new Set(M.block.map(([x,y])=>x+","+y)); const farm=new Set(); for(let x=14;x<16;x++) for(let y=M.farm-1;y<=M.farm+1;y++) farm.add(x+","+y);
-  return {i:mi,n:M.n,pts,seg,tot,pathT,block,farm,fy:M.farm}; }
-function rdPos(d){ const S=RD.map.seg; d=clamp(d,0,RD.map.tot); for(const s of S){ if(d<=s.s+s.L){ const f=s.L?(d-s.s)/s.L:0; return [s.a[0]+(s.b[0]-s.a[0])*f,s.a[1]+(s.b[1]-s.a[1])*f,Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0])]; } } const L=S[S.length-1]; return [L.b[0],L.b[1],0]; }
-function rdPathD(px,py){ let best=1e9, bd=0; for(const s of RD.map.seg){ const ax=s.a[0],ay=s.a[1],bx=s.b[0],by=s.b[1]; const vx=bx-ax, vy=by-ay, L2=vx*vx+vy*vy||1; const f=clamp(((px-ax)*vx+(py-ay)*vy)/L2,0,1); const qx=ax+vx*f, qy=ay+vy*f, dd=Math.hypot(px-qx,py-qy); if(dd<best){ best=dd; bd=s.s+f*s.L; } } return bd; }
+/* ---------- routes: drones fly the shortest open route from a left-edge entry to the print farm */
+function rdBlocked(walls,tw){ const s=new Set(walls.map(p=>p[0]+","+p[1])); for(const t of tw){ const k=t[0]||t.k, x=t[1]!=null&&!t.k?t[1]:t.tx, y=t[2]!=null&&!t.k?t[2]:t.ty; if(k!=="decoy") s.add(x+","+y); } return s; }
+function rdRoute(B,row){ if(B.has("0,"+row)) return null; const W=RD_W, prev=new Map(), q=[[0,row]]; prev.set("0,"+row,null); let goal=null;
+  while(q.length){ const [x,y]=q.shift(); if(x>=14&&y>=3&&y<=5){ goal=[x,y]; break; } for(const [dx,dy] of [[1,0],[0,-1],[0,1],[-1,0]]){ const nx=x+dx, ny=y+dy, k=nx+","+ny; if(nx<0||ny<0||nx>=W||ny>=RD_H||prev.has(k)||B.has(k)) continue; prev.set(k,[x,y]); q.push([nx,ny]); } }
+  if(!goal) return null; const cells=[]; let c=goal; while(c){ cells.unshift(c); c=prev.get(c[0]+","+c[1]); }
+  let pts=[[-.5*RD_T,(row+.5)*RD_T],...cells.map(([x,y])=>[(x+.5)*RD_T,(y+.5)*RD_T])]; pts[pts.length-1]=[14.7*RD_T,pts[pts.length-1][1]];
+  const sp=[pts[0]]; for(let i=1;i<pts.length-1;i++){ const a=sp[sp.length-1], b=pts[i], n=pts[i+1]; if((Math.abs(a[0]-b[0])<1&&Math.abs(b[0]-n[0])<1)||(Math.abs(a[1]-b[1])<1&&Math.abs(b[1]-n[1])<1)) continue; sp.push(b); } sp.push(pts[pts.length-1]);
+  const seg=[]; let tot=0; for(let i=1;i<sp.length;i++){ const a=sp[i-1], b=sp[i], L=Math.hypot(b[0]-a[0],b[1]-a[1]); seg.push({a,b,L,s:tot}); tot+=L; }
+  return {row,pts:sp,seg,tot,cells:new Set(cells.map(p=>p[0]+","+p[1])),decoys:[]}; }
+function rdRoutes(B){ const paths={}; let n=0, main=null; for(let r=0;r<RD_H;r++){ const p=rdRoute(B,r); if(p){ paths[r]=p; n++; if(!main||p.tot<main.tot) main=p; } } return {paths,n,main}; }
+function rdPos(d,P){ const S=P.seg; d=clamp(d,0,P.tot); for(const s of S){ if(d<=s.s+s.L){ const f=s.L?(d-s.s)/s.L:0; return [s.a[0]+(s.b[0]-s.a[0])*f,s.a[1]+(s.b[1]-s.a[1])*f,Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0])]; } } const L=S[S.length-1]; return [L.b[0],L.b[1],0]; }
+function rdNear(P,px,py){ let best=1e9, bd=0; for(const s of P.seg){ const ax=s.a[0],ay=s.a[1],vx=s.b[0]-ax,vy=s.b[1]-ay,L2=vx*vx+vy*vy||1; const f=clamp(((px-ax)*vx+(py-ay)*vy)/L2,0,1); const dd=Math.hypot(px-(ax+vx*f),py-(ay+vy*f)); if(dd<best){ best=dd; bd=s.s+f*s.L; } } return {dist:best,d:bd}; }
+function rdRepath(){ const M=RD.map; M.blocked=rdBlocked(M.walls,RD.towers); const R=rdRoutes(M.blocked); M.paths=R.paths; M.main=R.main; M.entries=Object.keys(R.paths).map(Number);
+  const decoys=RD.towers.filter(t=>t.k==="decoy"); for(const P of Object.values(M.paths)){ P.decoys=[]; for(const t of decoys){ if(!P.cells.has(t.tx+","+t.ty)) continue; P.decoys.push({tw:t,pd:rdNear(P,t.x,t.y).d}); } } rdRecalc(); }
+function rdLoadBase(b,prof,opts){ opts=opts||{}; const walls=b.walls.map(p=>[p[0],p[1]]);
+  RD.map={walls,wallSet:new Set(walls.map(p=>p[0]+","+p[1])),decor:b.dc.map(r=>({k:r[0],x:r[1],y:r[2]})),fl:b.fl,tr:b.tr,ws:b.ws,nm:b.nm,trim:RD_TRIMS[b.tr]||RD_TRIMS[0],paths:{},entries:[]};
+  RD.prof=prof; RD.rng=prof.rng||0; RD.sh=prof.sh||0; RD.towers=b.tw.map(([k,x,y,l])=>rdMkTower(k,x,y,l,prof.t[k]||0,null,true)); RD.bg=null; rdRepath(); }
+function rdMkTower(k,tx,ty,lvl,tier,part,base){ const tw={id:++RD.uid,k,tx,ty,x:(tx+.5)*RD_T,y:(ty+.5)*RD_T,lvl:lvl||1,tier:tier||0,part,base:!!base,cd:0,ang:-Math.PI/2,mode:"first",spent:0,heat:0,tgt:null}; tw.st=rdStat(tw); if(k==="decoy"){ tw.hp=tw.st.hp; } return tw; }
 
 /* ---------- tower stats */
-function rdStat(tw){ const B=RD_TW[tw.k], mk=RD_MK[tw.tier]||1, lv=1+.45*(tw.lvl-1), M=RD.mod;
-  const range=B.range*RD_T*(1+.06*tw.tier+.1*(tw.lvl-1))*(M.range||1);
+function rdStat(tw){ const B=RD_TW[tw.k], mk=RD_MK[tw.tier]||1, lv=1+.45*(tw.lvl-1), M=(RD&&RD.mod)||{};
+  const range=B.range*RD_T*(1+.06*tw.tier+.1*(tw.lvl-1))*(M.range||1)*(1+((RD&&RD.rng)||0));
   if(tw.k==="pulse") return {range,dmg:B.dmg*mk*lv,rate:B.rate};
   if(tw.k==="cryo") return {range,dmg:B.dmg*mk*lv,rate:B.rate,slow:Math.min(.75,B.slow*(1+.12*tw.tier+.12*(tw.lvl-1))*(M.cryo||1)),sd:B.sd};
   if(tw.k==="laser") return {range,dps:B.dps*mk*lv*(M.laser||1)};
   if(tw.k==="tesla") return {range,dmg:B.dmg*mk*lv*(M.tesla||1),rate:B.rate,chain:B.chain+(tw.lvl>=3?1:0)+(tw.tier>=3?1:0)};
   if(tw.k==="clock") return {range,buff:B.buff*(1+.25*(tw.lvl-1))*(1+.15*tw.tier)};
+  if(tw.k==="cam") return {range,mark:B.mark*(1+.25*(tw.lvl-1))*(1+.15*tw.tier)};
   return {range:B.range*RD_T,hp:B.hp*mk*lv}; }
-function rdCost(k){ const B=RD_TW[k]; return k==="pulse"&&RD&&RD.towers?B.cost+20*RD.towers.filter(t=>t.k==="pulse").length:B.cost; }
+function rdRecalc(){ const clocks=RD.towers.filter(t=>t.k==="clock"); for(const t of RD.towers){ t.st=rdStat(t); t.boost=0; if(t.k==="decoy"&&t.hp==null) t.hp=t.st.hp; } for(const t of RD.towers){ if(t.k==="clock"||t.k==="decoy"||t.k==="cam") continue; for(const c of clocks){ if(Math.hypot(c.x-t.x,c.y-t.y)<=c.st.range+4) t.boost=Math.max(t.boost,c.st.buff); } } }
+function rdCost(k){ const B=RD_TW[k]; return k==="pulse"&&RD&&RD.towers?B.cost+20*RD.towers.filter(t=>t.k==="pulse"&&!t.base).length:B.cost; }
 function rdUpCost(tw){ return tw.lvl>=3?0:Math.round(RD_TW[tw.k].cost*(tw.lvl===1?.75:1.15)); }
-function rdRecalc(){ const clocks=RD.towers.filter(t=>t.k==="clock"); for(const t of RD.towers){ t.st=rdStat(t); t.boost=0; } for(const t of RD.towers){ if(t.k==="clock"||t.k==="decoy") continue; for(const c of clocks){ if(Math.hypot(c.x-t.x,c.y-t.y)<=c.st.range+4) t.boost=Math.max(t.boost,c.st.buff); } } }
+function rdBasePower(b,prof){ let p=b.walls.length*2; for(const [k,,,l] of b.tw) p+=Math.round(10*(RD_MK[(prof&&prof.t[k])||0])*(1+.45*(l-1))); return p; }
+
+/* ---------- lobby door in Harvest Homes */
+function rdHot(sc){ const m=RD_SPOT[sc]; if(!m) return []; return [{x:m.x,hw:m.hw,label:rdDailyReady()?"🛰 Roof access: your base · tonight's hack raid is ready!":"🛰 Roof access: your base, raids and the defense log",act:()=>openRD()}]; }
+function drawRDDoor(t){ const m=RD_SPOT[me.scene]; if(!m) return; const c=ctx, x=m.x, y=262, ready=rdDailyReady(), trim=RD_TRIMS[(save.base&&save.base.tr)||0]||"#38e8ff"; c.save(); c.translate(x,y);
+  c.fillStyle="rgba(0,0,0,.45)"; c.beginPath(); c.ellipse(0,2,46,7,0,0,7); c.fill();
+  c.fillStyle="#120c22"; c.fillRect(-40,-128,80,128); c.strokeStyle=trim; c.lineWidth=2; c.shadowColor=trim; c.shadowBlur=10; c.strokeRect(-39,-127,78,126); c.shadowBlur=0;
+  c.fillStyle="#0a0716"; c.fillRect(-22,-92,44,92); c.strokeStyle="#2a3a5a"; c.lineWidth=1; c.strokeRect(-21.5,-91.5,43,91); c.fillStyle=trim; c.fillRect(12,-48,4,8);
+  for(let k=0;k<5;k++){ c.globalAlpha=.1+.05*k; c.fillStyle=trim; c.fillRect(-18,-14-k*14,36,3); } c.globalAlpha=1;
+  c.fillStyle=trim; c.fillRect(-40,-140,80,14); c.fillStyle="#05030a"; c.font="bold 8px Silkscreen, monospace"; c.textAlign="center"; c.fillText("ROOF ACCESS ↑",0,-130);
+  const bob=Math.sin(t*2.4)*4, dx=Math.sin(t*.9)*18; c.save(); c.translate(dx,-160+bob); c.strokeStyle="#ff5a4a"; c.lineWidth=2; for(const s of [-1,1]){ c.beginPath(); c.moveTo(s*4,0); c.lineTo(s*12,-3); c.stroke(); c.beginPath(); c.ellipse(s*13,-4,6,1.4,0,0,7); c.stroke(); }
+  c.fillStyle="#2a0e18"; c.beginPath(); c.arc(0,0,6,0,7); c.fill(); c.fillStyle=(Math.sin(t*8)>0||!ready)?"#ff5a4a":"#ffb84a"; c.shadowColor="#ff5a4a"; c.shadowBlur=8; c.beginPath(); c.arc(0,0,2.4,0,7); c.fill(); c.shadowBlur=0; c.restore();
+  c.font="bold 7px Silkscreen, monospace"; if(ready){ c.fillStyle=Math.sin(t*5)>0?"#ffb84a":"#ff5a4a"; c.fillText("RAID TONIGHT",0,-104); } else if(rdLogNew){ c.fillStyle=Math.sin(t*5)>0?"#ff5a4a":"#ffb84a"; c.fillText("BASE ATTACKED!",0,-104); } else { c.fillStyle="#43f0a4"; c.fillText("ROOF SECURE",0,-104); }
+  try{ const B=save.bd; if(B){ c.fillStyle="#ffd36a"; c.fillText("🏆 "+(B.tro|0),0,-78); } }catch(e){}
+  c.restore(); }
+setInterval(()=>{ try{ if(!save||$("#title")&&!$("#title").hidden||RD) return; const k=dayKey(); if(rdNotified===k||!rdDailyReady()) return; rdNotified=k; toast("🛰 Hack raid tonight: drones are coming for your print farm. Roof access is in the Harvest Homes lobby.","#ffb84a"); }catch(e){} },45000);
+setInterval(()=>{ try{ if(save&&DB&&myId) rdIngest(); }catch(e){} },120000);
+setTimeout(()=>{ try{ if(save&&DB&&myId) rdIngest(); }catch(e){} },15000);
+
+/* ---------- defense log: raids other players made on your base (written by the attacker, applied here by you) */
+async function rdIngest(){ if(!DB||!myId) return; const B=bdS(); let docs=[]; try{ const q=await DB.collection("bdRaids").where("def","==",myId).limit(60).get(); docs=q.docs.map(d=>({id:d.id,...(d.data()||{})})); }catch(e){ return; }
+  docs=docs.filter(r=>+r.at>B.seen&&r.att!==myId).sort((a,b)=>a.at-b.at); if(!docs.length) return; let msg=[];
+  for(const r of docs){ const stars=clamp(Math.floor(+r.stars)||0,0,3), dt=clamp(Math.floor(+r.dt)||0,-60,30); B.tro=Math.max(0,B.tro+dt); if(stars>0) B.dl++; else B.dw++;
+    B.log.unshift({att:String(r.att||"").slice(0,64),an:String(r.an||"A runner").slice(0,24),stars,pct:clamp(Math.floor(+r.pct)||0,0,100),dt,at:+r.at||Date.now()}); B.seen=Math.max(B.seen,+r.at||0); msg.push(stars?`${String(r.an||"A runner").slice(0,24)} raided your base ${"★".repeat(stars)} (${dt} 🏆)`:`Your base stopped ${String(r.an||"a runner").slice(0,24)} (+${dt} 🏆)`); }
+  B.log=B.log.slice(0,25); rdLogNew+=docs.length; persist(); toast("🛰 "+msg.slice(-2).join(" · "),"#ff5a4a"); }
 
 /* ---------- the window */
-function openRD(){ if($("#gwin")) return; try{ closePanel(); }catch(e){} rdS();
+function openRD(){ if($("#gwin")) return; try{ closePanel(); }catch(e){} rdS(); bdS(); rdMyBase();
   const w=el("div",{id:"gwin",class:"rdwin",role:"dialog","aria-label":"Rooftop Defense"});
   const sub=el("span",{class:"g1sub"}); const bPause=el("button",{class:"btn",type:"button",text:"Pause",title:"Pause (P)"}), bSpd=el("button",{class:"btn",type:"button",text:"1×",title:"Game speed (F)","aria-label":"Game speed"}), bX=el("button",{class:"btn",type:"button",text:MOBILE?"✕":"✕ Exit [Esc]","aria-label":"Exit Rooftop Defense"});
   const bar=el("div",{class:"g1bar"},el("strong",{text:"ROOFTOP DEFENSE"}),sub,bPause,bSpd,bX);
-  const hWave=el("span"), hHaul=el("span"), hEn=el("span"), bWave=el("button",{class:"btn hot",type:"button"}), bEmp=el("button",{class:"btn rdemp",type:"button",title:"EMP Burst (Q)"});
-  const hudEl=el("div",{class:"rdhud"},hWave,hHaul,hEn,bEmp,bWave);
+  const h1=el("span"), h2=el("span"), h3=el("span"), bB=el("button",{class:"btn",type:"button"}), bA=el("button",{class:"btn hot",type:"button"});
+  const hudEl=el("div",{class:"rdhud"},h1,h2,h3,bB,bA);
   const cv=document.createElement("canvas"); cv.className="rdcv"; cv.setAttribute("aria-label","Rooftop Defense board"); cv.tabIndex=0;
   const card=el("div",{class:"rdcard",hidden:true}), modal=el("div",{class:"rdmodal",hidden:true}), tip=el("div",{class:"rdtip",hidden:true});
   const box=el("div",{class:"rdbox"},cv,card,tip,modal); const build=el("div",{class:"rdbar"});
-  if(MOBILE){ hudEl.classList.add("inbar"); bar.insertBefore(hudEl,bPause); w.append(bar,box,build); } else w.append(bar,hudEl,box,build); $("#game").appendChild(w); try{ releaseKeys&&releaseKeys(); }catch(e){}
-  RD={w,cv,g:cv.getContext("2d"),box,card,modal,tip,build,sub,hWave,hHaul,hEn,bWave,bEmp,bPause,bSpd,raf:0,last:performance.now(),t:0,speed:1,paused:false,state:"menu",towers:[],en:[],shots:[],fx:[],txt:[],sel:null,pick:null,hover:null,emp:0,empArm:false,uid:0,bg:null};
+  if(MOBILE){ hudEl.classList.add("inbar"); bar.insertBefore(hudEl,bPause); w.append(bar,box,build); } else w.append(bar,hudEl,box,build);
+  $("#game").appendChild(w); try{ releaseKeys&&releaseKeys(); }catch(e){}
+  RD={w,cv,g:cv.getContext("2d"),box,card,modal,tip,build,sub,h1,h2,h3,bA,bB,bPause,bSpd,raf:0,last:performance.now(),t:0,speed:1,paused:false,mode:"hub",state:"menu",towers:[],en:[],shots:[],fx:[],txt:[],sel:null,pick:null,hover:null,emp:0,empArm:false,uid:0,bg:null,mod:{}};
   const fit=()=>{ if(!RD) return; const r=box.getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1); if(r.width<10||r.height<10) return; cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr); cv.style.width=r.width+"px"; cv.style.height=r.height+"px";
     RD.dpr=dpr; RD.W=r.width; RD.H=r.height; RD.scale=Math.min(r.width/RD_VW,r.height/(RD_VH+RD_PAD)); RD.ox=(r.width-RD_VW*RD.scale)/2; RD.oy=(r.height-(RD_VH+RD_PAD)*RD.scale)/2+RD_PAD*RD.scale; RD.bg=null; };
   RD.fit=fit; fit(); try{ RD.ro=new ResizeObserver(fit); RD.ro.observe(box); }catch(e){ addEventListener("resize",fit); }
-  bX.onclick=()=>rdAskExit(); bPause.onclick=()=>rdPause(); bSpd.onclick=()=>rdSpeed(); bWave.onclick=()=>rdNextWave(); bEmp.onclick=()=>rdEmpArm();
+  bX.onclick=()=>rdAskExit(); bPause.onclick=()=>rdPause(); bSpd.onclick=()=>rdSpeed(); bA.onclick=()=>rdBtnA(); bB.onclick=()=>rdBtnB();
   const pt=e=>{ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left-RD.ox)/RD.scale,(e.clientY-r.top-RD.oy)/RD.scale]; };
-  cv.addEventListener("pointermove",e=>{ if(!RD) return; const [x,y]=pt(e); RD.hover=[x,y]; });
+  cv.addEventListener("pointermove",e=>{ if(!RD) return; const [x,y]=pt(e); RD.hover=[x,y]; if(RD.down&&RD.mode==="edit"&&(RD.tool==="wall"||RD.tool==="erase")){ const t=rdTile(x,y); if(t&&(t[0]!==RD.down[0]||t[1]!==RD.down[1])){ RD.down=t; rdEditApply(t[0],t[1],true); } } });
   cv.addEventListener("pointerleave",()=>{ if(RD&&!MOBILE) RD.hover=null; });
-  cv.addEventListener("pointerdown",e=>{ if(!RD||RD.state==="menu"||RD.state==="over") return; e.preventDefault(); cv.focus({preventScroll:true}); const [x,y]=pt(e); RD.hover=[x,y]; rdClick(x,y); });
+  addEventListener("pointerup",RD.pu=()=>{ if(RD) RD.down=null; });
+  cv.addEventListener("pointerdown",e=>{ if(!RD||RD.state==="menu"||RD.state==="over") return; e.preventDefault(); cv.focus({preventScroll:true}); const [x,y]=pt(e); RD.hover=[x,y]; const t=rdTile(x,y); RD.down=t; rdClick(x,y); });
   RD.kd=e=>{ if(!RD) return; const tg=e.target; if(tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA")) return; e.stopImmediatePropagation(); if(e.type!=="keydown") return; const k=e.key;
-    if(k==="Escape"){ e.preventDefault(); if(!RD.modal.hidden){ if(RD.modalEsc) RD.modalEsc(); return; } if(RD.empArm){ RD.empArm=false; return; } if(RD.sel||RD.pick){ RD.sel=null; RD.pick=null; rdCard(); rdBuildBar(); return; } rdAskExit(); return; }
-    if(!RD.modal.hidden) return; if(RD.state!=="play") return;
-    if(/^[1-6]$/.test(k)){ e.preventDefault(); rdSelect(RD_ORDER[+k-1],true); return; }
-    const kl=k.toLowerCase(); if(k===" "||k==="Enter"){ e.preventDefault(); rdNextWave(); } else if(kl==="p"){ rdPause(); } else if(kl==="f"){ rdSpeed(); } else if(kl==="q"){ rdEmpArm(); } else if(kl==="u"&&RD.pick){ rdUpgrade(RD.pick); } else if(kl==="x"&&RD.pick){ rdSell(RD.pick); } else if(kl==="t"&&RD.pick){ rdMode(RD.pick); } };
+    if(k==="Escape"){ e.preventDefault(); if(!RD.modal.hidden){ if(RD.modalEsc) RD.modalEsc(); return; } if(RD.empArm){ RD.empArm=false; return; } if(RD.sel||RD.pick||(RD.mode==="edit"&&RD.tool)){ RD.sel=null; RD.pick=null; if(RD.mode==="edit") RD.tool=null; rdCard(); rdBuildBar(); return; } rdAskExit(); return; }
+    if(!RD.modal.hidden) return; const kl=k.toLowerCase();
+    if(RD.mode==="edit"){ const tools=["wall",...RD_ORDER,"decor","erase"]; if(/^[1-9]$/.test(k)&&tools[+k-1]){ e.preventDefault(); rdTool(tools[+k-1]); } else if(k==="0"){ rdTool("erase"); } return; }
+    if(RD.state!=="play") return;
+    if(RD.mode==="attack"){ if(/^[1-5]$/.test(k)){ e.preventDefault(); rdSqSel(RD_SQ[+k-1]); } else if(kl==="p") rdPause(); else if(kl==="f") rdSpeed(); return; }
+    if(/^[1-7]$/.test(k)){ e.preventDefault(); rdSelect(RD_ORDER[+k-1],true); return; }
+    if(k===" "||k==="Enter"){ e.preventDefault(); rdNextWave(); } else if(kl==="p"){ rdPause(); } else if(kl==="f"){ rdSpeed(); } else if(kl==="q"){ rdEmpArm(); } else if(kl==="u"&&RD.pick){ rdUpgrade(RD.pick); } else if(kl==="x"&&RD.pick){ rdSell(RD.pick); } else if(kl==="t"&&RD.pick){ rdMode(RD.pick); } };
   addEventListener("keydown",RD.kd,true); addEventListener("keyup",RD.kd,true);
   RD.vis=()=>{ if(document.hidden&&RD&&RD.state==="play"&&!RD.paused) rdPause(true); }; document.addEventListener("visibilitychange",RD.vis);
-  rdMenu(); RD.raf=requestAnimationFrame(rdLoop); }
-function rdClose(){ if(!RD) return; cancelAnimationFrame(RD.raf); removeEventListener("keydown",RD.kd,true); removeEventListener("keyup",RD.kd,true); document.removeEventListener("visibilitychange",RD.vis); try{ RD.ro&&RD.ro.disconnect(); }catch(e){} RD.w.remove(); RD=null; }
-function rdAskExit(){ if(!RD) return; if(RD.state!=="play"){ rdClose(); return; } const was=RD.paused; RD.paused=true;
-  rdModal("Leave the roof?",[el("p",{text:RD.daily?"If you leave now, tonight's raid isn't used up. You can come back and start it again, but this run's progress is lost.":"This practice run will end with no rewards."})],
-    [["Keep defending",()=>{ rdModalClose(); RD.paused=was; RD.last=performance.now(); },1],["Leave",()=>{ rdModalClose(); rdClose(); }]],()=>{ rdModalClose(); RD.paused=was; RD.last=performance.now(); }); }
+  rdHub(); RD.raf=requestAnimationFrame(rdLoop); try{ rdIngest(); }catch(e){} }
+function rdClose(){ if(!RD) return; cancelAnimationFrame(RD.raf); removeEventListener("keydown",RD.kd,true); removeEventListener("keyup",RD.kd,true); removeEventListener("pointerup",RD.pu); document.removeEventListener("visibilitychange",RD.vis); try{ RD.ro&&RD.ro.disconnect(); }catch(e){} RD.w.remove(); RD=null; }
+function rdAskExit(){ if(!RD) return; if(RD.state!=="play"){ if(RD.mode==="edit"){ rdHub(); return; } rdClose(); return; } const was=RD.paused; RD.paused=true;
+  rdModal("Leave the roof?",[el("p",{text:RD.mode==="attack"?"Ending now counts the raid as it stands.":RD.daily?"If you leave now, tonight's raid isn't used up. You can start it again, but this run's progress is lost.":"This practice run will end with no rewards."})],
+    [["Keep going",()=>{ rdModalClose(); RD.paused=was; RD.last=performance.now(); },1],[RD.mode==="attack"?"End the raid":"Leave",()=>{ rdModalClose(); if(RD.mode==="attack") rdAttackEnd(); else rdHub(); }]],()=>{ rdModalClose(); RD.paused=was; RD.last=performance.now(); }); }
 function rdModal(title,kids,btns,onEsc,wide){ const m=RD.modal; m.hidden=false; RD.modalEsc=onEsc||null; m.replaceChildren(el("div",{class:"rdmc"+(wide?" wide":"")},el("h3",{text:title}),...kids,el("div",{class:"row rdmb"},...btns.map(([t,f,hot,dis])=>el("button",{class:"btn"+(hot?" hot":""),type:"button",disabled:dis||null,text:t,onclick:f})))));
-  setTimeout(()=>{ const b=m.querySelector(".btn.hot:not([disabled])")||m.querySelector(".btn"); b&&b.focus(); },30); }
+  setTimeout(()=>{ const b=m.querySelector(".btn.hot:not([disabled])")||m.querySelector(".btn"); b&&b.focus({preventScroll:true}); m.querySelector(".rdmc").scrollTop=0; },30); }
 function rdModalClose(){ if(!RD) return; RD.modal.hidden=true; RD.modal.replaceChildren(); RD.modalEsc=null; }
 function rdPause(force){ if(!RD||RD.state!=="play") return; RD.paused=force===true?true:!RD.paused; RD.bPause.textContent=RD.paused?"Resume":"Pause"; RD.last=performance.now(); }
 function rdSpeed(){ if(!RD) return; RD.speed=RD.speed>=3?1:RD.speed+1; RD.bSpd.textContent=RD.speed+"×"; }
+function rdBtnA(){ if(!RD) return; if(RD.mode==="night") rdNextWave(); else if(RD.mode==="edit") rdHub(); }
+function rdBtnB(){ if(!RD) return; if(RD.mode==="night") rdEmpArm(); else if(RD.mode==="edit") rdStyle(); else if(RD.mode==="attack"&&RD.state==="play") rdAttackEnd(); }
+function rdTip(t){ if(!RD) return; RD.tip.textContent=t; RD.tip.hidden=false; clearTimeout(RD.tipT); RD.tipT=setTimeout(()=>{ if(RD) RD.tip.hidden=true; },2600); }
+function rdTile(x,y){ const tx=Math.floor(x/RD_T), ty=Math.floor(y/RD_T); return tx>=0&&ty>=0&&tx<RD_W&&ty<RD_H?[tx,ty]:null; }
+function rdFarm(tx,ty){ return tx>=14&&ty>=3&&ty<=5; }
+function rdOcc(tx,ty){ const M=RD.map; if(rdFarm(tx,ty)) return "farm"; if(M.wallSet.has(tx+","+ty)) return "wall"; if(RD.towers.some(t=>t.tx===tx&&t.ty===ty)) return "tower"; if(M.decor.some(d=>d.x===tx&&d.y===ty)) return "decor"; return null; }
+function rdWouldSeal(tx,ty){ const B=new Set(RD.map.blocked); B.add(tx+","+ty); return rdRoutes(B).n===0; }
 
-/* ---------- menu */
-function rdArsenalEl(A){ const l=el("div",{class:"rdars"}); for(const k of RD_ORDER){ const B=RD_TW[k], a=A[k], locked=a.n<1, p=a.part&&BY[a.part];
-    l.append(el("div",{class:"rdai"+(locked?" locked":""),style:`--c:${B.col}`},el("b",{text:`${B.ic} ${B.n}`}),el("span",{class:"rdmk",text:locked?"🔒 Locked":`${MK[a.tier]} · ${k==="pulse"?"unlimited":"×"+a.n}`}),
-      el("small",{text:locked?`Get ${RD_PTN[B.part]} (Byte Market, scrap digs, side quests) to unlock.`:(p?`Powered by your ${p.n}`:"Built from rooftop scrap")}),el("small",{class:"sub",text:B.d}))); }
-  return l; }
-function rdMenu(){ if(!RD) return; RD.state="menu"; const S=rdS(), td=rdToday(), M=RD_MAPS[td.map], mod=RD_MODS[td.mod], A=rdArsenal(), ready=rdDailyReady();
-  RD.sub.textContent=`${M.n} · ${mod.n}`; RD.hWave.textContent=""; RD.hHaul.textContent=""; RD.hEn.textContent=""; RD.bWave.hidden=true; RD.bEmp.hidden=true; RD.build.replaceChildren(); RD.card.hidden=true;
-  const haul=Math.round((80+20*(S.threat-1))*(mod.haul||1));
-  const info=el("div",{class:"rdinfo"},
-    el("div",{class:"rdstat"},el("span",{text:"Tonight's roof"}),el("b",{text:M.n})),
-    el("div",{class:"rdstat"},el("span",{text:"Condition"}),el("b",{text:mod.n}),el("small",{text:mod.d})),
-    el("div",{class:"rdstat"},el("span",{text:"Threat level"}),el("b",{text:`${S.threat}`}),el("small",{text:"Goes up each time you win the nightly raid."})),
-    el("div",{class:"rdstat"},el("span",{text:"Chips at stake"}),el("b",{text:`${haul} chips`}),el("small",{text:"Every drone that reaches the farm steals some."})));
-  const rec=el("p",{class:"sub",text:`Raids won: ${S.wins} · perfect defenses: ${S.perfect} · win streak: ${S.streak} night${S.streak===1?"":"s"} · best threat beaten: ${S.best||"none yet"}`});
-  const board=el("div",{class:"list"}); const rows=rdBoard(); if(!rows.length) board.append(el("div",{class:"empty",text:"No raids won yet. Be the first on the board."}));
-  rows.forEach(([n,t,wn],i)=>board.append(el("div",{class:"li"},el("span",{class:"tag",style:i===0?"color:#ffb84a;border-color:#ffb84a":"",text:`#${i+1}`}),el("div",{class:"grow",text:n}),el("span",{text:`threat ${t} · ${wn} win${wn===1?"":"s"}`}))));
+/* ---------- hub */
+function rdHub(){ if(!RD) return; RD.mode="hub"; RD.state="menu"; RD.sel=null; RD.pick=null; RD.en=[]; RD.shots=[]; RD.fx=[]; RD.txt=[]; RD.mod={};
+  const S=rdS(), B=bdS(), L=rdLimits(), base=rdMyBase(), prof=rdProf(L), ready=rdDailyReady(), mod=RD_MODS[rdToday().mod];
+  rdLoadBase(base,prof); RD.sub.textContent=(base.nm||"My base")+" · 🏆 "+B.tro; for(const h of [RD.h1,RD.h2,RD.h3]) h.textContent=""; RD.bA.hidden=true; RD.bB.hidden=true; RD.bPause.hidden=true; RD.bSpd.hidden=true; RD.build.replaceChildren(); RD.card.hidden=true;
+  const stat=(a,b,c)=>el("div",{class:"rdstat"},el("span",{text:a}),el("b",{text:b}),c?el("small",{text:c}):null);
+  const stats=el("div",{class:"rdinfo"},stat("Trophies",`🏆 ${B.tro}`),stat("Your raids",`${B.aw} won · ${B.al} lost`),stat("Base defenses",`${B.dw} held · ${B.dl} broken`),stat("Nightly raids",`${S.wins} won · ${S.losses} lost`,`Threat level ${S.threat}`));
+  const act=(ic,t,d,f,hot,dis)=>el("button",{class:"rdact"+(hot?" hot":""),type:"button",disabled:dis||null,onclick:f},el("span",{class:"rdai2",text:ic}),el("b",{text:t}),el("small",{text:d}));
+  const acts=el("div",{class:"rdacts"},
+    act("🛰",ready?"Tonight's hack raid":"Practice raid",ready?`AI drones hit your base. ${mod.n}: ${mod.d}`:"Tonight's raid is done. Practice any time for small rewards.",()=>{ rdModalClose(); rdNightStart(ready); },ready),
+    act("🏗","Build my base",`Walls ${base.walls.length}/${L.walls} · ${base.tw.length} towers · power ${rdBasePower(base,prof)}`,()=>{ rdModalClose(); rdEditStart(); }),
+    act("⚔","Raid a base",`Drone Bay: ${L.cap} squad points · drones +${Math.round((L.hp-1)*100)}% HP · loot left today ${Math.max(0,RD_RAID_LOOT-B.loot)}/${RD_RAID_LOOT}`,()=>rdRaidList()),
+    act("📜","Defense log"+(rdLogNew?` (${rdLogNew} new)`:""),B.log.length?`Last: ${B.log[0].an} ${B.log[0].stars?"★".repeat(B.log[0].stars):"was stopped"}`:"Nobody has hit your base yet.",()=>rdLogView()));
+  const roles=el("details",{class:"rdhow"},el("summary",{text:"What every part does for your base"}),el("div",{class:"rdroles"},...RD_ROLES.map(([a,b])=>el("div",{},el("b",{text:a}),el("span",{text:b})))));
   const how=el("details",{class:"rdhow"},el("summary",{text:"How it works"}),
-    el("p",{text:"Hacker drones fly along the glowing cable trench toward your print farm. Pick a tower in the bar at the bottom, then tap a free roof tile to build. Decoy Servers go on the trench itself."}),
-    el("p",{text:"Your Stash decides your towers. Owning the part type unlocks the tower, your best rarity of that type sets its Mk tier (Mk.I to Mk.IV), and how many you own sets how many you can place. Better parts make a stronger roof."}),
-    el("p",{text:"Kills pay ⚡ to build and upgrade. Tap a tower to upgrade it (2 levels), change who it targets, or sell it. Fill the EMP meter with kills, then drop an EMP Burst to stun every drone in the blast."}),
-    el("p",{text:"Counters: Cryo Fans slow fast scouts. Laser Rigs burn through armored haulers. Overclock Nodes reveal cloaked glitch drones. Tesla Coils chain through swarms. Wave 10 brings the Data Leech."}),
-    el("p",{text:"Keys: 1 to 6 pick a tower · Space starts the next wave · U upgrade · X sell · T target mode · Q EMP · F speed · P pause."}),
-    el("p",{text:"The nightly raid (once per real day) pays the chips you protect, credits, XP and scrap parts, and raises your threat level when you win. Practice raids pay a little and never change your threat level."}));
-  RD.towers=[]; RD.en=[]; RD.shots=[]; RD.fx=[]; RD.txt=[]; RD.map=rdBuildMap(td.map); RD.bg=null;
-  rdModal(ready?"🛰 Tonight's hack raid":"🛰 Roof secure for tonight",[info,el("h4",{text:"Your arsenal (from your Stash)"}),rdArsenalEl(A),rec,how,el("h4",{text:"Rooftop board"}),board],
-    [[ready?`Start tonight's raid (threat ${S.threat})`:"Tonight's raid is done",()=>{ rdModalClose(); rdStart(true); },1,!ready],["Practice raid",()=>{ rdModalClose(); rdStart(false); },!ready],["Back to the city",()=>rdClose()]],()=>rdClose(),true); }
+    el("p",{text:"Your base is the roof around your print farm. Firewall walls and towers block tiles, so drones fly the shortest open route from the left edge to your farm. Shape that route so it runs past your towers. Decor is just for looks, and drones fly right over it."}),
+    el("p",{text:"Nightly hack raid: once per real day, 10 waves of AI drones hit your saved base. You get ⚡ to drop extra towers mid-raid and an EMP Burst. It pays the chips you protect, credits, XP and scrap parts, and winning raises your threat level."}),
+    el("p",{text:"Raids: build a drone squad, pick a rival base, and tap an open entry on the left edge to send drones in. Drain 25% of the vault for ★, 60% for ★★, all of it for ★★★. Stars win trophies and loot (loot pays for your first 8 raids a day). You can hit the same base twice a day."}),
+    el("p",{text:"While you're away, your saved base defends itself. Holding off a raid wins you trophies, and getting broken costs some. Nobody can take your real chips or parts."}));
+  const board=el("div",{class:"list"}); const rows=rdBoard(); if(!rows.length) board.append(el("div",{class:"empty",text:"No trophies on the board yet."}));
+  rows.forEach(([n,t,aw,dw],i)=>board.append(el("div",{class:"li"},el("span",{class:"tag",style:i===0?"color:#ffd36a;border-color:#ffd36a":"",text:`#${i+1}`}),el("div",{class:"grow",text:n}),el("span",{text:`🏆 ${t} · ${aw} raids won · ${dw} defenses`}))));
+  rdLogNew=0; rdModal("🛰 Rooftop Defense",[stats,acts,roles,how,el("h4",{text:"Trophy board"}),board],[["Back to the city",()=>rdClose()]],()=>rdClose(),true); }
+function rdBoard(){ const rows=[]; try{ for(const [uid,h] of Object.entries(homes||{})){ if(uid===myId) continue; const v=h&&h.bd; if(v&&v.b) rows.push([nameOf(uid)||h.name||"Runner",+v.tro||0,+v.aw||0,+v.dw||0]); } }catch(e){}
+  const B=bdS(); rows.push([(myName||"You")+" (you)",B.tro,B.aw,B.dw]); return rows.sort((a,b)=>b[1]-a[1]).slice(0,10); }
+function rdLogView(){ const B=bdS(); const l=el("div",{class:"list"}); if(!B.log.length) l.append(el("div",{class:"empty",text:"No raids on your base yet. When someone hits it, it shows up here, even while you're offline."}));
+  for(const r of B.log){ const when=new Date(r.at); const can=r.att&&homes&&homes[r.att]&&homes[r.att].bd&&homes[r.att].bd.b;
+    l.append(el("div",{class:"li"},el("span",{class:"tag",style:r.stars?"color:#ff5a4a;border-color:#ff5a4a":"color:#43f0a4;border-color:#43f0a4",text:r.stars?"★".repeat(r.stars):"HELD"}),el("div",{class:"grow"},el("div",{text:`${r.an} · ${r.stars?`drained ${r.pct}%`:"stopped"}`}),el("div",{class:"sub",text:`${when.toLocaleDateString()} ${when.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})} · ${r.dt>0?"+":""}${r.dt} 🏆`})),
+      can?el("button",{class:"btn hot",type:"button",text:"⚔ Revenge",onclick:()=>rdSquadModal(rdPlayerTarget(r.att))}):null)); }
+  rdModal("📜 Defense log",[el("p",{class:"sub",text:`Your base held ${B.dw} times and was broken ${B.dl} times.`}),l],[["Back",()=>rdHub(),1]],()=>rdHub(),true); }
 
-/* ---------- run */
-function rdStart(daily){ const S=rdS(), td=rdToday(); RD.daily=!!daily; RD.threat=S.threat; RD.mod=RD_MODS[td.mod]; RD.map=rdBuildMap(td.map); RD.ars=rdArsenal();
-  RD.state="play"; RD.paused=false; RD.speed=1; RD.bSpd.textContent="1×"; RD.bPause.textContent="Pause"; RD.towers=[]; RD.en=[]; RD.shots=[]; RD.fx=[]; RD.txt=[]; RD.sel=null; RD.pick=null; RD.emp=0; RD.empArm=false;
-  RD.wave=0; RD.waveOn=false; RD.q=[]; RD.qt=0; RD.cd=-1; RD.energy=140; RD.haul0=Math.round((80+20*(RD.threat-1))*(RD.mod.haul||1)); RD.haul=RD.haul0; RD.kills=0; RD.leaks=0; RD.spent={}; RD.bg=null; RD.bossT=0;
-  RD.bWave.hidden=false; RD.bEmp.hidden=false; rdBuildBar(); rdCard(); rdHud(); rdFloat(RD_VW/2,RD_VH/2-20,"Build your defense, then start wave 1","#38e8ff",3);
-  beep(330,.1,"triangle"); setTimeout(()=>beep(494,.12,"triangle"),110); }
+/* ---------- base builder */
+function rdEditStart(){ RD.mode="edit"; RD.state="edit"; RD.lim=rdLimits(); rdLoadBase(rdMyBase(),rdProf(RD.lim)); RD.tool=null; RD.decorK=RD.decorK||"plant"; RD.pick=null;
+  RD.bA.hidden=false; RD.bB.hidden=false; RD.bPause.hidden=true; RD.bSpd.hidden=true; RD.bA.textContent="✓ Done"; RD.bA.disabled=false; RD.bB.textContent="🎨 Style"; RD.bB.disabled=false; RD.bB.classList.remove("ready");
+  rdBuildBar(); rdHud(); rdTip("Pick a tool below, then tap the roof. Drag to paint walls."); }
+function rdTool(t){ if(!RD||RD.mode!=="edit") return; if(RD_TW[t]&&RD.lim.A[t].n<1){ rdTip(`🔒 ${RD_TW[t].n}: get ${RD_PTN[RD_TW[t].part]} to unlock it.`); beep(150,.12); return; } if(t==="decor"&&RD.tool==="decor"){ RD.decorK=RD_DK[(RD_DK.indexOf(RD.decorK)+1)%RD_DK.length]; } else RD.tool=RD.tool===t?null:t; RD.pick=null; rdCard(); rdBuildBar(); }
+function rdEditApply(tx,ty,drag){ const M=RD.map, L=RD.lim, oc=rdOcc(tx,ty), tool=RD.tool;
+  if(!tool){ const hit=RD.towers.find(o=>o.tx===tx&&o.ty===ty); RD.pick=hit||null; rdCard(); return; }
+  if(oc==="farm"){ if(!drag) rdTip("That's your print farm."); return; }
+  if(tool==="erase"){ if(!oc) return; if(oc==="wall"){ M.walls=M.walls.filter(p=>p[0]!==tx||p[1]!==ty); M.wallSet.delete(tx+","+ty); } else if(oc==="tower"){ RD.towers=RD.towers.filter(t=>t.tx!==tx||t.ty!==ty); } else M.decor=M.decor.filter(d=>d.x!==tx||d.y!==ty); rdEditSave(); beep(330,.05,"triangle"); return; }
+  if(oc){ if(!drag){ const hit=RD.towers.find(o=>o.tx===tx&&o.ty===ty); if(hit&&RD_TW[tool]){ RD.pick=hit; rdCard(); } else rdTip("Something's already there. Use the eraser first."); } return; }
+  if(tool==="wall"){ if(M.walls.length>=L.walls){ if(!drag) rdTip(`All ${L.walls} walls used. Motherboards in your Stash add more.`); return; } if(rdWouldSeal(tx,ty)){ if(!drag) rdTip("That would block every route to the farm. Drones need at least one way in."); return; } M.walls.push([tx,ty]); M.wallSet.add(tx+","+ty); rdEditSave(); beep(520,.04,"square",.03); return; }
+  if(tool==="decor"){ if(M.decor.length>=L.decor){ rdTip("Decor limit reached (16)."); return; } M.decor.push({k:RD.decorK,x:tx,y:ty}); rdEditSave(); beep(700,.05,"triangle"); return; }
+  if(RD_TW[tool]){ const a=L.A[tool]; if(RD.towers.filter(t=>t.k===tool).length>=a.n){ rdTip(`You've placed every ${RD_TW[tool].n} your parts allow (${a.n}).`); return; } if(tool!=="decoy"&&rdWouldSeal(tx,ty)){ rdTip("That would block every route to the farm. Drones need at least one way in."); return; }
+    RD.towers.push(rdMkTower(tool,tx,ty,1,a.tier,a.part,true)); rdEditSave(); rdBurst((tx+.5)*RD_T,(ty+.5)*RD_T,RD_TW[tool].col,12,80); beep(660,.06,"square",.04); } }
+function rdEditSave(){ const M=RD.map; rdRepath(); RD.bg=null; save.base=rdBaseParse({walls:M.walls,tw:RD.towers.filter(t=>t.base).map(t=>[t.k,t.tx,t.ty,t.lvl]),dc:M.decor.map(d=>[d.k,d.x,d.y]),fl:M.fl,tr:M.tr,ws:M.ws,nm:M.nm},RD.lim); persist(); rdBuildBar(); rdHud(); }
+function rdStyle(){ const M=RD.map; const sw=(arr,cur,f,lab)=>el("div",{class:"rdsw"},...arr.map((c,i)=>el("button",{class:"btn"+(i===cur?" on":""),type:"button","aria-label":lab(i),title:lab(i),style:typeof c==="string"?`--sw:${c}`:`--sw:${c.a};--sw2:${c.l}`,onclick:()=>{ f(i); rdEditSave(); rdStyle(); }},typeof c==="string"?"":el("span",{text:c.n}))));
+  const nm=el("input",{type:"text",maxlength:"24",value:M.nm||"",placeholder:"e.g. Fort Harlem",class:"rdname"}); nm.addEventListener("change",()=>{ let v=cleanName?cleanName(nm.value):nm.value.trim(); try{ if(v&&nameProblem(v)){ rdTip("Pick a different name."); return; } }catch(e){} M.nm=String(v||"").slice(0,24); rdEditSave(); RD.sub.textContent=M.nm||"My base"; });
+  rdModal("🎨 Base style",[el("h4",{text:"Base name"}),nm,el("h4",{text:"Floor"}),sw(RD_FLOORS,M.fl,i=>M.fl=i,i=>RD_FLOORS[i].n),el("h4",{text:"Neon trim"}),sw(RD_TRIMS,M.tr,i=>{ M.tr=i; M.trim=RD_TRIMS[i]; },i=>"Trim color "+(i+1)),
+    el("h4",{text:"Wall style"}),el("div",{class:"rdsw"},...RD_WSTY.map((n,i)=>el("button",{class:"btn"+(i===M.ws?" on":""),type:"button",text:n,onclick:()=>{ M.ws=i; rdEditSave(); rdStyle(); }})))],
+    [["Done",()=>rdModalClose(),1],["Reset to the starter layout",()=>{ const d=rdDefaultBase(); M.walls=d.walls; M.wallSet=new Set(d.walls.map(p=>p.join(","))); RD.towers=d.tw.filter(([k])=>RD.lim.A[k].n>0).map(([k,x,y,l])=>rdMkTower(k,x,y,l,RD.lim.A[k].tier,RD.lim.A[k].part,true)); M.decor=d.dc.map(r=>({k:r[0],x:r[1],y:r[2]})); rdEditSave(); rdModalClose(); }]],()=>rdModalClose()); }
+
+/* ---------- build bar (per mode) */
+function rdBuildBar(){ if(!RD) return; const b=RD.build; b.replaceChildren();
+  const btn=(key,ic,name,mk,col,on,locked,f,title)=>el("button",{class:"btn rdtb"+(on?" on":"")+(locked?" locked":""),type:"button","data-k":key,style:`--c:${col}`,"aria-pressed":String(!!on),title:title||name,onclick:f},el("span",{class:"rdic",text:ic}),el("span",{class:"rdtn",text:name}),el("span",{class:"rdmk",text:mk}),el("span",{class:"rdcnt"}));
+  if(RD.mode==="edit"){ const L=RD.lim; const tools=[["wall","▦","Wall","firewall","#ff5a4a"],...RD_ORDER.map(k=>[k,RD_TW[k].ic,RD_TW[k].n,L.A[k].n<1?"locked":MK[L.A[k].tier],RD_TW[k].col]),["decor","✿","Decor: "+RD_DECOR[RD.decorK],"tap again: next","#cf72ff"],["erase","⌫","Eraser","remove","#9a8cc0"]];
+    tools.forEach(([k,ic,n,mk,col],i)=>b.append(btn(k,ic,(MOBILE?"":(i<9?(i+1)+" · ":"0 · "))+n,mk,col,RD.tool===k,RD_TW[k]&&L.A[k].n<1,()=>rdTool(k),RD_TW[k]?RD_TW[k].d:""))); }
+  else if(RD.mode==="attack"){ const A=RD.atk; RD_SQ.forEach((k,i)=>{ const E=RD_EN[k]; if(!(A.squad[k]>0)) return; b.append(btn(k,"✈",(MOBILE?"":(i+1)+" · ")+E.n,"",E.col,A.sel===k,false,()=>rdSqSel(k),E.d)); }); }
+  else if(RD.mode==="night"){ RD_ORDER.forEach((k,i)=>{ const B=RD_TW[k], a=RD.ars[k]; b.append(btn(k,B.ic,(MOBILE?"":(i+1)+" · ")+B.n,a.n<1?"locked":MK[a.tier],B.col,RD.sel===k,a.n<1,()=>rdSelect(k),a.n<1?`Locked: get ${RD_PTN[B.part]}`:`${B.n} ${MK[a.tier]} · ${B.d}`)); }); }
+  rdHud(); }
+function rdHud(){ if(!RD||RD.state==="menu") return;
+  if(RD.mode==="edit"){ const M=RD.map, L=RD.lim; RD.h1.textContent=`▦ Walls ${M.walls.length}/${L.walls}`; RD.h2.textContent=`🛣 ${M.entries.length} open route${M.entries.length===1?"":"s"}`; RD.h2.className=M.entries.length>4?"warn":""; RD.h3.textContent=`💪 Power ${rdBasePower({walls:M.walls,tw:RD.towers.map(t=>[t.k,t.tx,t.ty,t.lvl])},RD.prof)} · 💎 ${Math.floor(save.chips)} chips`;
+    for(const b of RD.build.querySelectorAll("button[data-k]")){ const k=b.dataset.k, c=b.querySelector(".rdcnt"); if(!c) continue; if(k==="wall") c.textContent=`${L.walls-M.walls.length} left`; else if(RD_TW[k]) c.textContent=L.A[k].n<1?"🔒":`${L.A[k].n-RD.towers.filter(t=>t.k===k).length} left`; else if(k==="decor") c.textContent=`${L.decor-M.decor.length} left`; else c.textContent=""; } return; }
+  if(RD.mode==="attack"){ const A=RD.atk; const left=RD_SQ.reduce((s,k)=>s+(A.left[k]||0),0); RD.h1.textContent=`⏱ ${Math.max(0,Math.ceil(A.time))}s`; const pct=100-Math.ceil(A.vault); RD.h2.textContent=`💾 Vault drained ${pct}% ${"★".repeat(rdStars(pct))}${"☆".repeat(3-rdStars(pct))}`; RD.h3.textContent=`✈ ${left} drones left`;
+    RD.bB.textContent="End raid"; RD.bB.disabled=RD.state!=="play"; RD.bA.hidden=true; for(const b of RD.build.querySelectorAll("button[data-k]")){ const c=b.querySelector(".rdcnt"); if(c) c.textContent=`×${A.left[b.dataset.k]||0}`; b.classList.toggle("poor",!(A.left[b.dataset.k]>0)); } return; }
+  RD.h1.textContent=`🌊 Wave ${RD.wave}/${RD_WAVES}`; RD.h2.textContent=`💾 ${Math.max(0,Math.ceil(RD.haul))}/${RD.haul0} chips`; RD.h2.className=RD.haul<RD.haul0*.35?"warn":""; RD.h3.textContent=`⚡ ${Math.floor(RD.energy)}`;
+  const full=RD.emp>=RD_EMP_MAX; RD.bB.textContent=RD.empArm?"💥 Tap the roof…":`💥 EMP ${Math.floor(RD.emp/RD_EMP_MAX*100)}%`; RD.bB.disabled=!full&&!RD.empArm; RD.bB.classList.toggle("ready",full);
+  const bW=RD.bA; if(RD.waveOn){ bW.textContent="Wave in progress"; bW.disabled=true; } else if(RD.wave>=RD_WAVES){ bW.textContent="Raid over"; bW.disabled=true; } else { bW.disabled=false; bW.textContent=RD.wave===0?"▶ Start wave 1":`▶ Wave ${RD.wave+1}${RD.cd>0?` (${Math.ceil(RD.cd)}s · +${Math.round(RD.cd*2)}⚡ now)`:""}`; }
+  for(const b of RD.build.querySelectorAll("button[data-k]")){ const k=b.dataset.k, a=RD.ars[k], used=RD.towers.filter(t=>t.k===k).length, cost=rdCost(k); b.classList.toggle("poor",RD.energy<cost); const c=b.querySelector(".rdcnt"); if(c) c.textContent=a.n<1?"🔒":`⚡${cost} · ${Math.max(0,a.n-used)} left`; } }
+
+/* ---------- tower card */
+function rdCard(){ if(!RD) return; const c=RD.card, tw=RD.pick; if(!tw||(RD.state!=="play"&&RD.state!=="edit")||RD.mode==="attack"){ c.hidden=true; return; } const B=RD_TW[tw.k], s=tw.st, p=tw.part&&BY[tw.part];
+  const stats=tw.k==="pulse"?`${s.dmg.toFixed(0)} dmg · ${(s.rate*(1+tw.boost)).toFixed(1)}/s`:tw.k==="cryo"?`${Math.round(s.slow*100)}% slow · ${s.dmg.toFixed(0)} dmg`:tw.k==="laser"?`${s.dps.toFixed(0)}→${(s.dps*2.5).toFixed(0)} dps`:tw.k==="tesla"?`${s.dmg.toFixed(0)} dmg · ${s.chain} jumps`:tw.k==="clock"?`+${Math.round(s.buff*100)}% fire rate nearby`:tw.k==="cam"?`+${Math.round(s.mark*100)}% damage taken in its light`:`${Math.ceil(tw.hp||0)}/${Math.round(s.hp)} HP${tw.down?" · rebooting":""}`;
+  const head=[el("div",{class:"rdch",style:`--c:${B.col}`},el("b",{text:`${B.ic} ${B.n} ${MK[tw.tier]}`}),el("span",{text:"★".repeat(tw.lvl)+"☆".repeat(3-tw.lvl)})),el("small",{text:(p?`Built from your ${p.n}`:"Built from rooftop scrap")+(tw.boost?` · overclocked +${Math.round(tw.boost*100)}%`:"")+(tw.base&&RD.mode==="night"?" · part of your base":"")}),el("div",{class:"rdcs",text:stats})];
+  let row;
+  if(RD.mode==="edit"){ const uc=RD_UPC[tw.lvl]||0; row=el("div",{class:"row"},el("button",{class:"btn hot",type:"button",disabled:tw.lvl>=3||save.chips<uc||null,text:tw.lvl>=3?"Max level":`⬆ Upgrade for ${uc} chips`,onclick:()=>{ if(save.chips<uc) return; save.chips-=uc; tw.lvl++; rdRecalc(); rdEditSave(); hud(); rdBurst(tw.x,tw.y,"#fff",16,110); beep(784,.06); setTimeout(()=>beep(1046,.08),70); rdCard(); }}),
+      el("button",{class:"btn",type:"button",text:"Remove",onclick:()=>{ RD.towers=RD.towers.filter(t=>t!==tw); RD.pick=null; rdEditSave(); rdCard(); }}),el("button",{class:"btn",type:"button","aria-label":"Close tower card",text:"✕",onclick:()=>{ RD.pick=null; rdCard(); }}));
+    head.push(el("small",{text:"Base upgrades are permanent and cost real chips. They count in every raid and defense."})); }
+  else { const up=rdUpCost(tw), canMode=!["clock","decoy","cryo","cam"].includes(tw.k);
+    row=el("div",{class:"row"},el("button",{class:"btn hot",type:"button",disabled:!up||RD.energy<up||null,text:up?`⬆ ${up}⚡${MOBILE?"":" [U]"}`:"Max level",onclick:()=>rdUpgrade(tw)}),canMode?el("button",{class:"btn",type:"button",text:`🎯 ${{first:"First",strong:"Strongest",close:"Closest"}[tw.mode]}${MOBILE?"":" [T]"}`,onclick:()=>rdMode(tw)}):null,
+      tw.base?null:el("button",{class:"btn",type:"button",text:`Sell +${Math.floor(tw.spent*.7)}⚡${MOBILE?"":" [X]"}`,onclick:()=>rdSell(tw)}),el("button",{class:"btn",type:"button","aria-label":"Close tower card",text:"✕",onclick:()=>{ RD.pick=null; rdCard(); }})); }
+  c.replaceChildren(...head,row); c.hidden=false; }
+
+/* ---------- clicks */
+function rdClick(x,y){ const t=rdTile(x,y);
+  if(RD.mode==="edit"){ if(t) rdEditApply(t[0],t[1],false); return; }
+  if(RD.mode==="attack"){ if(y<-10||y>RD_VH) return; rdDeploy(clamp(Math.floor(y/RD_T),0,RD_H-1)); return; }
+  if(RD.empArm){ rdEmp(x,y); return; } if(!t) return; const [tx,ty]=t;
+  if(RD.sel){ const why=rdCanBuild(RD.sel,tx,ty); if(why){ const hit=RD.towers.find(o=>o.tx===tx&&o.ty===ty); if(hit){ RD.sel=null; RD.pick=hit; rdBuildBar(); rdCard(); return; } rdTip(why); beep(150,.1); return; } rdPlace(RD.sel,tx,ty); return; }
+  const hit=RD.towers.find(o=>o.tx===tx&&o.ty===ty); RD.pick=hit||null; rdCard(); }
+
+/* ---------- nightly hack raid (AI drones vs your saved base) */
+function rdNightStart(daily){ const S=rdS(), L=rdLimits(); RD.mode="night"; RD.daily=!!daily; RD.threat=S.threat; RD.mod=RD_MODS[rdToday().mod]; RD.ars=L.A; rdLoadBase(rdMyBase(),rdProf(L));
+  RD.state="play"; RD.paused=false; RD.speed=1; RD.bSpd.textContent="1×"; RD.bPause.textContent="Pause"; RD.bPause.hidden=false; RD.bSpd.hidden=false; RD.bA.hidden=false; RD.bB.hidden=false;
+  RD.en=[]; RD.shots=[]; RD.fx=[]; RD.txt=[]; RD.sel=null; RD.pick=null; RD.emp=0; RD.empArm=false; RD.wave=0; RD.waveOn=false; RD.q=[]; RD.qt=0; RD.cd=-1; RD.energy=200;
+  RD.haul0=Math.round((80+20*(RD.threat-1))*(RD.mod.haul||1)); RD.haul=RD.haul0; RD.kills=0; RD.leaks=0; RD.sub.textContent=`${RD.map.nm||"My base"} · ${RD.mod.n}`;
+  rdBuildBar(); rdCard(); rdHud(); rdFloat(RD_VW/2,RD_VH/2-20,"Your base is set. Add towers with ⚡, then start wave 1","#38e8ff",3); beep(330,.1,"triangle"); setTimeout(()=>beep(494,.12,"triangle"),110); }
 function rdWaveList(w){ const L=[]; let t=0; const add=(k,n,gap)=>{ for(let i=0;i<n;i++){ L.push({k,at:t}); t+=gap; } t+=1.2; };
   switch(w){ case 1: add("scout",8,1.1); break; case 2: add("scout",8,.9); add("hauler",2,2); break; case 3: add("swarm",4,1.6); add("scout",6,.8); break; case 4: add("hauler",5,1.5); add("scout",6,.7); break;
     case 5: add("glitch",6,1.2); add("scout",8,.6); break; case 6: add("swarm",6,1.2); add("hauler",4,1.4); break; case 7: add("glitch",8,1); add("hauler",4,1.3); add("scout",8,.5); break;
     case 8: add("hauler",6,1.1); add("swarm",6,1); add("glitch",6,.9); break; case 9: add("scout",22,.38); add("glitch",6,.8); add("hauler",4,1); break;
     default: add("scout",6,.6); L.push({k:"boss",at:t}); t+=3; add("hauler",3,1.5); add("glitch",4,1); }
   return L; }
-function rdNextWave(){ if(!RD||RD.state!=="play"||RD.waveOn||RD.wave>=RD_WAVES) return; let bonus=0; if(RD.wave>0&&RD.cd>0){ bonus=Math.round(RD.cd*2); RD.energy+=bonus; }
+function rdNextWave(){ if(!RD||RD.mode!=="night"||RD.state!=="play"||RD.waveOn||RD.wave>=RD_WAVES) return; let bonus=0; if(RD.wave>0&&RD.cd>0){ bonus=Math.round(RD.cd*2); RD.energy+=bonus; }
   RD.wave++; RD.waveOn=true; RD.q=rdWaveList(RD.wave); RD.qt=0; RD.cd=-1; for(const t of RD.towers) if(t.k==="decoy"){ t.hp=t.st.hp; t.down=false; }
+  RD.wEntry=RD.map.entries.length?RD.map.entries[Math.floor(Math.random()*RD.map.entries.length)]:0;
   rdFloat(RD_VW/2,70,RD.wave===RD_WAVES?"⚠ WAVE 10 · THE DATA LEECH IS COMING":`WAVE ${RD.wave}${bonus?`  ·  +${bonus}⚡ early call`:""}`,RD.wave===RD_WAVES?"#ff3f6a":"#ffb84a",2.4);
   beep(220,.12,"sawtooth",.04); setTimeout(()=>beep(330,.12,"sawtooth",.04),130); rdHud(); }
-function rdSpawn(k,d){ const E=RD_EN[k], hm=(1+.22*(RD.wave-1))*(1+.22*(RD.threat-1)), sm=(RD.mod.spd||1)*(1+Math.min(.2,.01*(RD.threat-1)));
-  const hp=Math.round(E.hp*hm); RD.en.push({id:++RD.uid,k,hp,max:hp,d:d||0,spd:E.spd*RD_T*sm,slowT:0,slowF:0,stunT:0,cloakT:E.cloak?1.5+Math.random()*1.5:0,cloaked:false,flash:0,x:0,y:0,a:0,ph:Math.random()*6}); { const e=RD.en[RD.en.length-1], p=rdPos(e.d); e.x=p[0]; e.y=p[1]; e.a=p[2]; }
-  if(E.boss){ beep(90,.5,"sawtooth",.06); RD.shake=.6; } }
-function rdHud(){ if(!RD||RD.state==="menu") return; RD.hWave.textContent=`🌊 Wave ${RD.wave}/${RD_WAVES}`; RD.hHaul.textContent=`💾 ${Math.max(0,Math.ceil(RD.haul))}/${RD.haul0} chips`; RD.hHaul.className=RD.haul<RD.haul0*.35?"warn":""; RD.hEn.textContent=`⚡ ${Math.floor(RD.energy)}`;
-  const full=RD.emp>=RD_EMP_MAX; RD.bEmp.textContent=RD.empArm?"💥 Tap the roof…":`💥 EMP ${Math.floor(RD.emp/RD_EMP_MAX*100)}%`; RD.bEmp.disabled=!full&&!RD.empArm; RD.bEmp.classList.toggle("ready",full);
-  if(RD.waveOn){ RD.bWave.textContent="Wave in progress"; RD.bWave.disabled=true; } else if(RD.wave>=RD_WAVES){ RD.bWave.textContent="Raid over"; RD.bWave.disabled=true; } else { RD.bWave.disabled=false; RD.bWave.textContent=RD.wave===0?"▶ Start wave 1":`▶ Wave ${RD.wave+1}${RD.cd>0?` (${Math.ceil(RD.cd)}s · +${Math.round(RD.cd*2)}⚡ now)`:""}`; }
-  for(const b of RD.build.querySelectorAll("button[data-k]")){ const k=b.dataset.k, B=RD_TW[k], a=RD.ars[k], used=RD.towers.filter(t=>t.k===k).length; const cost=rdCost(k); b.classList.toggle("poor",RD.energy<cost); const c=b.querySelector(".rdcnt"); if(c) c.textContent=a.n<1?"🔒":k==="pulse"?`⚡${cost}`:`⚡${cost} · ${a.n-used} left`; } }
-function rdBuildBar(){ if(!RD) return; const b=RD.build; b.replaceChildren(); RD_ORDER.forEach((k,i)=>{ const B=RD_TW[k], a=RD.ars[k];
-    b.append(el("button",{class:"btn rdtb"+(RD.sel===k?" on":"")+(a.n<1?" locked":""),type:"button","data-k":k,style:`--c:${B.col}`,"aria-pressed":String(RD.sel===k),title:a.n<1?`Locked: get ${RD_PTN[B.part]}`:`${B.n} ${MK[a.tier]} · ${B.d}`,onclick:()=>rdSelect(k)},
-      el("span",{class:"rdic",text:B.ic}),el("span",{class:"rdtn",text:`${MOBILE?"":(i+1)+" · "}${B.n}`}),el("span",{class:"rdmk",text:a.n<1?"locked":MK[a.tier]}),el("span",{class:"rdcnt"}))); }); rdHud(); }
-function rdSelect(k,keep){ if(!RD||RD.state!=="play") return; const a=RD.ars[k]; if(a.n<1){ rdTip(`🔒 ${RD_TW[k].n}: get ${RD_PTN[RD_TW[k].part]} to unlock it.`); beep(150,.12); return; } RD.sel=keep?k:(RD.sel===k?null:k); RD.pick=null; RD.empArm=false; rdCard(); rdBuildBar();
-  if(RD.sel) rdTip(k==="decoy"?"Tap a tile on the glowing trench to drop a Decoy Server.":`Tap a free roof tile to build a ${RD_TW[k].n}.`); }
-function rdTip(t){ if(!RD) return; RD.tip.textContent=t; RD.tip.hidden=false; clearTimeout(RD.tipT); RD.tipT=setTimeout(()=>{ if(RD) RD.tip.hidden=true; },2600); }
-function rdTile(x,y){ const tx=Math.floor(x/RD_T), ty=Math.floor(y/RD_T); return tx>=0&&ty>=0&&tx<RD_W&&ty<RD_H?[tx,ty]:null; }
-function rdCanBuild(k,tx,ty){ const key=tx+","+ty, M=RD.map; if(M.block.has(key)||M.farm.has(key)) return "Something's in the way there."; if(RD.towers.some(t=>t.tx===tx&&t.ty===ty)) return "There's already a tower there.";
-  if(k==="decoy"){ if(!M.pathT.has(key)) return "Decoy Servers go on the cable trench."; } else if(M.pathT.has(key)) return "Keep the trench clear (only Decoy Servers go there).";
-  const a=RD.ars[k]; if(RD.towers.filter(t=>t.k===k).length>=a.n) return `You've placed every ${RD_TW[k].n} your parts allow. Own more ${RD_PTN[RD_TW[k].part].replace(/^an? /,"")}s to build more.`;
+function rdNightPath(){ const E=RD.map.entries; if(!E.length) return null; const r=Math.random()<.6&&RD.map.paths[RD.wEntry]?RD.wEntry:E[Math.floor(Math.random()*E.length)]; return RD.map.paths[r]; }
+function rdSelect(k,keep){ if(!RD||RD.state!=="play"||RD.mode!=="night") return; const a=RD.ars[k]; if(a.n<1){ rdTip(`🔒 ${RD_TW[k].n}: get ${RD_PTN[RD_TW[k].part]} to unlock it.`); beep(150,.12); return; } RD.sel=keep?k:(RD.sel===k?null:k); RD.pick=null; RD.empArm=false; rdCard(); rdBuildBar();
+  if(RD.sel) rdTip(k==="decoy"?"Tap a tile on a drone route to drop a Decoy Server.":`Tap a free roof tile to add a ${RD_TW[k].n}.`); }
+function rdCanBuild(k,tx,ty){ const oc=rdOcc(tx,ty); if(oc==="tower") return "There's already a tower there."; if(oc) return "Something's in the way there.";
+  if(k==="decoy"){ if(!Object.values(RD.map.paths).some(P=>P.cells.has(tx+","+ty))) return "Decoy Servers go on a drone route."; } else if(rdWouldSeal(tx,ty)) return "That would block every route to the farm.";
+  const a=RD.ars[k]; if(RD.towers.filter(t=>t.k===k).length>=a.n) return `You've placed every ${RD_TW[k].n} your parts allow.`;
   if(RD.energy<rdCost(k)) return `Not enough ⚡ (need ${rdCost(k)}).`; return ""; }
-function rdClick(x,y){ if(RD.empArm){ rdEmp(x,y); return; } const t=rdTile(x,y); if(!t) return; const [tx,ty]=t;
-  if(RD.sel){ const why=rdCanBuild(RD.sel,tx,ty); if(why){ const hit=RD.towers.find(o=>o.tx===tx&&o.ty===ty); if(hit){ RD.sel=null; RD.pick=hit; rdBuildBar(); rdCard(); return; } rdTip(why); beep(150,.1); return; } rdPlace(RD.sel,tx,ty); return; }
-  const hit=RD.towers.find(o=>o.tx===tx&&o.ty===ty); RD.pick=hit||null; rdCard(); }
-function rdPlace(k,tx,ty){ const B=RD_TW[k], a=RD.ars[k], cost=rdCost(k); RD.energy-=cost; const tw={id:++RD.uid,k,tx,ty,x:(tx+.5)*RD_T,y:(ty+.5)*RD_T,lvl:1,tier:a.tier,part:a.part,cd:0,ang:-Math.PI/2,mode:"first",spent:cost,heat:0,tgt:null,born:RD.t};
-  tw.st=rdStat(tw); if(k==="decoy"){ tw.hp=tw.st.hp; tw.pd=rdPathD(tw.x,tw.y); } RD.towers.push(tw); rdRecalc(); rdBurst(tw.x,tw.y,B.col,14,90); beep(660,.06,"square",.04); setTimeout(()=>beep(880,.05,"square",.03),60);
+function rdPlace(k,tx,ty){ const a=RD.ars[k], cost=rdCost(k); RD.energy-=cost; const tw=rdMkTower(k,tx,ty,1,a.tier,a.part,false); tw.spent=cost; RD.towers.push(tw); rdRepath(); rdBurst(tw.x,tw.y,RD_TW[k].col,14,90); beep(660,.06,"square",.04); setTimeout(()=>beep(880,.05,"square",.03),60);
   if(RD.towers.filter(t=>t.k===k).length>=a.n||RD.energy<rdCost(k)) RD.sel=null; rdBuildBar(); }
-function rdUpgrade(tw){ const c=rdUpCost(tw); if(!c) return; if(RD.energy<c){ rdTip(`Upgrading needs ${c}⚡.`); beep(150,.1); return; } RD.energy-=c; tw.spent+=c; tw.lvl++; rdRecalc(); if(tw.k==="decoy"&&!tw.down) tw.hp=tw.st.hp; rdBurst(tw.x,tw.y,"#ffffff",18,120); beep(784,.06); setTimeout(()=>beep(1046,.08),70); rdCard(); rdHud(); }
-function rdSell(tw){ const r=Math.floor(tw.spent*.7); RD.energy+=r; RD.towers=RD.towers.filter(t=>t!==tw); rdRecalc(); rdFloat(tw.x,tw.y-20,`+${r}⚡`,"#43f0a4",1); rdBurst(tw.x,tw.y,"#888",10,70); RD.pick=null; beep(330,.08,"triangle"); rdCard(); rdBuildBar(); }
-function rdMode(tw){ if(tw.k==="clock"||tw.k==="decoy"||tw.k==="cryo") return; tw.mode={first:"strong",strong:"close",close:"first"}[tw.mode]; rdCard(); }
-function rdCard(){ if(!RD) return; const c=RD.card, tw=RD.pick; if(!tw||RD.state!=="play"){ c.hidden=true; return; } const B=RD_TW[tw.k], s=tw.st, p=tw.part&&BY[tw.part], up=rdUpCost(tw);
-  const stats=tw.k==="pulse"?`${s.dmg.toFixed(0)} dmg · ${(s.rate*(1+tw.boost)).toFixed(1)}/s`:tw.k==="cryo"?`${Math.round(s.slow*100)}% slow · ${s.dmg.toFixed(0)} dmg`:tw.k==="laser"?`${s.dps.toFixed(0)}→${(s.dps*2.5).toFixed(0)} dps`:tw.k==="tesla"?`${s.dmg.toFixed(0)} dmg · ${s.chain} jumps`:tw.k==="clock"?`+${Math.round(s.buff*100)}% fire rate nearby`:`${Math.ceil(tw.hp||0)}/${Math.round(s.hp)} HP${tw.down?" · rebuilding":""}`;
-  const canMode=!["clock","decoy","cryo"].includes(tw.k);
-  c.replaceChildren(el("div",{class:"rdch",style:`--c:${B.col}`},el("b",{text:`${B.ic} ${B.n} ${MK[tw.tier]}`}),el("span",{text:"★".repeat(tw.lvl)+"☆".repeat(3-tw.lvl)})),
-    el("small",{text:(p?`Built from your ${p.n}`:"Built from rooftop scrap")+(tw.boost?` · overclocked +${Math.round(tw.boost*100)}%`:"")}),el("div",{class:"rdcs",text:stats}),
-    el("div",{class:"row"},el("button",{class:"btn hot",type:"button",disabled:!up||RD.energy<up||null,text:up?`⬆ Upgrade ${up}⚡${MOBILE?"":" [U]"}`:"Max level",onclick:()=>rdUpgrade(tw)}),
-      canMode?el("button",{class:"btn",type:"button",text:`🎯 ${{first:"First",strong:"Strongest",close:"Closest"}[tw.mode]}${MOBILE?"":" [T]"}`,onclick:()=>rdMode(tw)}):null,
-      el("button",{class:"btn",type:"button",text:`Sell +${Math.floor(tw.spent*.7)}⚡${MOBILE?"":" [X]"}`,onclick:()=>rdSell(tw)}),el("button",{class:"btn",type:"button","aria-label":"Close tower card",text:"✕",onclick:()=>{ RD.pick=null; rdCard(); }})));
-  c.hidden=false; }
-function rdEmpArm(){ if(!RD||RD.state!=="play") return; if(RD.empArm){ RD.empArm=false; rdHud(); return; } if(RD.emp<RD_EMP_MAX){ rdTip("The EMP charges as you take down drones."); return; } RD.empArm=true; RD.sel=null; RD.pick=null; rdCard(); rdBuildBar(); rdTip("Tap the roof to drop the EMP Burst."); }
+function rdUpgrade(tw){ const c=rdUpCost(tw); if(!c||RD.mode!=="night") return; if(RD.energy<c){ rdTip(`Upgrading needs ${c}⚡.`); beep(150,.1); return; } RD.energy-=c; tw.spent+=c; tw.lvl++; rdRecalc(); if(tw.k==="decoy"&&!tw.down) tw.hp=tw.st.hp; rdBurst(tw.x,tw.y,"#ffffff",18,120); beep(784,.06); setTimeout(()=>beep(1046,.08),70); rdCard(); rdHud(); }
+function rdSell(tw){ if(tw.base) return; const r=Math.floor(tw.spent*.7); RD.energy+=r; RD.towers=RD.towers.filter(t=>t!==tw); rdRepath(); rdFloat(tw.x,tw.y-20,`+${r}⚡`,"#43f0a4",1); rdBurst(tw.x,tw.y,"#888",10,70); RD.pick=null; beep(330,.08,"triangle"); rdCard(); rdBuildBar(); }
+function rdMode(tw){ if(["clock","decoy","cryo","cam"].includes(tw.k)) return; tw.mode={first:"strong",strong:"close",close:"first"}[tw.mode]; rdCard(); }
+function rdEmpArm(){ if(!RD||RD.state!=="play"||RD.mode!=="night") return; if(RD.empArm){ RD.empArm=false; rdHud(); return; } if(RD.emp<RD_EMP_MAX){ rdTip("The EMP charges as you take down drones."); return; } RD.empArm=true; RD.sel=null; RD.pick=null; rdCard(); rdBuildBar(); rdTip("Tap the roof to drop the EMP Burst."); }
 function rdEmp(x,y){ RD.empArm=false; RD.emp=0; const R=2.3*RD_T; RD.fx.push({k:"ring",x,y,r:R,t:0,d:.7,col:"#38e8ff"}); RD.fx.push({k:"ring",x,y,r:R*.6,t:0,d:.5,col:"#ffffff"}); RD.shake=.35;
-  for(const e of RD.en){ if(e.dead) continue; if(Math.hypot(e.x-x,e.y-y)<=R){ e.stunT=Math.max(e.stunT,RD_EN[e.k].boss?.9:2.4); rdHit(e,60*(1+.1*(RD.threat-1)),true); } }
+  for(const e of [...RD.en]){ if(e.dead) continue; if(Math.hypot(e.x-x,e.y-y)<=R){ e.stunT=Math.max(e.stunT,RD_EN[e.k].boss?.9:2.4); rdHit(e,60*(1+.1*(RD.threat-1)),true); } }
   beep(120,.3,"sawtooth",.07); setTimeout(()=>beep(80,.3,"square",.05),90); rdHud(); }
+function rdNightEnd(win){ if(!RD||RD.state!=="play") return; RD.state="over"; RD.sel=null; RD.pick=null; rdCard(); rdHud(); const S=rdS(), daily=RD.daily, kept=Math.max(0,Math.floor(RD.haul)), cleared=win?RD_WAVES:RD.wave-1, perfect=win&&RD.leaks===0;
+  let chips, cr, xp, parts=[], note="";
+  if(daily){ chips=kept; cr=15*cleared+(win?100:0)+(perfect?100:0); xp=6*cleared+(win?30:0); const np=(win?2:0)+(cleared>=5&&!win?1:0)+(perfect?1:0);
+    for(let i=0;i<np;i++){ let r=rollRarity(.15*RD.threat+(perfect?1:0)); if(perfect&&i===np-1&&TIER[r]<2) r="rare"; const pool=CAT.filter(p=>p.r===r&&RD_DROP.includes(p.t)); const p=pool[Math.floor(Math.random()*pool.length)]; if(p){ addItem(p.id,1); parts.push(p); } }
+    S.day=dayKey(); S.raids++; if(cleared>S.bestWave) S.bestWave=cleared;
+    if(win){ S.wins++; S.best=Math.max(S.best,RD.threat); S.streak=S.lastWin===rdYesterday()?S.streak+1:1; S.lastWin=dayKey(); if(perfect) S.perfect++; const nt=Math.min(25,S.threat+1); note=nt>S.threat?`Threat level rises to ${nt}. Tomorrow's drones hit harder, and the haul gets bigger.`:"You're at the max threat level."; S.threat=nt; if(S.streak>1){ const sb=Math.min(7,S.streak)*15; cr+=sb; note+=` Win streak ${S.streak} nights: +₵${sb}.`; } }
+    else { S.losses++; note="The roof fell tonight. Your threat level stays the same. Rework your base layout and come back tomorrow, or run practice raids to test it."; }
+    try{ questEvent("rd:raid"); if(win) questEvent("rd:win"); }catch(e){} }
+  else { chips=Math.floor(kept/5); cr=3*cleared; xp=2*cleared; note="Practice raids pay a little and never change your threat level."; }
+  save.chips+=chips; save.credits+=cr; try{ addXp(xp,"Rooftop Defense"); }catch(e){} persist(); hud();
+  if(win){ [523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,.09,"square",.04),i*90)); } else { beep(196,.25,"triangle"); setTimeout(()=>beep(147,.4,"triangle"),220); }
+  const st=(a,b)=>el("div",{class:"rdstat"},el("span",{text:a}),el("b",{text:b}));
+  const rw=el("div",{class:"rdinfo"},st("Waves cleared",`${cleared}/${RD_WAVES}`),st("Chips protected",`${kept}/${RD.haul0}`),st("Drones taken down",String(RD.kills)),st("Drones that got through",String(RD.leaks)));
+  const pay=el("div",{class:"rdpay"},el("b",{text:`+${chips} chips · +₵${cr} · +${xp} XP`}),...parts.map(p=>el("span",{class:"r-"+p.r,text:`🔩 Drone scrap: ${p.n} (${p.r})`})));
+  setTimeout(()=>{ if(!RD) return; rdModal(win?(perfect?"🏆 PERFECT DEFENSE":"🛡 Roof defended!"):"💀 The farm got drained",[rw,pay,el("p",{class:"sub",text:note})],[["Back to the roof",()=>{ rdModalClose(); rdHub(); },1],["Edit my base",()=>{ rdModalClose(); rdEditStart(); }],["Back to the city",()=>rdClose()]],()=>{ rdModalClose(); rdHub(); }); },win?900:600); }
+
+/* ---------- raids on other bases */
+function rdStars(pct){ return pct>=100?3:pct>=60?2:pct>=25?1:0; }
+function rdPlayerTarget(uid){ const h=homes&&homes[uid]; if(!h||!h.bd||!h.bd.b) return null; const p=h.bd.p||{}; const t={}; for(const k of RD_ORDER) t[k]=clamp(Math.floor(+((p.t||{})[k]))||0,0,3);
+  return {uid,npc:false,name:nameOf(uid)||h.name||"Runner",tro:Math.max(0,Math.floor(+h.bd.tro)||0),base:rdBaseParse(h.bd.b),prof:{t,rng:clamp(+p.rng||0,0,.2),sh:clamp(+p.sh||0,0,.3)},rec:`${+h.bd.dw||0} held · ${+h.bd.dl||0} broken`}; }
+const RD_TPL=[[[5,0],[5,1],[5,2],[5,3],[5,4],[5,5],[10,3],[10,4],[10,5],[10,6],[10,7],[10,8]],
+  [[3,2],[3,3],[3,4],[3,5],[3,6],[3,7],[3,8],[7,0],[7,1],[7,2],[7,3],[7,4],[7,5],[7,6],[11,2],[11,3],[11,4],[11,5],[11,6],[11,7],[11,8]],
+  [[4,0],[4,1],[4,2],[4,3],[4,5],[4,6],[4,7],[4,8],[9,1],[9,2],[9,3],[9,4],[9,5],[9,6],[9,7],[12,0],[12,1],[12,2],[12,6],[12,7],[12,8]],
+  [[12,1],[12,2],[12,3],[12,5],[12,6],[12,7],[7,0],[7,1],[7,2],[7,3],[7,4],[7,6],[7,7],[7,8],[2,3],[2,4],[2,5]]];
+function rdNpcTarget(i){ const B=bdS(), seed=rdSeed(dayKey()+"#"+i); let s=seed||1; const r=()=>{ s=(s*16807)%2147483647; return s/2147483647; };
+  const tro=Math.max(0,B.tro+[-70,-35,-5,25,60,110][i]+Math.floor(r()*20)); const walls=RD_TPL[i%RD_TPL.length].map(p=>[p[0],p[1]]); const tier=clamp(Math.floor(tro/250+r()*.6),0,3);
+  const base={walls,tw:[],dc:[],fl:Math.floor(r()*RD_FLOORS.length),tr:Math.floor(r()*RD_TRIMS.length),ws:Math.floor(r()*RD_WSTY.length),nm:RD_CREWS[(rdSeed(dayKey())+i*3)%RD_CREWS.length]};
+  const B0=rdBlocked(walls,[]), main=rdRoutes(B0).main; const n=clamp(3+Math.floor(tro/90),3,12), kinds=["pulse","pulse","cryo","laser","pulse","tesla","clock","pulse","cam","laser","tesla","cryo","pulse","laser","tesla","pulse"];
+  const cand=[]; for(let y=0;y<RD_H;y++) for(let x=1;x<14;x++){ if(B0.has(x+","+y)||!main) continue; const k=x+","+y; if(main.cells.has(k)) continue; const adj=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>main.cells.has((x+a)+","+(y+b))); if(adj) cand.push([x,y,r()]); }
+  cand.sort((a,b)=>a[2]-b[2]); const blocked=new Set(B0); let placed=0;
+  for(const [x,y] of cand){ if(placed>=n) break; blocked.add(x+","+y); if(!rdRoutes(blocked).n){ blocked.delete(x+","+y); continue; } const k=kinds[placed]; base.tw.push([k,x,y,clamp(1+Math.floor(tro/400+r()*.9),1,3)]); placed++; }
+  if(main&&tro>160){ const cells=[...main.cells].map(c=>c.split(",").map(Number)).filter(([x])=>x>3&&x<13); const c=cells[Math.floor(r()*cells.length)]; if(c) base.tw.push(["decoy",c[0],c[1],1]); }
+  for(let k=0;k<5;k++){ const x=Math.floor(r()*14), y=Math.floor(r()*RD_H); if(!blocked.has(x+","+y)&&!base.tw.some(t=>t[1]===x&&t[2]===y)) base.dc.push([RD_DK[Math.floor(r()*RD_DK.length)],x,y]); }
+  const t={}; for(const k of RD_ORDER) t[k]=tier; return {uid:"npc"+i,npc:true,name:base.nm,tro,base,prof:{t,rng:tro>300?.08:0,sh:tro>400?.1:0},rec:"Rival crew"}; }
+function rdRaidList(){ const B=bdS(); const mine=B.tro; const players=[]; try{ for(const uid of Object.keys(homes||{})){ if(uid===myId) continue; const T=rdPlayerTarget(uid); if(T) players.push(T); } }catch(e){}
+  players.sort((a,b)=>Math.abs(a.tro-mine)-Math.abs(b.tro-mine)); const npcs=[0,1,2,3,4,5].map(rdNpcTarget);
+  const row=T=>{ const hits=B.hit[T.uid]||0, power=rdBasePower(T.base,T.prof), win=Math.round(clamp(30+(T.tro-mine)/20,10,50));
+    return el("div",{class:"li"},el("span",{class:"tag",style:T.npc?"color:#cf72ff;border-color:#cf72ff":"color:#38e8ff;border-color:#38e8ff",text:T.npc?"CREW":"PLAYER"}),el("div",{class:"grow"},el("div",{text:`${T.name} · 🏆 ${T.tro}`}),el("div",{class:"sub",text:`Power ${power} · ${T.base.tw.length} towers · ${T.rec} · win up to +${win} 🏆`})),
+      el("button",{class:"btn hot",type:"button",disabled:hits>=2||null,text:hits>=2?"Hit twice today":"⚔ Raid",onclick:()=>rdSquadModal(T)})); };
+  const l1=el("div",{class:"list"}); players.slice(0,10).forEach(T=>l1.append(row(T))); if(!players.length) l1.append(el("div",{class:"empty",text:"No other players have a base yet. As runners open Rooftop Defense, their bases show up here."}));
+  const l2=el("div",{class:"list"}); npcs.forEach(T=>l2.append(row(T)));
+  rdModal("⚔ Raid a base",[el("p",{class:"sub",text:`You: 🏆 ${mine}. Loot pays for ${Math.max(0,RD_RAID_LOOT-B.loot)} more raid${RD_RAID_LOOT-B.loot===1?"":"s"} today; trophies count every time.`}),el("h4",{text:"Players"}),l1,el("h4",{text:"Rival crews (new bases every day)"}),l2],[["Back",()=>rdHub(),1]],()=>rdHub(),true); }
+function rdSquadModal(T){ if(!T){ rdTip("That base isn't available right now."); return; } const B=bdS(), L=rdLimits(); const sq={}; for(const k of RD_SQ) sq[k]=Math.max(0,Math.floor(+B.sq[k])||0);
+  const used=()=>RD_SQ.reduce((s,k)=>s+sq[k]*RD_EN[k].sq,0); const fix=()=>{ for(const k of [...RD_SQ].reverse()){ while(used()>L.cap&&sq[k]>0) sq[k]--; } }; if(B.tro<150) sq.boss=0; fix();
+  const capEl=el("b"), list=el("div",{class:"rdsq"});
+  const draw=()=>{ capEl.textContent=`Squad ${used()}/${L.cap} points`; list.replaceChildren(...RD_SQ.map(k=>{ const E=RD_EN[k], lock=k==="boss"&&B.tro<150;
+      return el("div",{class:"rdsqr"+(lock?" locked":""),style:`--c:${E.col}`},el("div",{class:"grow"},el("b",{text:`${E.n} · ${E.sq} pt${E.sq>1?"s":""}`}),el("small",{text:lock?"🔒 Unlocks at 150 trophies.":E.d})),
+        el("button",{class:"btn",type:"button","aria-label":"Fewer "+E.n,disabled:lock||sq[k]<=0||null,text:"−",onclick:()=>{ sq[k]--; draw(); }}),el("strong",{text:String(sq[k])}),el("button",{class:"btn",type:"button","aria-label":"More "+E.n,disabled:lock||used()+E.sq>L.cap||(k==="boss"&&sq[k]>=1)||null,text:"+",onclick:()=>{ sq[k]++; draw(); }})); })); };
+  draw(); const power=rdBasePower(T.base,T.prof);
+  rdModal(`⚔ Raid ${T.name}`,[el("div",{class:"rdinfo"},el("div",{class:"rdstat"},el("span",{text:"Target"}),el("b",{text:`🏆 ${T.tro} · power ${power}`}),el("small",{text:`${T.base.tw.length} towers, ${T.base.walls.length} walls`})),el("div",{class:"rdstat"},el("span",{text:"Your Drone Bay"}),el("b",{text:`${L.cap} points · +${Math.round((L.hp-1)*100)}% HP`}),el("small",{text:"PSUs and cells add squad points. Every part you own adds drone HP."}))),
+    capEl,list,el("p",{class:"sub",text:"Tap an open entry on the left edge of their roof to send the selected drone in. You have 2 minutes. Drain 25% for ★, 60% for ★★, 100% for ★★★."})],
+    [["Launch raid",()=>{ if(!used()){ rdTip("Add some drones first."); return; } B.sq={...sq}; persist(); rdModalClose(); rdAttackStart(T,sq,L); },1],["Back",()=>rdRaidList()]],()=>rdRaidList(),true); }
+function rdAttackStart(T,sq,L){ RD.mode="attack"; RD.mod={}; rdLoadBase(T.base,T.prof); RD.state="play"; RD.paused=false; RD.speed=1; RD.bSpd.textContent="1×"; RD.bPause.hidden=false; RD.bSpd.hidden=false; RD.bB.hidden=false; RD.bA.hidden=true;
+  RD.en=[]; RD.shots=[]; RD.fx=[]; RD.txt=[]; RD.sel=null; RD.pick=null; RD.threat=1; RD.wave=1; RD.kills=0; RD.leaks=0;
+  RD.atk={T,squad:{...sq},left:{...sq},sel:RD_SQ.find(k=>sq[k]>0),time:RD_ATK_TIME,vault:100,hp:L.hp*(RD_ATKB+T.tro/RD_ATKS),dcd:0,sent:0}; RD.sub.textContent=`Raiding ${T.name} · 🏆 ${T.tro}`;
+  rdBuildBar(); rdHud(); rdCard(); rdFloat(RD_VW/2,RD_VH/2-20,"Tap an open entry on the left edge to send drones in","#ff5a4a",3); beep(180,.15,"sawtooth",.05); }
+function rdSqSel(k){ if(!RD||RD.mode!=="attack") return; if(!(RD.atk.left[k]>0)){ rdTip("None of those left."); return; } RD.atk.sel=k; rdBuildBar(); }
+function rdDeploy(row){ const A=RD.atk; if(RD.state!=="play") return; let k=A.sel; if(!(A.left[k]>0)){ k=RD_SQ.find(q=>A.left[q]>0); A.sel=k; rdBuildBar(); } if(!k){ rdTip("Your whole squad is in the air."); return; }
+  const P=RD.map.paths[row]; if(!P){ rdTip("That entry is walled off. Pick a row with a red arrow."); beep(150,.08); return; } if(A.dcd>0) return; A.dcd=.22;
+  rdSpawn(k,P,0); A.left[k]--; A.sent++; rdFloat(30,(row+.5)*RD_T-14,"▶","#ff5a4a",.5); beep(300+Math.random()*80,.04,"sawtooth",.03); if(!(A.left[k]>0)){ const nx=RD_SQ.find(q=>A.left[q]>0); if(nx) A.sel=nx; rdBuildBar(); } else rdHud(); }
+function rdAttackEnd(){ if(!RD||RD.mode!=="attack"||RD.state!=="play") return; RD.state="over"; const A=RD.atk, T=A.T, B=bdS(), mine=B.tro; const pct=clamp(Math.round(100-A.vault),0,100), stars=rdStars(pct);
+  const gain=stars?Math.round(clamp(30+(T.tro-mine)/20,10,50)*stars/3):0, lose=stars?0:Math.round(clamp(15+(mine-T.tro)/40,5,25)); const dTro=stars?gain:-lose; B.tro=Math.max(0,B.tro+dTro); if(stars){ B.aw++; B.stars+=stars; } else B.al++;
+  B.hit[T.uid]=(B.hit[T.uid]||0)+1; let chips=0, cr=0; const paid=B.loot<RD_RAID_LOOT; if(stars&&paid){ chips=Math.min(60,stars*(8+Math.floor(T.tro/40))); cr=stars*30; B.loot++; save.chips+=chips; save.credits+=cr; }
+  try{ addXp(stars*8+2,"Rooftop raid"); questEvent("rd:attack"); if(stars) questEvent("rd:attackwin"); }catch(e){}
+  if(!T.npc&&DB&&myId){ const dt=stars?-gain:Math.max(3,Math.round(lose/2)); try{ DB.collection("bdRaids").add({att:myId,an:String(myName||"Runner").slice(0,24),def:T.uid,stars,pct,dt,at:Date.now()}).catch(()=>{}); }catch(e){} }
+  persist(); hud(); rdHud();
+  if(stars){ [523,659,784,1046].slice(0,stars+1).forEach((f,i)=>setTimeout(()=>beep(f,.09,"square",.04),i*110)); } else { beep(196,.25,"triangle"); setTimeout(()=>beep(147,.4,"triangle"),220); }
+  const st=(a,b)=>el("div",{class:"rdstat"},el("span",{text:a}),el("b",{text:b}));
+  setTimeout(()=>{ if(!RD) return; rdModal(stars?`${"★".repeat(stars)}${"☆".repeat(3-stars)} Raid on ${T.name}`:`☆☆☆ ${T.name} held`,[el("div",{class:"rdinfo"},st("Vault drained",`${pct}%`),st("Drones sent",String(A.sent)),st("Drones shot down",String(RD.kills)),st("Trophies",`${dTro>0?"+":""}${dTro} → 🏆 ${B.tro}`)),
+      el("div",{class:"rdpay"},el("b",{text:stars?(paid?`+${chips} chips · +₵${cr}`:"No loot left today (8 paid raids a day). Trophies still count."):"No loot. Their base held."})),
+      el("p",{class:"sub",text:stars?"Want to hit harder? Owning more parts makes your drones tougher, and PSUs and power cells add squad points.":"Look at their layout: Cryo Fans slow scouts, Laser Rigs shred haulers, and Spotlight Cams or Overclock Nodes reveal glitch drones. Try a different entry or a different squad."})],
+      [["Raid another base",()=>{ rdModalClose(); rdRaidList(); },1],["Back to the roof",()=>{ rdModalClose(); rdHub(); }]],()=>{ rdModalClose(); rdHub(); }); },700); }
 
 /* ---------- simulation */
-function rdHit(e,dmg,pierce){ if(e.dead) return; const E=RD_EN[e.k]; if(E.armor&&!pierce) dmg*=1-E.armor; e.hp-=dmg; e.flash=.08; if(e.hp<=0) rdKill(e); }
-function rdKill(e){ if(e.dead) return; e.dead=true; const E=RD_EN[e.k]; const b=Math.round(E.b*(RD.mod.bounty||1)); RD.energy+=b; RD.kills++; RD.emp=Math.min(RD_EMP_MAX,RD.emp+(E.boss?12:e.k==="mite"?.4:1));
+function rdSpawn(k,P,d){ if(!P) return null; const E=RD_EN[k]; let hm, sm;
+  if(RD.mode==="attack"){ hm=RD.atk.hp; sm=1; } else { hm=(1+.18*(RD.wave-1))*(1+.22*(RD.threat-1)); sm=(RD.mod.spd||1)*(1+Math.min(.2,.01*(RD.threat-1))); }
+  const hp=Math.round(E.hp*hm); const e={id:++RD.uid,k,P,hp,max:hp,d:d||0,spd:E.spd*RD_T*sm,slowT:0,slowF:0,stunT:0,cloakT:E.cloak?1.5+Math.random()*1.5:0,cloaked:false,flash:0,x:0,y:0,a:0,ph:Math.random()*6,mark:0};
+  const p=rdPos(e.d,P); e.x=p[0]; e.y=p[1]; e.a=p[2]; RD.en.push(e); if(E.boss){ beep(90,.5,"sawtooth",.06); RD.shake=.6; } return e; }
+function rdHit(e,dmg,pierce){ if(e.dead) return; const E=RD_EN[e.k]; if(E.armor&&!pierce) dmg*=1-E.armor; e.hp-=dmg*(1+(e.mark||0)); e.flash=.08; if(e.hp<=0) rdKill(e); }
+function rdKill(e){ if(e.dead) return; e.dead=true; const E=RD_EN[e.k]; RD.kills++;
+  if(RD.mode==="night"){ const b=Math.round(E.b*(RD.mod.bounty||1)); RD.energy+=b; RD.emp=Math.min(RD_EMP_MAX,RD.emp+(E.boss?12:e.k==="mite"?.4:1)); if(!E.boss&&Math.random()<.5) rdFloat(e.x,e.y-12,`+${b}⚡`,"#f5e663",.7); }
   rdBurst(e.x,e.y,E.col,E.boss?60:10,E.boss?260:110); if(E.boss){ RD.shake=.8; rdFloat(e.x,e.y-30,"DATA LEECH DOWN!","#43f0a4",2.4); beep(523,.1); setTimeout(()=>beep(659,.1),100); setTimeout(()=>beep(784,.2),200); }
-  else if(Math.random()<.5) rdFloat(e.x,e.y-12,`+${b}⚡`,"#f5e663",.7);
-  if(E.split){ for(let i=0;i<E.split;i++){ rdSpawn("mite",Math.max(0,e.d-8-i*12)); const m=RD.en[RD.en.length-1]; m.d=Math.max(0,e.d-6-i*14); } }
+  if(E.split){ for(let i=0;i<E.split;i++) rdSpawn("mite",e.P,Math.max(0,e.d-6-i*14)); }
   if(!E.boss&&Math.random()<.25) beep(880+Math.random()*300,.03,"square",.02); }
-function rdLeak(e){ e.dead=true; const E=RD_EN[e.k]; const s=Math.min(RD.haul,E.steal); RD.haul-=s; RD.leaks++; RD.flash=.35; rdFloat(RD_VW-90,(RD.map.fy+.5)*RD_T-60,`-${s} chips`,"#ff5a4a",1.2); beep(110,.2,"sawtooth",.05);
-  if(RD.haul<=0) rdEnd(false); }
+function rdLeak(e){ e.dead=true; const E=RD_EN[e.k]; RD.leaks++; RD.flash=.35; const fy=e.y-40;
+  if(RD.mode==="attack"){ const s=E.vs*(1-RD.sh); RD.atk.vault=Math.max(0,RD.atk.vault-s); rdFloat(RD_VW-90,fy,`+${Math.round(s)}% drained`,"#43f0a4",1.2); beep(660,.08,"square",.04); if(RD.atk.vault<=0) rdAttackEnd(); return; }
+  const s=Math.min(RD.haul,Math.max(1,Math.round(E.steal*(1-RD.sh)))); RD.haul-=s; rdFloat(RD_VW-90,fy,`-${s} chips`,"#ff5a4a",1.2); beep(110,.2,"sawtooth",.05); if(RD.haul<=0) rdNightEnd(false); }
 function rdTargets(tw,R){ const out=[]; for(const e of RD.en){ if(e.dead||(e.cloaked&&!e.rev)) continue; const dd=Math.hypot(e.x-tw.x,e.y-tw.y); if(dd<=R+RD_EN[e.k].r*.5) out.push([e,dd]); } return out; }
-function rdPick(tw,list){ if(!list.length) return null; let b=list[0]; for(const it of list){ const e=it[0], be=b[0]; if(tw.mode==="strong"?e.hp>be.hp:tw.mode==="close"?it[1]<b[1]:e.d>be.d) b=it; } return b[0]; }
-function rdStep(dt){ RD.t+=dt; const M=RD.map;
-  if(RD.waveOn){ RD.qt+=dt; while(RD.q.length&&RD.q[0].at<=RD.qt){ rdSpawn(RD.q.shift().k); } }
-  else if(RD.cd>0){ RD.cd-=dt; if(RD.cd<=0){ RD.cd=-1; rdNextWave(); } }
-  const clocks=RD.towers.filter(t=>t.k==="clock"), decoys=RD.towers.filter(t=>t.k==="decoy"&&!t.down);
-  for(const e of RD.en){ if(e.dead) continue; const E=RD_EN[e.k];
+function rdPick(tw,list){ if(!list.length) return null; let b=list[0]; for(const it of list){ const e=it[0], be=b[0]; if(tw.mode==="strong"?e.hp>be.hp:tw.mode==="close"?it[1]<b[1]:(e.d/e.P.tot)>(be.d/be.P.tot)) b=it; } return b[0]; }
+function rdStep(dt){ RD.t+=dt;
+  if(RD.mode==="night"){ if(RD.waveOn){ RD.qt+=dt; while(RD.q.length&&RD.q[0].at<=RD.qt){ rdSpawn(RD.q.shift().k,rdNightPath()); } } else if(RD.cd>0){ RD.cd-=dt; if(RD.cd<=0){ RD.cd=-1; rdNextWave(); } } }
+  else if(RD.mode==="attack"){ const A=RD.atk; A.time-=dt; A.dcd-=dt; if(A.time<=0){ rdAttackEnd(); return; } }
+  const clocks=RD.towers.filter(t=>t.k==="clock"||t.k==="cam"), cams=RD.towers.filter(t=>t.k==="cam");
+  for(const e of [...RD.en]){ if(e.dead) continue; const E=RD_EN[e.k];
     if(E.cloak){ e.cloakT-=dt; if(e.cloakT<=0){ e.cloaked=!e.cloaked; e.cloakT=e.cloaked?1.3*(RD.mod.cloak||1):2.2+Math.random(); } } e.rev=e.cloaked&&clocks.some(c=>Math.hypot(c.x-e.x,c.y-e.y)<=c.st.range+8);
+    e.mark=0; for(const c of cams) if(Math.hypot(c.x-e.x,c.y-e.y)<=c.st.range+8) e.mark=Math.max(e.mark,c.st.mark);
     if(e.slowT>0){ e.slowT-=dt; if(e.slowT<=0) e.slowF=0; } if(e.flash>0) e.flash-=dt;
-    if(E.boss){ e.spawnT=(e.spawnT||4)-dt; if(e.spawnT<=0&&e.stunT<=0){ e.spawnT=4.5; rdSpawn("scout",Math.max(0,e.d-10)); rdFloat(e.x,e.y-34,"spawning scouts","#ff8a8a",.8); } }
+    if(E.boss){ e.spawnT=(e.spawnT||4)-dt; if(e.spawnT<=0&&e.stunT<=0){ e.spawnT=4.5; rdSpawn("scout",e.P,Math.max(0,e.d-10)); rdFloat(e.x,e.y-34,"spawning scouts","#ff8a8a",.8); } }
     let v=e.spd*(1-e.slowF); if(e.stunT>0){ e.stunT-=dt; v=0; }
-    let blocked=null; for(const dc of decoys){ if(e.d<=dc.pd&&e.d>=dc.pd-RD_T*.62){ blocked=dc; break; } }
-    if(blocked){ if(E.boss){ blocked.hp=0; } else { blocked.hp-=(8+E.steal*4)*dt; e.d=Math.max(e.d,blocked.pd-RD_T*.62); v=0; e.hack=blocked; } if(blocked.hp<=0&&!blocked.down){ blocked.down=true; rdBurst(blocked.x,blocked.y,"#ffb84a",24,140); rdFloat(blocked.x,blocked.y-20,"Decoy down","#ffb84a",1); beep(160,.15,"square",.04); } } else e.hack=null;
-    e.d+=v*dt; const p=rdPos(e.d); e.x=p[0]; e.y=p[1]; e.a=p[2]; if(e.d>=M.tot) rdLeak(e); if(RD.state!=="play") return; }
-  for(const tw of RD.towers){ const s=tw.st, rate=(s.rate||0)*(1+tw.boost); tw.cd-=dt;
-    if(tw.k==="pulse"){ const list=rdTargets(tw,s.range); const e=rdPick(tw,list); if(e){ tw.ang=Math.atan2(e.y-tw.y,e.x-tw.x); if(tw.cd<=0){ tw.cd=1/rate; RD.shots.push({x:tw.x+Math.cos(tw.ang)*18,y:tw.y+Math.sin(tw.ang)*18,e,dmg:s.dmg,sp:640,col:RD_TW.pulse.col}); tw.kick=.08; } } }
-    else if(tw.k==="cryo"){ if(tw.cd<=0){ const R=s.range; let any=false; for(const e of RD.en){ if(e.dead) continue; if(Math.hypot(e.x-tw.x,e.y-tw.y)<=R+RD_EN[e.k].r*.5){ any=true; e.slowF=Math.max(e.slowF,RD_EN[e.k].boss?s.slow*.5:s.slow); e.slowT=Math.max(e.slowT,s.sd); rdHit(e,s.dmg); } } if(any){ tw.cd=1/rate; RD.fx.push({k:"ring",x:tw.x,y:tw.y,r:R,t:0,d:.45,col:"#8ff0ff"}); } } }
+    let blocked=null; for(const dc of e.P.decoys){ const t=dc.tw; if(t.down||!RD.towers.includes(t)) continue; if(e.d<=dc.pd&&e.d>=dc.pd-RD_T*.62){ blocked=t; break; } }
+    if(blocked){ const pd=e.P.decoys.find(q=>q.tw===blocked).pd; if(E.boss){ blocked.hp=0; } else { blocked.hp-=(8+E.steal*4)*dt; e.d=Math.max(e.d,pd-RD_T*.62); v=0; e.hack=blocked; } if(blocked.hp<=0&&!blocked.down){ blocked.down=true; rdBurst(blocked.x,blocked.y,"#ffb84a",24,140); rdFloat(blocked.x,blocked.y-20,"Decoy down","#ffb84a",1); beep(160,.15,"square",.04); } } else e.hack=null;
+    e.d+=v*dt; const p=rdPos(e.d,e.P); e.x=p[0]; e.y=p[1]; e.a=p[2]; if(e.d>=e.P.tot) rdLeak(e); if(RD.state!=="play") return; }
+  for(const tw of RD.towers){ const s=tw.st, rate=(s.rate||0)*(1+tw.boost); tw.cd-=dt; if(tw.k==="decoy"&&tw.down) continue;
+    if(tw.k==="pulse"){ const e=rdPick(tw,rdTargets(tw,s.range)); if(e){ tw.ang=Math.atan2(e.y-tw.y,e.x-tw.x); if(tw.cd<=0){ tw.cd=1/rate; RD.shots.push({x:tw.x+Math.cos(tw.ang)*18,y:tw.y-8+Math.sin(tw.ang)*18,e,dmg:s.dmg,sp:640,col:RD_TW.pulse.col}); tw.kick=.08; } } }
+    else if(tw.k==="cryo"){ if(tw.cd<=0){ const R=s.range; let any=false; for(const e of [...RD.en]){ if(e.dead) continue; if(Math.hypot(e.x-tw.x,e.y-tw.y)<=R+RD_EN[e.k].r*.5){ any=true; e.slowF=Math.max(e.slowF,RD_EN[e.k].boss?s.slow*.5:s.slow); e.slowT=Math.max(e.slowT,s.sd); rdHit(e,s.dmg); } } if(any){ tw.cd=1/rate; RD.fx.push({k:"ring",x:tw.x,y:tw.y,r:R,t:0,d:.45,col:"#8ff0ff"}); } } }
     else if(tw.k==="laser"){ const list=rdTargets(tw,s.range); let e=tw.tgt; if(!e||e.dead||!list.some(i=>i[0]===e)){ e=rdPick(tw,list); if(e!==tw.tgt) tw.heat=0; tw.tgt=e; } if(e){ tw.ang=Math.atan2(e.y-tw.y,e.x-tw.x); tw.heat=Math.min(1.5,tw.heat+dt*.6*(1+tw.boost)); rdHit(e,s.dps*(1+tw.heat)*(1+tw.boost*.6)*dt,true); } else tw.heat=Math.max(0,tw.heat-dt); }
-    else if(tw.k==="tesla"){ if(tw.cd<=0){ const list=rdTargets(tw,s.range); let e=rdPick(tw,list); if(e){ tw.cd=1/rate; const hit=[e], pts=[[tw.x,tw.y-22],[e.x,e.y]]; let dmg=s.dmg; rdHit(e,dmg,false);
+    else if(tw.k==="tesla"){ if(tw.cd<=0){ let e=rdPick(tw,rdTargets(tw,s.range)); if(e){ tw.cd=1/rate; const hit=[e], pts=[[tw.x,tw.y-22],[e.x,e.y]]; let dmg=s.dmg; rdHit(e,dmg,false);
           for(let j=1;j<s.chain;j++){ let nb=null, nd=1.7*RD_T; for(const o of RD.en){ if(o.dead||hit.includes(o)||(o.cloaked&&!o.rev)) continue; const dd=Math.hypot(o.x-e.x,o.y-e.y); if(dd<nd){ nd=dd; nb=o; } } if(!nb) break; dmg*=.85; hit.push(nb); pts.push([nb.x,nb.y]); rdHit(nb,dmg,false); e=nb; }
           RD.fx.push({k:"bolt",pts,t:0,d:.18,col:"#f5e663"}); if(Math.random()<.5) beep(1400+Math.random()*400,.03,"sawtooth",.015); } } } }
   for(const sh of RD.shots){ const e=sh.e; if(!e||e.dead){ sh.dead=true; continue; } const dx=e.x-sh.x, dy=e.y-sh.y, dd=Math.hypot(dx,dy), mv=sh.sp*dt; if(dd<=mv+4){ rdHit(e,sh.dmg,false); sh.dead=true; RD.fx.push({k:"spark",x:e.x,y:e.y,t:0,d:.15,col:sh.col}); } else { sh.x+=dx/dd*mv; sh.y+=dy/dd*mv; } }
   RD.shots=RD.shots.filter(s=>!s.dead); RD.en=RD.en.filter(e=>!e.dead);
   for(const f of RD.fx){ f.t+=dt; if(f.vx!=null){ f.x+=f.vx*dt; f.y+=f.vy*dt; f.vx*=.92; f.vy*=.92; } } RD.fx=RD.fx.filter(f=>f.t<f.d); if(RD.fx.length>420) RD.fx.splice(0,RD.fx.length-420);
   for(const x of RD.txt){ x.t+=dt; x.y-=14*dt; } RD.txt=RD.txt.filter(x=>x.t<x.d);
+  if(RD.mode==="attack"){ const A=RD.atk; if(!RD.en.length&&RD_SQ.every(k=>!(A.left[k]>0))) rdAttackEnd(); return; }
   if(RD.waveOn&&!RD.q.length&&!RD.en.length){ RD.waveOn=false; const bonus=15+4*RD.wave; RD.energy+=bonus;
-    if(RD.wave>=RD_WAVES){ rdEnd(true); return; } rdFloat(RD_VW/2,70,`Wave ${RD.wave} cleared · +${bonus}⚡`,"#43f0a4",1.8); RD.cd=12; beep(659,.07); setTimeout(()=>beep(880,.09),80); } }
+    if(RD.wave>=RD_WAVES){ rdNightEnd(true); return; } rdFloat(RD_VW/2,70,`Wave ${RD.wave} cleared · +${bonus}⚡`,"#43f0a4",1.8); RD.cd=12; beep(659,.07); setTimeout(()=>beep(880,.09),80); } }
 function rdBurst(x,y,col,n,sp){ for(let i=0;i<n;i++){ const a=Math.random()*7, v=sp*(.3+Math.random()); RD.fx.push({k:"p",x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,d:.35+Math.random()*.4,col,s:1.5+Math.random()*2.5}); } }
 function rdFloat(x,y,t,col,d){ RD.txt.push({x,y,s:t,col,t:0,d:d||1}); if(RD.txt.length>24) RD.txt.shift(); }
 
-/* ---------- end of a raid */
-function rdEnd(win){ if(!RD||RD.state!=="play") return; RD.state="over"; RD.sel=null; RD.pick=null; rdCard(); rdHud(); const S=rdS(), daily=RD.daily, kept=Math.max(0,Math.floor(RD.haul)), cleared=win?RD_WAVES:RD.wave-1, perfect=win&&RD.leaks===0;
-  let chips, cr, xp, parts=[], note="";
-  if(daily){ chips=kept; cr=15*cleared+(win?100:0)+(perfect?100:0); xp=6*cleared+(win?30:0); const np=(win?2:0)+(cleared>=5&&!win?1:0)+(perfect?1:0);
-    for(let i=0;i<np;i++){ let r=rollRarity(.15*RD.threat+(perfect?1:0)); if(perfect&&i===np-1&&TIER[r]<2) r="rare"; const pool=CAT.filter(p=>p.r===r&&RD_DROP.includes(p.t)); const p=pool[Math.floor(Math.random()*pool.length)]; if(p){ addItem(p.id,1); parts.push(p); } }
-    S.day=dayKey(); S.raids++; if(cleared>S.bestWave) S.bestWave=cleared;
-    if(win){ S.wins++; S.best=Math.max(S.best,RD.threat); S.streak=S.lastWin===rdYesterday()?S.streak+1:1; S.lastWin=dayKey(); if(perfect) S.perfect++; const nt=Math.min(25,S.threat+1); note=nt>S.threat?`Threat level rises to ${nt}. Tomorrow's drones hit harder, and the haul gets bigger.`:"You're at the max threat level."; S.threat=nt; if(S.streak>1){ const sb=Math.min(7,S.streak)*15; cr+=sb; note+=` Win streak ${S.streak} nights: +₵${sb}.`; } }
-    else note="The roof fell tonight. Your threat level stays the same. Come back tomorrow for another shot, or run practice raids to test layouts.";
-    try{ questEvent("rd:raid"); if(win) questEvent("rd:win"); }catch(e){} }
-  else { chips=Math.floor(kept/5); cr=3*cleared; xp=2*cleared; note="Practice raids pay a little and never change your threat level."; }
-  save.chips+=chips; save.credits+=cr; try{ addXp(xp,"Rooftop Defense"); }catch(e){} persist(); hud();
-  if(win){ [523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,.09,"square",.04),i*90)); } else { beep(196,.25,"triangle"); setTimeout(()=>beep(147,.4,"triangle"),220); }
-  const rw=el("div",{class:"rdinfo"},el("div",{class:"rdstat"},el("span",{text:"Waves cleared"}),el("b",{text:`${cleared}/${RD_WAVES}`})),el("div",{class:"rdstat"},el("span",{text:"Chips protected"}),el("b",{text:`${kept}/${RD.haul0}`})),
-    el("div",{class:"rdstat"},el("span",{text:"Drones taken down"}),el("b",{text:String(RD.kills)})),el("div",{class:"rdstat"},el("span",{text:"Drones that got through"}),el("b",{text:String(RD.leaks)})));
-  const pay=el("div",{class:"rdpay"},el("b",{text:`+${chips} chips · +₵${cr} · +${xp} XP`}),...parts.map(p=>el("span",{class:"r-"+p.r,text:`🔩 Drone scrap: ${p.n} (${p.r})`})));
-  setTimeout(()=>{ if(!RD) return; rdModal(win?(perfect?"🏆 PERFECT DEFENSE":"🛡 Roof defended!"):"💀 The farm got drained",[rw,pay,el("p",{class:"sub",text:note})],[["Back to the roof menu",()=>{ rdModalClose(); rdMenu(); },1],["Back to the city",()=>rdClose()]],()=>{ rdModalClose(); rdMenu(); }); },win?900:600); }
-
 /* ---------- drawing */
-function rdBG(){ const k=RD.dpr*RD.scale, c=document.createElement("canvas"); c.width=Math.max(1,Math.round(RD_VW*k)); c.height=Math.max(1,Math.round((RD_VH+RD_PAD)*k)); const g=c.getContext("2d"); g.scale(k,k); g.translate(0,RD_PAD); const M=RD.map;
-  let sd=M.i*977+13; const r=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
+function rdDrawDecor(g,k,x,y,trim){ const cx=x+RD_T/2, cy=y+RD_T/2; g.save();
+  if(k==="ac"){ g.fillStyle="#3a3550"; g.fillRect(x+8,y+10,RD_T-16,RD_T-20); g.fillStyle="#24203a"; g.beginPath(); g.arc(cx,cy,14,0,7); g.fill(); g.strokeStyle="#5a5478"; for(let a=0;a<6;a++){ g.beginPath(); g.moveTo(cx,cy); g.lineTo(cx+Math.cos(a)*13,cy+Math.sin(a)*13); g.stroke(); } }
+  else if(k==="dish"){ g.fillStyle="#4a4460"; g.fillRect(cx-3,cy,6,18); g.fillStyle="#cfd3e8"; g.beginPath(); g.ellipse(cx,cy-2,18,10,-.4,0,7); g.fill(); g.fillStyle=trim; g.beginPath(); g.arc(cx+4,cy-6,2.5,0,7); g.fill(); }
+  else if(k==="plant"){ g.fillStyle="#4a2e1e"; g.fillRect(cx-12,cy+4,24,14); g.fillStyle="#2f8a4a"; for(let i=0;i<5;i++){ g.beginPath(); g.ellipse(cx-10+i*5,cy-2-(i%2)*6,6,10,(i-2)*.3,0,7); g.fill(); } }
+  else if(k==="sign"){ g.fillStyle="#120c22"; g.fillRect(x+8,y+14,RD_T-16,24); g.strokeStyle=trim; g.shadowColor=trim; g.shadowBlur=10; g.lineWidth=2; g.strokeRect(x+8,y+14,RD_T-16,24); g.shadowBlur=0; g.fillStyle=trim; g.font="bold 9px Silkscreen, monospace"; g.textAlign="center"; g.fillText("OPEN",cx,y+30); g.fillStyle="#3a3450"; g.fillRect(cx-2,y+38,4,14); }
+  else if(k==="tank"){ g.fillStyle="#4a3a2a"; g.beginPath(); g.ellipse(cx,cy+12,20,9,0,0,7); g.fill(); g.fillStyle="#6a5238"; g.fillRect(cx-18,y+10,36,RD_T*.48); g.fillStyle="#7a6248"; g.beginPath(); g.ellipse(cx,y+11,18,6,0,0,7); g.fill(); }
+  else if(k==="lamp"){ g.fillStyle="#3a3450"; g.fillRect(cx-2,y+12,4,RD_T-18); g.fillStyle=trim; g.shadowColor=trim; g.shadowBlur=14; g.beginPath(); g.arc(cx,y+12,5,0,7); g.fill(); g.shadowBlur=0; g.globalAlpha=.08; g.beginPath(); g.arc(cx,cy+10,24,0,7); g.fill(); }
+  else if(k==="bench"){ g.fillStyle="#5a4030"; g.fillRect(x+8,cy,RD_T-16,7); g.fillRect(x+8,cy-9,RD_T-16,4); g.fillStyle="#2a2440"; g.fillRect(x+10,cy+7,3,8); g.fillRect(x+RD_T-13,cy+7,3,8); }
+  else if(k==="antenna"){ g.fillStyle="#2a2440"; g.fillRect(cx-2,y+6,4,RD_T-12); g.strokeStyle="#5a5478"; g.beginPath(); g.moveTo(cx-10,y+14); g.lineTo(cx+10,y+14); g.moveTo(cx-7,y+22); g.lineTo(cx+7,y+22); g.stroke(); g.fillStyle=Math.random()<.5?"#ff3fa8":"#ff3fa8"; g.beginPath(); g.arc(cx,y+6,3,0,7); g.fill(); }
+  else if(k==="vent"){ g.fillStyle="#2c3a48"; g.fillRect(x+10,y+12,RD_T-20,RD_T-24); g.strokeStyle="#4a5a6a"; for(let i=0;i<5;i++){ g.beginPath(); g.moveTo(x+12,y+16+i*6); g.lineTo(x+RD_T-12,y+16+i*6); g.stroke(); } }
+  else { g.fillStyle="#3a3450"; g.fillRect(x+14,y+8,3,RD_T-14); g.fillStyle=trim; g.beginPath(); g.moveTo(x+17,y+8); g.lineTo(x+RD_T-10,y+16); g.lineTo(x+17,y+24); g.closePath(); g.fill(); }
+  g.restore(); }
+function rdDrawWall(g,x,y,ws,trim,M){ const nb=(dx,dy)=>M.wallSet.has((x/RD_T+dx)+","+(y/RD_T+dy)); g.save();
+  if(ws===0){ g.fillStyle="#3a0f1e"; g.fillRect(x+2,y+2,RD_T-4,RD_T-4); g.fillStyle="#5a1630"; for(let i=0;i<3;i++) g.fillRect(x+6+i*17,y+6,10,RD_T-12); g.strokeStyle=trim; g.shadowColor=trim; g.shadowBlur=8; g.lineWidth=2; g.beginPath(); g.moveTo(x+3,y+3); g.lineTo(x+RD_T-3,y+3); g.stroke(); }
+  else if(ws===1){ g.fillStyle="#1e2030"; g.fillRect(x+3,y+3,RD_T-6,RD_T-6); g.strokeStyle="#3a3e58"; g.strokeRect(x+3.5,y+3.5,RD_T-7,RD_T-7); for(let i=0;i<5;i++){ g.fillStyle="#2a2e44"; g.fillRect(x+8,y+8+i*9,RD_T-16,5); g.fillStyle=(i+x/RD_T+y/RD_T)%2?trim:"#43f0a4"; g.fillRect(x+RD_T-14,y+9+i*9,3,3); } }
+  else if(ws===2){ g.fillStyle="#0c0818"; g.fillRect(x+4,y+4,RD_T-8,RD_T-8); g.strokeStyle=trim; g.shadowColor=trim; g.shadowBlur=12; g.lineWidth=2; g.strokeRect(x+5,y+5,RD_T-10,RD_T-10); g.globalAlpha=.25; g.fillStyle=trim; g.fillRect(x+8,y+8,RD_T-16,RD_T-16); }
+  else { g.fillStyle="#5a3e24"; g.fillRect(x+3,y+3,RD_T-6,RD_T-6); g.strokeStyle="#3a2814"; g.lineWidth=2; g.strokeRect(x+4,y+4,RD_T-8,RD_T-8); g.beginPath(); g.moveTo(x+4,y+4); g.lineTo(x+RD_T-4,y+RD_T-4); g.moveTo(x+RD_T-4,y+4); g.lineTo(x+4,y+RD_T-4); g.stroke(); g.fillStyle=trim; g.fillRect(x+4,y+RD_T/2-2,RD_T-8,3); }
+  g.restore(); g.shadowBlur=0;
+  if(nb(1,0)){ g.fillStyle=ws===2?trim:"rgba(0,0,0,.35)"; g.globalAlpha=ws===2?.35:1; g.fillRect(x+RD_T-4,y+RD_T/2-4,8,8); g.globalAlpha=1; } }
+function rdBG(){ const k=RD.dpr*RD.scale, c=document.createElement("canvas"); c.width=Math.max(1,Math.round(RD_VW*k)); c.height=Math.max(1,Math.round((RD_VH+RD_PAD)*k)); const g=c.getContext("2d"); g.scale(k,k); g.translate(0,RD_PAD); const M=RD.map, F=RD_FLOORS[M.fl]||RD_FLOORS[0], trim=M.trim;
+  let sd=rdSeed((M.nm||"")+M.fl+M.tr)%2147483646+1; const r=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
   const sky=g.createLinearGradient(0,-RD_PAD,0,0); sky.addColorStop(0,"#0a0620"); sky.addColorStop(1,"#241040"); g.fillStyle=sky; g.fillRect(0,-RD_PAD,RD_VW,RD_PAD);
   for(let i=0;i<40;i++){ g.fillStyle=`rgba(255,255,255,${.2+r()*.5})`; g.fillRect(r()*RD_VW,-RD_PAD+r()*RD_PAD*.6,1.2,1.2); }
   for(let l=0;l<2;l++){ let x=-10; while(x<RD_VW){ const bw=24+r()*60, bh=(l?10:18)+r()*(l?14:20); g.fillStyle=l?"#1a0f30":"#120a26"; g.fillRect(x,-bh,bw,bh); for(let wy=-bh+4;wy<-3;wy+=6) for(let wx=x+4;wx<x+bw-4;wx+=7) if(r()<.3){ g.fillStyle=["#ff3fa8","#38e8ff","#ffb84a","#cf72ff"][Math.floor(r()*4)]; g.globalAlpha=.35+r()*.4; g.fillRect(wx,wy,3,3); g.globalAlpha=1; } x+=bw+3; } }
-  const rt=0; g.fillStyle="#1a1428"; g.fillRect(0,0,RD_VW,RD_VH); g.fillStyle="#2e2448"; g.fillRect(0,-6,RD_VW,8); g.fillStyle="#38e8ff"; g.globalAlpha=.45; g.fillRect(0,-6,RD_VW,1.5); g.globalAlpha=1;
-  for(let y=0;y<RD_H;y++) for(let x=0;x<RD_W;x++){ const y0=Math.max(rt,y*RD_T); g.fillStyle=(x+y)%2?"#1c1630":"#1f1834"; g.fillRect(x*RD_T,y0,RD_T,(y+1)*RD_T-y0); g.strokeStyle="rgba(120,100,180,.10)"; g.strokeRect(x*RD_T+.5,y0+.5,RD_T-1,(y+1)*RD_T-y0-1); if(r()<.12){ g.fillStyle="rgba(0,0,0,.18)"; g.beginPath(); g.ellipse(x*RD_T+r()*RD_T,y*RD_T+r()*RD_T,6+r()*10,3+r()*5,0,0,7); g.fill(); } }
-  g.lineCap="round"; g.lineJoin="round"; const P=M.pts; const trace=()=>{ g.beginPath(); g.moveTo(P[0][0],P[0][1]); for(const p of P.slice(1)) g.lineTo(p[0],p[1]); };
-  g.strokeStyle="#0a0714"; g.lineWidth=RD_T*.9; trace(); g.stroke(); g.strokeStyle="#38e8ff"; g.shadowColor="#38e8ff"; g.shadowBlur=12; g.lineWidth=RD_T*.76; trace(); g.stroke(); g.shadowBlur=0; g.strokeStyle="#120d22"; g.lineWidth=RD_T*.7; trace(); g.stroke();
-  g.shadowBlur=0; g.strokeStyle="rgba(56,232,255,.12)"; g.lineWidth=1; g.setLineDash([6,10]); trace(); g.stroke(); g.setLineDash([]);
-  for(const key of M.block){ const [bx,by]=key.split(",").map(Number); const x=bx*RD_T, y=by*RD_T, kind=(bx*7+by*3+M.i)%4;
-    g.fillStyle="rgba(0,0,0,.35)"; g.fillRect(x+8,y+12,RD_T-10,RD_T-12);
-    if(kind===0){ g.fillStyle="#3a3550"; g.fillRect(x+6,y+8,RD_T-12,RD_T-16); g.fillStyle="#24203a"; g.beginPath(); g.arc(x+RD_T/2,y+RD_T/2,16,0,7); g.fill(); g.strokeStyle="#5a5478"; for(let a=0;a<6;a++){ g.beginPath(); g.moveTo(x+RD_T/2,y+RD_T/2); g.lineTo(x+RD_T/2+Math.cos(a)*15,y+RD_T/2+Math.sin(a)*15); g.stroke(); } }
-    else if(kind===1){ g.fillStyle="#2c4a5a"; g.fillRect(x+8,y+8,RD_T-16,RD_T-16); g.fillStyle="rgba(143,240,255,.25)"; g.fillRect(x+12,y+12,RD_T-24,RD_T-24); g.strokeStyle="#8ff0ff"; g.globalAlpha=.4; g.strokeRect(x+12.5,y+12.5,RD_T-25,RD_T-25); g.globalAlpha=1; }
-    else if(kind===2){ g.fillStyle="#4a3a2a"; g.beginPath(); g.ellipse(x+RD_T/2,y+RD_T*.62,22,12,0,0,7); g.fill(); g.fillStyle="#6a5238"; g.fillRect(x+RD_T/2-20,y+10,40,RD_T*.5); g.fillStyle="#7a6248"; g.beginPath(); g.ellipse(x+RD_T/2,y+12,20,6,0,0,7); g.fill(); }
-    else { g.fillStyle="#2a2440"; g.fillRect(x+RD_T/2-3,y+6,6,RD_T-12); g.fillStyle="#3a3458"; g.fillRect(x+12,y+RD_T-18,RD_T-24,10); g.fillStyle="#ff3fa8"; g.beginPath(); g.arc(x+RD_T/2,y+8,3,0,7); g.fill(); } }
+  g.fillStyle=F.a; g.fillRect(0,0,RD_VW,RD_VH); g.fillStyle="#2e2448"; g.fillRect(0,-6,RD_VW,8); g.fillStyle=trim; g.globalAlpha=.55; g.fillRect(0,-6,RD_VW,1.5); g.globalAlpha=1;
+  for(let y=0;y<RD_H;y++) for(let x=0;x<RD_W;x++){ g.fillStyle=(x+y)%2?F.a:F.b; g.fillRect(x*RD_T,y*RD_T,RD_T,RD_T); g.strokeStyle=F.l; g.strokeRect(x*RD_T+.5,y*RD_T+.5,RD_T-1,RD_T-1); if(r()<.12){ g.fillStyle="rgba(0,0,0,.18)"; g.beginPath(); g.ellipse(x*RD_T+r()*RD_T,y*RD_T+r()*RD_T,6+r()*10,3+r()*5,0,0,7); g.fill(); } }
+  g.fillStyle="rgba(255,90,74,.08)"; g.fillRect(0,0,RD_T*.35,RD_VH); g.fillStyle="#ff5a4a"; g.globalAlpha=.5; g.fillRect(0,0,2,RD_VH); g.globalAlpha=1;
+  for(const d of M.decor) rdDrawDecor(g,d.k,d.x*RD_T,d.y*RD_T,trim);
+  for(const [x,y] of M.walls) rdDrawWall(g,x*RD_T,y*RD_T,M.ws,trim,M);
   return c; }
-function rdDrawFarm(g,t){ const M=RD.map, x=14*RD_T, y=(M.fy-1)*RD_T, w=2*RD_T, h=3*RD_T, frac=RD.haul0?clamp(RD.haul/RD.haul0,0,1):1;
-  g.fillStyle="#120c22"; g.fillRect(x+4,y+6,w-8,h-12); g.strokeStyle=frac<.35?"#ff5a4a":"#43f0a4"; g.lineWidth=2; g.shadowColor=g.strokeStyle; g.shadowBlur=12; g.strokeRect(x+5,y+7,w-10,h-14); g.shadowBlur=0;
+function rdDrawRoutes(g,t){ const M=RD.map; const draw=(P,a,w,dash)=>{ g.beginPath(); g.moveTo(P.pts[0][0],P.pts[0][1]); for(const p of P.pts.slice(1)) g.lineTo(p[0],p[1]); g.globalAlpha=a; g.lineWidth=w; g.setLineDash(dash||[]); g.stroke(); g.setLineDash([]); g.globalAlpha=1; };
+  g.lineCap="round"; g.lineJoin="round"; const hov=RD.hover?clamp(Math.floor(RD.hover[1]/RD_T),0,RD_H-1):-1;
+  if(RD.mode==="edit"){ g.strokeStyle="#ff5a4a"; for(const P of Object.values(M.paths)) draw(P,.16,6); if(M.main){ g.strokeStyle=M.trim; g.lineDashOffset=-t*30; draw(M.main,.75,3,[8,8]); g.lineDashOffset=0; } }
+  else if(RD.mode==="attack"){ g.strokeStyle="#ff5a4a"; for(const P of Object.values(M.paths)) draw(P,.12,5); const P=M.paths[hov]; if(P&&RD.state==="play"){ g.strokeStyle="#ff5a4a"; g.lineDashOffset=-t*40; draw(P,.8,3,[8,8]); g.lineDashOffset=0; } }
+  else { g.strokeStyle=M.trim; for(const P of Object.values(M.paths)) draw(P,.10,5); if(M.main){ const f=(t*.35)%1; g.fillStyle=M.trim; for(let i=0;i<M.main.tot;i+=RD_T*1.5){ const p=rdPos(i+f*RD_T*1.5,M.main); g.globalAlpha=.4; g.fillRect(p[0]-2,p[1]-2,4,4); } g.globalAlpha=1; } }
+  for(let r=0;r<RD_H;r++){ const open=!!M.paths[r], y=(r+.5)*RD_T; if(!open) continue; const pulse=.5+.4*Math.sin(t*4+r); g.fillStyle="#ff5a4a"; g.globalAlpha=RD.mode==="attack"?(r===hov?1:pulse):.45; g.beginPath(); g.moveTo(4,y-9); g.lineTo(16,y); g.lineTo(4,y+9); g.closePath(); g.fill(); g.globalAlpha=1; } }
+function rdDrawFarm(g,t){ const x=14*RD_T, y=3*RD_T, w=2*RD_T, h=3*RD_T, at=RD.mode==="attack", frac=at?clamp(RD.atk.vault/100,0,1):RD.mode==="night"&&RD.haul0?clamp(RD.haul/RD.haul0,0,1):1, trim=RD.map.trim;
+  g.fillStyle="#120c22"; g.fillRect(x+4,y+6,w-8,h-12); g.strokeStyle=frac<.35?"#ff5a4a":trim; g.lineWidth=2; g.shadowColor=g.strokeStyle; g.shadowBlur=12; g.strokeRect(x+5,y+7,w-10,h-14); g.shadowBlur=0;
   for(let i=0;i<3;i++){ const py=y+18+i*48; g.fillStyle="#1e1838"; g.fillRect(x+14,py,w-28,36); g.fillStyle="#0a0716"; g.fillRect(x+20,py+6,w-40,14); const ph=(t*.8+i*.33)%1; g.fillStyle="#ffb84a"; g.fillRect(x+22+ph*(w-52),py+9,8,8);
     for(let l=0;l<4;l++){ g.fillStyle=Math.sin(t*6+i*2+l)>0?"#43f0a4":"#1a3a2a"; g.fillRect(x+22+l*10,py+26,5,4); } }
-  g.fillStyle="#0a0716"; g.fillRect(x+10,y+h-20,w-20,8); g.fillStyle=frac<.35?"#ff5a4a":"#43f0a4"; g.fillRect(x+10,y+h-20,(w-20)*frac,8);
-  g.fillStyle="#e9e2ff"; g.font="bold 9px Silkscreen, monospace"; g.textAlign="center"; g.fillText("PRINT FARM",x+w/2,y+h-26);
-  if(RD.flash>0){ g.fillStyle=`rgba(255,90,74,${RD.flash})`; g.fillRect(x,y,w,h); } }
+  if(RD.sh>0){ g.strokeStyle="#8ff0ff"; g.globalAlpha=.25+.15*Math.sin(t*3); g.lineWidth=3; g.strokeRect(x+1,y+2,w-2,h-4); g.globalAlpha=1; }
+  g.fillStyle="#0a0716"; g.fillRect(x+10,y+h-20,w-20,8); g.fillStyle=frac<.35?"#ff5a4a":trim; g.fillRect(x+10,y+h-20,(w-20)*frac,8);
+  g.fillStyle="#e9e2ff"; g.font="bold 9px Silkscreen, monospace"; g.textAlign="center"; g.fillText(at?"THEIR VAULT":"PRINT FARM",x+w/2,y+h-26);
+  if(RD.flash>0){ g.fillStyle=at?`rgba(67,240,164,${RD.flash})`:`rgba(255,90,74,${RD.flash})`; g.fillRect(x,y,w,h); } }
 function rdDrawTower(g,tw,t){ const B=RD_TW[tw.k], x=tw.x, y=tw.y, col=B.col, sel=RD.pick===tw;
   g.fillStyle="rgba(0,0,0,.4)"; g.beginPath(); g.ellipse(x,y+18,22,7,0,0,7); g.fill();
   if(tw.k==="decoy"){ const dn=tw.down; g.fillStyle=dn?"#2a2018":"#2a1f14"; g.fillRect(x-17,y-24,34,40); g.strokeStyle=dn?"#5a4a3a":col; g.lineWidth=1.5; g.strokeRect(x-16.5,y-23.5,33,39);
     for(let i=0;i<4;i++){ g.fillStyle=dn?"#3a2a1a":(Math.sin(t*7+i*1.7)>0?col:"#5a3a10"); g.fillRect(x-12,y-18+i*9,24,4); }
-    if(!dn){ const f=clamp(tw.hp/tw.st.hp,0,1); g.fillStyle="#000"; g.fillRect(x-18,y-32,36,4); g.fillStyle=f<.35?"#ff5a4a":col; g.fillRect(x-18,y-32,36*f,4); } else { g.fillStyle="#ffb84a"; g.font="8px Silkscreen, monospace"; g.textAlign="center"; g.fillText("REBOOT",x,y-28); } }
-  else { g.fillStyle="#1a1530"; g.beginPath(); g.moveTo(x-20,y+12); g.lineTo(x-16,y-8); g.lineTo(x+16,y-8); g.lineTo(x+20,y+12); g.closePath(); g.fill(); g.strokeStyle=col; g.globalAlpha=.7; g.lineWidth=1.2; g.stroke(); g.globalAlpha=1;
-    const boost=tw.boost>0; if(boost){ g.strokeStyle="#43f0a4"; g.globalAlpha=.35+.25*Math.sin(t*6); g.beginPath(); g.ellipse(x,y+12,22,6,0,0,7); g.stroke(); g.globalAlpha=1; }
+    if(!dn){ const f=clamp(tw.hp/tw.st.hp,0,1); if(f<1){ g.fillStyle="#000"; g.fillRect(x-18,y-32,36,4); g.fillStyle=f<.35?"#ff5a4a":col; g.fillRect(x-18,y-32,36*f,4); } } else { g.fillStyle="#ffb84a"; g.font="8px Silkscreen, monospace"; g.textAlign="center"; g.fillText("REBOOT",x,y-28); } }
+  else { g.fillStyle="#1a1530"; g.beginPath(); g.moveTo(x-20,y+12); g.lineTo(x-16,y-8); g.lineTo(x+16,y-8); g.lineTo(x+20,y+12); g.closePath(); g.fill(); g.strokeStyle=tw.base?col:"#ffffff"; g.globalAlpha=.7; g.lineWidth=1.2; if(!tw.base) g.setLineDash([3,3]); g.stroke(); g.setLineDash([]); g.globalAlpha=1;
+    if(tw.boost>0){ g.strokeStyle="#43f0a4"; g.globalAlpha=.35+.25*Math.sin(t*6); g.beginPath(); g.ellipse(x,y+12,22,6,0,0,7); g.stroke(); g.globalAlpha=1; }
     g.save(); g.translate(x,y-8); g.shadowColor=col; g.shadowBlur=10;
     if(tw.k==="pulse"){ const kk=(tw.kick||0)*60; tw.kick=Math.max(0,(tw.kick||0)-.016); g.rotate(tw.ang); g.fillStyle="#2a2448"; g.fillRect(-4-kk*.1,-4,24-kk*.1,8); g.fillStyle=col; g.fillRect(14,-2.5,8,5); g.rotate(-tw.ang); g.fillStyle="#2f2850"; g.beginPath(); g.arc(0,0,10,0,7); g.fill(); g.fillStyle=col; g.beginPath(); g.arc(0,0,4,0,7); g.fill(); }
-    else if(tw.k==="cryo"){ g.fillStyle="#1e3a48"; g.beginPath(); g.arc(0,0,15,0,7); g.fill(); g.strokeStyle=col; g.lineWidth=1.5; g.beginPath(); g.arc(0,0,15,0,7); g.stroke(); g.rotate(t*(RD.waveOn?9:3)); g.fillStyle=col; for(let a=0;a<4;a++){ g.rotate(Math.PI/2); g.beginPath(); g.ellipse(7,0,7,2.6,.4,0,7); g.fill(); } }
+    else if(tw.k==="cryo"){ g.fillStyle="#1e3a48"; g.beginPath(); g.arc(0,0,15,0,7); g.fill(); g.strokeStyle=col; g.lineWidth=1.5; g.beginPath(); g.arc(0,0,15,0,7); g.stroke(); g.rotate(t*(RD.en.length?9:3)); g.fillStyle=col; for(let a=0;a<4;a++){ g.rotate(Math.PI/2); g.beginPath(); g.ellipse(7,0,7,2.6,.4,0,7); g.fill(); } }
     else if(tw.k==="laser"){ g.rotate(tw.ang); g.fillStyle="#3a1838"; g.fillRect(-8,-7,20,14); g.fillStyle=col; g.fillRect(10,-3,10,6); g.beginPath(); g.arc(-2,0,6,0,7); g.fill(); g.fillStyle=`rgba(255,255,255,${.3+tw.heat*.4})`; g.beginPath(); g.arc(-2,0,3,0,7); g.fill(); }
-    else if(tw.k==="tesla"){ g.fillStyle="#3a3418"; g.fillRect(-6,-10,12,20); g.strokeStyle=col; g.lineWidth=2; for(let i=0;i<4;i++){ g.beginPath(); g.ellipse(0,-6+i*5,9,2.5,0,0,7); g.stroke(); } g.fillStyle=col; g.beginPath(); g.arc(0,-16,5+Math.sin(t*12)*1,0,7); g.fill(); if(Math.random()<.2){ g.strokeStyle="#fff"; g.lineWidth=1; g.beginPath(); g.moveTo(0,-16); g.lineTo(rnd(-10,10),rnd(-26,-10)); g.stroke(); } }
+    else if(tw.k==="tesla"){ g.fillStyle="#3a3418"; g.fillRect(-6,-10,12,20); g.strokeStyle=col; g.lineWidth=2; for(let i=0;i<4;i++){ g.beginPath(); g.ellipse(0,-6+i*5,9,2.5,0,0,7); g.stroke(); } g.fillStyle=col; g.beginPath(); g.arc(0,-16,5+Math.sin(t*12)*1,0,7); g.fill(); }
     else if(tw.k==="clock"){ g.fillStyle="#183a2a"; g.fillRect(-11,-11,22,22); g.strokeStyle=col; g.lineWidth=1.5; g.strokeRect(-10.5,-10.5,21,21); for(let i=0;i<4;i++){ g.fillStyle=col; g.fillRect(-14+i*8,-14,2,4); g.fillRect(-14+i*8,10,2,4); } g.rotate(t*2); g.strokeStyle=col; g.beginPath(); g.arc(0,0,6,0,4.5); g.stroke(); }
+    else if(tw.k==="cam"){ const sw=Math.sin(t*1.2+tw.id)*.9; g.fillStyle="#3a3448"; g.fillRect(-3,-2,6,12); g.rotate(sw-Math.PI/2); g.fillStyle="#2a2440"; g.fillRect(-6,-7,20,14); g.fillStyle=col; g.beginPath(); g.arc(14,0,4,0,7); g.fill(); g.globalAlpha=.10; g.beginPath(); g.moveTo(14,0); g.lineTo(70,-26); g.lineTo(70,26); g.closePath(); g.fill(); g.globalAlpha=1; }
     g.restore(); g.shadowBlur=0; }
   for(let i=0;i<tw.tier;i++){ g.fillStyle=["#a8b3c6","#43f0a4","#4aa8ff","#cf72ff"][tw.tier]; g.fillRect(x-10+i*7,y+16,5,3); }
   if(tw.lvl>1){ g.fillStyle="#ffb84a"; g.font="bold 9px Silkscreen, monospace"; g.textAlign="center"; g.fillText("★".repeat(tw.lvl-1),x+16,y-18); }
   if(sel){ g.strokeStyle="#fff"; g.lineWidth=1.5; g.setLineDash([4,4]); g.strokeRect(tw.tx*RD_T+3,tw.ty*RD_T+3,RD_T-6,RD_T-6); g.setLineDash([]); } }
 function rdDrawEnemy(g,e,t){ const E=RD_EN[e.k], x=e.x, y=e.y-6+Math.sin(t*5+e.ph)*2, r=E.r; let a=1; if(e.cloaked) a=e.rev?.55:.14+.08*Math.sin(t*20);
-  g.save(); g.globalAlpha=a; g.fillStyle="rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(e.x,e.y+12,r*.9,r*.3,0,0,7); g.fill();
-  g.translate(x,y);
+  g.save(); g.globalAlpha=a; g.fillStyle="rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(e.x,e.y+12,r*.9,r*.3,0,0,7); g.fill(); g.translate(x,y);
   if(E.boss){ g.rotate(t*.4); g.fillStyle="#2a0a14"; g.beginPath(); for(let i=0;i<6;i++){ const ang=i*Math.PI/3; g.lineTo(Math.cos(ang)*r,Math.sin(ang)*r); } g.closePath(); g.fill(); g.strokeStyle=E.col; g.lineWidth=3; g.shadowColor=E.col; g.shadowBlur=18; g.stroke(); g.rotate(-t*.4);
     g.strokeStyle="#ff8aa0"; g.lineWidth=2; for(let i=0;i<6;i++){ const ang=i*Math.PI/3+t*.4, w=Math.sin(t*4+i)*6; g.beginPath(); g.moveTo(Math.cos(ang)*r,Math.sin(ang)*r); g.quadraticCurveTo(Math.cos(ang)*(r+12)+w,Math.sin(ang)*(r+12),Math.cos(ang)*(r+22),Math.sin(ang)*(r+22)); g.stroke(); }
     g.fillStyle=E.col; g.beginPath(); g.arc(0,0,9,0,7); g.fill(); g.fillStyle="#fff"; g.beginPath(); g.arc(0,0,3.5,0,7); g.fill(); g.shadowBlur=0; }
-  else { const rs=r*.95; g.strokeStyle="#3a3050"; g.lineWidth=2; for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ g.beginPath(); g.moveTo(0,0); g.lineTo(sx*rs*.8,sy*rs*.6); g.stroke(); g.strokeStyle=e.stunT>0?"#38e8ff":"rgba(200,200,220,.6)"; g.beginPath(); g.ellipse(sx*rs*.8,sy*rs*.6,rs*.5,rs*.12,e.stunT>0?0:t*30+sx,0,7); g.stroke(); g.strokeStyle="#3a3050"; }
+  else { const rs=r*.95; for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ g.strokeStyle="#3a3050"; g.lineWidth=2; g.beginPath(); g.moveTo(0,0); g.lineTo(sx*rs*.8,sy*rs*.6); g.stroke(); g.strokeStyle=e.stunT>0?"#38e8ff":"rgba(200,200,220,.6)"; g.beginPath(); g.ellipse(sx*rs*.8,sy*rs*.6,rs*.5,rs*.12,e.stunT>0?0:t*30+sx,0,7); g.stroke(); }
     g.fillStyle=e.flash>0?"#ffffff":"#1e1428"; g.beginPath(); g.arc(0,0,r*.55,0,7); g.fill(); g.strokeStyle=e.slowF>0?"#8ff0ff":E.col; g.lineWidth=1.8; g.stroke();
     if(E.armor){ g.strokeStyle="#a88a5a"; g.lineWidth=2.5; g.beginPath(); g.arc(0,0,r*.72,Math.PI*.15,Math.PI*.85); g.stroke(); g.beginPath(); g.arc(0,0,r*.72,Math.PI*1.15,Math.PI*1.85); g.stroke(); }
     if(E.split){ g.fillStyle=E.col; for(let i=0;i<3;i++){ g.beginPath(); g.arc(Math.cos(i*2.1+t)*r*.3,Math.sin(i*2.1+t)*r*.3,2,0,7); g.fill(); } }
+    if(e.mark){ g.strokeStyle="#ffd9a0"; g.lineWidth=1; g.beginPath(); g.arc(0,0,r*.95,0,7); g.stroke(); }
     g.fillStyle=e.stunT>0?"#38e8ff":E.col; g.shadowColor=g.fillStyle; g.shadowBlur=8; g.beginPath(); g.arc(Math.cos(e.a)*r*.15,Math.sin(e.a)*r*.15,r*.22,0,7); g.fill(); g.shadowBlur=0;
     if(e.hack){ g.strokeStyle="#ffb84a"; g.globalAlpha*=.7; g.setLineDash([2,3]); g.beginPath(); g.moveTo(0,0); g.lineTo(e.hack.x-x,e.hack.y-y); g.stroke(); g.setLineDash([]); } }
   g.restore();
   if(e.hp<e.max&&(!e.cloaked||e.rev)){ const w=E.boss?70:Math.max(18,r*1.8), f=clamp(e.hp/e.max,0,1); g.fillStyle="rgba(0,0,0,.7)"; g.fillRect(x-w/2,y-r-12,w,4); g.fillStyle=f>.5?"#43f0a4":f>.25?"#ffb84a":"#ff5a4a"; g.fillRect(x-w/2,y-r-12,w*f,4); } }
-function rdRender(){ const g=RD.g, k=RD.dpr; g.setTransform(1,0,0,1,0,0); g.fillStyle="#07041a"; g.fillRect(0,0,RD.cv.width,RD.cv.height); if(!RD.dpr) return; if(!RD.map){ RD.map=rdBuildMap(rdToday().map); }
+function rdRender(){ const g=RD.g, k=RD.dpr; g.setTransform(1,0,0,1,0,0); g.fillStyle="#07041a"; g.fillRect(0,0,RD.cv.width,RD.cv.height); if(!RD.dpr||!RD.map) return;
   let sx=0, sy=0; if(RD.shake>0){ sx=(Math.random()-.5)*RD.shake*14; sy=(Math.random()-.5)*RD.shake*14; }
   g.setTransform(k*RD.scale,0,0,k*RD.scale,k*(RD.ox+sx),k*(RD.oy+sy)); if(!RD.bg) RD.bg=rdBG(); g.drawImage(RD.bg,0,-RD_PAD,RD_VW,RD_VH+RD_PAD); const t=RD.t+(RD.state==="play"?0:performance.now()/1000);
-  const P=RD.map.pts; const f=(t*.35)%1; g.fillStyle="#38e8ff"; for(let i=0;i<RD.map.tot;i+=RD_T*1.5){ const p=rdPos(i+f*RD_T*1.5); g.globalAlpha=.35; g.fillRect(p[0]-2,p[1]-2,4,4); } g.globalAlpha=1;
-  g.fillStyle="#ff5a4a"; g.globalAlpha=.5+.3*Math.sin(t*4); g.font="bold 10px Silkscreen, monospace"; g.textAlign="center"; const st=P[0], s1=P[1]; g.fillText("▶ DRONES",clamp(st[0]+(s1[0]>st[0]?60:0),40,RD_VW-40),clamp(st[1]+(s1[1]>st[1]?40:-14),20,RD_VH-10)); g.globalAlpha=1;
-  rdDrawFarm(g,t);
+  rdDrawRoutes(g,t); rdDrawFarm(g,t);
   const h=RD.hover, ht=h&&rdTile(h[0],h[1]);
-  if(RD.state==="play"&&RD.sel&&ht){ const k2=RD.sel, ok=!rdCanBuild(k2,ht[0],ht[1]); g.fillStyle=ok?"rgba(67,240,164,.18)":"rgba(255,90,74,.18)"; g.fillRect(ht[0]*RD_T,ht[1]*RD_T,RD_T,RD_T); g.strokeStyle=ok?"#43f0a4":"#ff5a4a"; g.lineWidth=1.5; g.strokeRect(ht[0]*RD_T+1,ht[1]*RD_T+1,RD_T-2,RD_T-2);
-    const fake={k:k2,lvl:1,tier:RD.ars[k2].tier}; const R=rdStat(fake).range; if(k2!=="decoy"){ g.strokeStyle=RD_TW[k2].col; g.globalAlpha=.6; g.setLineDash([5,5]); g.beginPath(); g.arc((ht[0]+.5)*RD_T,(ht[1]+.5)*RD_T,R,0,7); g.stroke(); g.setLineDash([]); g.globalAlpha=.06; g.fillStyle=RD_TW[k2].col; g.fill(); g.globalAlpha=1; } }
+  const ghost=(ok,R,col)=>{ g.fillStyle=ok?"rgba(67,240,164,.18)":"rgba(255,90,74,.18)"; g.fillRect(ht[0]*RD_T,ht[1]*RD_T,RD_T,RD_T); g.strokeStyle=ok?"#43f0a4":"#ff5a4a"; g.lineWidth=1.5; g.strokeRect(ht[0]*RD_T+1,ht[1]*RD_T+1,RD_T-2,RD_T-2);
+    if(R){ g.strokeStyle=col; g.globalAlpha=.6; g.setLineDash([5,5]); g.beginPath(); g.arc((ht[0]+.5)*RD_T,(ht[1]+.5)*RD_T,R,0,7); g.stroke(); g.setLineDash([]); g.globalAlpha=.06; g.fillStyle=col; g.fill(); g.globalAlpha=1; } };
+  if(ht&&RD.state==="play"&&RD.mode==="night"&&RD.sel){ const k2=RD.sel; ghost(!rdCanBuild(k2,ht[0],ht[1]),k2!=="decoy"?rdStat({k:k2,lvl:1,tier:RD.ars[k2].tier}).range:0,RD_TW[k2].col); }
+  if(ht&&RD.mode==="edit"&&RD.tool&&!MOBILE){ const tl=RD.tool, oc=rdOcc(ht[0],ht[1]); const ok=tl==="erase"?!!oc&&oc!=="farm":!oc&&(tl==="decor"||tl==="decoy"||!rdWouldSeal(ht[0],ht[1])); ghost(ok,RD_TW[tl]&&tl!=="decoy"?rdStat({k:tl,lvl:1,tier:RD.lim.A[tl].tier}).range:0,RD_TW[tl]?RD_TW[tl].col:"#ff5a4a"); }
   if(RD.pick&&RD.pick.k!=="decoy"){ const tw=RD.pick; g.strokeStyle=RD_TW[tw.k].col; g.globalAlpha=.7; g.setLineDash([5,5]); g.beginPath(); g.arc(tw.x,tw.y,tw.st.range,0,7); g.stroke(); g.setLineDash([]); g.globalAlpha=.07; g.fillStyle=RD_TW[tw.k].col; g.fill(); g.globalAlpha=1; }
   for(const tw of RD.towers) if(tw.k==="clock"){ g.strokeStyle="#43f0a4"; g.globalAlpha=.12+.06*Math.sin(t*3); g.beginPath(); g.arc(tw.x,tw.y,tw.st.range,0,7); g.stroke(); g.globalAlpha=1; }
   const ents=[...RD.towers.map(o=>[o.y,0,o]),...RD.en.map(o=>[o.y,1,o])].sort((a,b)=>a[0]-b[0]);
@@ -7674,12 +7873,13 @@ function rdRender(){ const g=RD.g, k=RD.dpr; g.setTransform(1,0,0,1,0,0); g.fill
     else if(fx.k==="bolt"){ g.globalAlpha=1-p; g.strokeStyle=fx.col; g.shadowColor=fx.col; g.shadowBlur=12; g.lineWidth=2.2; g.beginPath(); fx.pts.forEach((q,i)=>{ if(!i){ g.moveTo(q[0],q[1]); return; } const a=fx.pts[i-1]; for(let s=1;s<=4;s++){ const u=s/4; g.lineTo(a[0]+(q[0]-a[0])*u+(s<4?rnd(-7,7):0),a[1]+(q[1]-a[1])*u+(s<4?rnd(-7,7):0)); } }); g.stroke(); g.shadowBlur=0; } }
   g.globalAlpha=1;
   if(RD.empArm&&h){ g.strokeStyle="#38e8ff"; g.setLineDash([6,4]); g.lineWidth=2; g.beginPath(); g.arc(h[0],h[1],2.3*RD_T,0,7); g.stroke(); g.setLineDash([]); g.globalAlpha=.1; g.fillStyle="#38e8ff"; g.fill(); g.globalAlpha=1; }
+  if(RD.map.nm&&RD.mode!=="night"){ g.textAlign="right"; g.font="bold 11px Silkscreen, monospace"; g.fillStyle=RD.map.trim; g.globalAlpha=.8; g.fillText(RD.map.nm.toUpperCase(),RD_VW-8,-12); g.globalAlpha=1; }
   g.textAlign="center"; for(const x of RD.txt){ const p=x.t/x.d; g.globalAlpha=p<.8?1:(1-p)*5; g.font=`bold ${x.s.length>22?14:12}px Silkscreen, monospace`; g.fillStyle="#05030a"; g.fillText(x.s,x.x+1.5,x.y+1.5); g.fillStyle=x.col; g.fillText(x.s,x.x,x.y); } g.globalAlpha=1;
   if(RD.paused&&RD.state==="play"&&RD.modal.hidden){ g.fillStyle="rgba(7,4,26,.6)"; g.fillRect(0,RD_VH/2-28,RD_VW,56); g.fillStyle="#38e8ff"; g.font="bold 18px Silkscreen, monospace"; g.fillText("PAUSED · P TO RESUME",RD_VW/2,RD_VH/2+6); } }
 function rdLoop(now){ if(!RD) return; const dt=Math.min(.05,(now-RD.last)/1000); RD.last=now;
   if(RD.state==="play"&&!RD.paused&&RD.modal.hidden){ let left=dt*RD.speed; while(left>0&&RD&&RD.state==="play"){ const s=Math.min(1/60,left); rdStep(s); left-=s; } }
-  if(!RD) return; if(RD.shake>0) RD.shake=Math.max(0,RD.shake-dt*1.5); if(RD.flash>0) RD.flash=Math.max(0,RD.flash-dt);
-  RD.hudT=(RD.hudT||0)-dt; if(RD.hudT<=0){ RD.hudT=.15; rdHud(); if(RD.pick&&RD.pick.k==="decoy") rdCard(); }
+  if(!RD) return; if(RD.state!=="play") RD.t+=0; if(RD.shake>0) RD.shake=Math.max(0,RD.shake-dt*1.5); if(RD.flash>0) RD.flash=Math.max(0,RD.flash-dt);
+  RD.hudT=(RD.hudT||0)-dt; if(RD.hudT<=0){ RD.hudT=.15; rdHud(); if(RD.pick&&RD.pick.k==="decoy"&&RD.state==="play") rdCard(); }
   rdRender(); RD.raf=requestAnimationFrame(rdLoop); }
 
 /* ============================================================ SMACKED SHOP (real-life rewards, owner-run) */
