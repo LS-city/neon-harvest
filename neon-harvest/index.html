@@ -8973,8 +8973,8 @@ function hm4(){ const f=EX.f; const homes=[560,820,1060,1500]; f.st=homes.map((x
     {x:1760,r:40,label:"Back door",cond:()=>EX.rust,act:()=>exChapterDone()}],
   start(){ exObj("Find out what happened in this diner. Keep your light on the customers"); exSub("The customers don't move. Not while you're looking.",3500); },
   onRust(){ exObj("Get out the back door, far right"); A.H=f.st.map(s=>({x:s.x,dir:-1,spd:30,stun:0})); f.st=[]; },
-  update(dt){ const P=EX.P; for(const s of f.st){ const lit=exLit(s.x,EX_GROUND-50), d=P.x-s.x; if(!lit&&Math.abs(d)<520&&!P.hide) s.x+=Math.sign(d)*38*dt;
-      if(Math.abs(P.x-s.x)<22&&!P.hide){ P.sig=Math.max(0,P.sig-35); P.x=clamp(P.x+Math.sign(-d||1)*-90,20,A.w-20); s.x=s.home; exSting(); exSub("A cold hand closes on your wrist. \"Booth nine's open, hon.\"",3000); exClueTrig("@touch"); } } },
+  update(dt){ const P=EX.P; for(const s of f.st){ const lit=exLit(s.x,EX_GROUND-50), d=P.x-s.x; s.dk=lit?0:(s.dk||0)+dt; if(!lit&&Math.abs(d)<520&&!P.hide) s.x+=Math.sign(d)*38*dt;
+      if(Math.abs(P.x-s.x)<22&&!P.hide&&s.dk>.4){ P.sig=Math.max(0,P.sig-35); P.x=clamp(P.x+Math.sign(-d||1)*-90,20,A.w-20); s.x=s.home; exSting(); exSub("A cold hand closes on your wrist. \"Booth nine's open, hon.\"",3000); exClueTrig("@touch"); } } },
   draw(g,t,cam,vw){ g.fillStyle="#140e16"; g.fillRect(0,40,A.w,EX_GROUND-40); for(let x=0;x<A.w;x+=24){ g.fillStyle=(x/24)%2?"#e8e0d0":"#1a1416"; g.fillRect(x,EX_GROUND-8,24,8); } hmGround(g,A,"#1a1416","#16121a");
     g.fillStyle="#2a1a20"; g.fillRect(250,EX_GROUND-46,360,46); g.fillStyle="#c8c8d0"; g.fillRect(250,EX_GROUND-50,360,4); for(let x=270;x<600;x+=40){ g.fillStyle="#3a2a30"; g.fillRect(x,EX_GROUND-20,10,20); }
     exFig(g,320,EX_GROUND-2,{...exResLook(2),style:9},1,t*.2,false); g.fillStyle="#3a1a40"; g.fillRect(580,EX_GROUND-100,40,100); g.fillStyle=`hsl(${(t*60)%360},80%,60%)`; g.fillRect(586,EX_GROUND-92,28,20); exGlow(600,EX_GROUND-80,50,.5);
