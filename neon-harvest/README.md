@@ -102,6 +102,14 @@ The same system as the Harvest Fight Card, for first- and third-person shooter p
 
 Data lives in its own collections (`cscCards`, `cscMatches`, `cscResults`) with the same rules as the fight card ones, plus a `soldier` badge kind. **Publish `firestore.rules` after updating.**
 
+## Neon Row: cart, pickup or delivery, messages
+
+- **App view:** a 🛍 Neon Row tab for every player (Stores, 🛒 Cart, 🎟 Codes from every store, 💬 Chat). Store partners keep a 🧾 My store tab with 📦 Orders, 💬 Messages, 🎁 Rewards and 💸 Pay NRC.
+- **Cart:** ＋ Add / − / ＋ under each reward, then Checkout. Every unit still becomes its own `rowcodes` code (the rules check one code at a time), tagged with `ful` (`pickup` or `delivery`), `when`, `where`, `msg`, `grp` (order id) and `gn` (items in the order).
+- **Delivery:** each store turns it on in Manage my store → 🚚 Pickup & delivery (`rowin/{slot}.deliv` and `dnote`). Delivery orders carry the address; the store marks them ✓ Delivered.
+- **Messages:** `rowchat/{slot}/threads/{playerId}`, one thread per player per store, readable only by that player, that store's partner and the owner. Players write as `p`, stores as `s`; `pu`/`su` are unread counts.
+- **Rules:** the `rowin` keys now include `deliv` and `dnote`, and there's a new `rowchat` block in [`firestore.rules`](firestore.rules).
+
 ## DCC member cards (NFC / QR)
 
 Physical Data Collectors Club cards that Neon Row stores tap to check who's a member. Page: [`dcc.html`](dcc.html).

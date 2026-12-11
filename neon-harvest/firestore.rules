@@ -282,8 +282,29 @@ service cloud.firestore {
     match /rowin/{slot} {
       allow read: if signedIn();
       allow write: if (isOwner() || isPartner(slot)) && slot in ['s1', 's2', 's3', 's4', 's5', 's6', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']
-        && request.resource.data.keys().hasOnly(['lay', 'clerk', 'greeter', 'greet', 'posters', 'screen', 'out', 'notify', 'pk', 'at', 'open'])
-        && request.resource.data.get('open', true) is bool;
+        && request.resource.data.keys().hasOnly(['lay', 'clerk', 'greeter', 'greet', 'posters', 'screen', 'out', 'notify', 'deliv', 'dnote', 'pk', 'at', 'open'])
+        && request.resource.data.get('open', true) is bool
+        && request.resource.data.get('deliv', false) is bool && request.resource.data.get('dnote', '') is string && request.resource.data.get('dnote', '').size() <= 120;
+    }
+    // Neon Row messages: one thread per player per store (rowchat/{slot}/threads/{playerId}).
+    // Only that player, that store's partner and the owner can read it. Players write as 'p', the store as 's'.
+    function rowChatLast() { return request.resource.data.msgs[request.resource.data.msgs.size() - 1]; }
+    function rowChatShape() {
+      return request.resource.data.keys().hasOnly(['name', 'store', 'msgs', 'at', 'pu', 'su'])
+        && request.resource.data.msgs is list && request.resource.data.msgs.size() > 0 && request.resource.data.msgs.size() <= 60
+        && rowChatLast().t is string && rowChatLast().t.size() > 0 && rowChatLast().t.size() <= 400
+        && request.resource.data.name is string && request.resource.data.name.size() <= 24
+        && request.resource.data.store is string && request.resource.data.store.size() <= 40
+        && request.resource.data.pu is int && request.resource.data.su is int;
+    }
+    match /rowchat/{slot}/threads/{uid} {
+      allow read: if isOwner() || isPartner(slot) || (signedIn() && me() == uid);
+      allow create, update: if signedIn() && slot in ['s1', 's2', 's3', 's4', 's5', 's6', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'] && rowChatShape()
+        && ((me() == uid && rowChatLast().by == 'p') || ((isPartner(slot) || isOwner()) && rowChatLast().by == 's'));
+      // Marking a thread read.
+      allow update: if signedIn() && ((me() == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pu']) && request.resource.data.pu == 0)
+        || ((isPartner(slot) || isOwner()) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['su']) && request.resource.data.su == 0));
+      allow delete: if isOwner();
     }
     // Order emails for Neon Row partners (sent by the Trigger Email extension). A player can only queue one email,
     // for their own real order, to that store's own email, and only when the store turned email alerts on.
