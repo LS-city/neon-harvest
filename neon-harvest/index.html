@@ -4874,8 +4874,8 @@ function idleTask(k){ return IDLE_TASKS.find(t=>t.k===k)||IDLE_JOBTASKS.find(t=>
 function idleNrc(){ try{ return nrcBal()+(+nrcPend||0); }catch(e){ return 0; } }
 function idleStart(k){ const T0=idleTask(k); if(!T0) return; closePanel(); if(me.dead||(typeof jailed==="function"&&jailed())){ toast("Your runner can't go idle right now."); return; } if(me.scene==="ascend"||me.scene==="void"){ toast("Leave this place first, then go idle."); return; }
   me.seat=null; me.homeSit=null; me.dancing=false; target=null; IDLE={k,t0:Date.now(),cur:null,phase:"go",spot:null,next:0,wage:0,rot:0,rotAt:0,log:[],fl:[],act:"Getting ready…",st:{cr:0,parts:0,chips:0,rp0:+save.rp||0,nrc0:idleNrc()}};
-  idleLog(`${T0.ic} ${T0.n}`); beep(660,.06); setTimeout(()=>beep(990,.08),80); idleDockUpd(true); try{ stTrack("act","Idle: "+T0.n); }catch(e){} }
-function idleStop(why){ if(!IDLE) return; const S=idleStats(); try{ idleEndActivity(); }catch(e){} IDLE=null; target=null; me.dancing=false; if(idleDockEl) idleDockEl.hidden=true; toast(`${why?why+" ":""}Idle stopped · ${S}`,"#43f0a4"); }
+  idleLog(`${T0.ic} ${T0.n}`); save.idleAway={k,at:Date.now()}; persist(); beep(660,.06); setTimeout(()=>beep(990,.08),80); idleDockUpd(true); try{ stTrack("act","Idle: "+T0.n); }catch(e){} }
+function idleStop(why){ if(!IDLE) return; const S=idleStats(); try{ idleEndActivity(); }catch(e){} IDLE=null; try{ if(save&&save.idleAway){ delete save.idleAway; persist(); } }catch(e){} target=null; me.dancing=false; if(idleDockEl) idleDockEl.hidden=true; toast(`${why?why+" ":""}Idle stopped · ${S}`,"#43f0a4"); }
 function idleStats(){ if(!IDLE) return ""; const s=IDLE.st, rp=Math.max(0,(+save.rp||0)-s.rp0), nrcG=Math.max(0,idleNrc()-s.nrc0), m=Math.floor((Date.now()-IDLE.t0)/60e3), sec=Math.floor((Date.now()-IDLE.t0)/1000)%60;
   return [`₵+${s.cr}`,rp?`RP +${rp}`:"",nrcG?`NRC +${nrcG}`:"",s.parts?`🔧 ${s.parts}`:"",s.chips?`chips +${s.chips}`:"",`⏱ ${m}:${String(sec).padStart(2,"0")}`].filter(Boolean).join(" · "); }
 function idleLog(t){ if(!IDLE) return; IDLE.log.unshift(t); IDLE.log.length=Math.min(IDLE.log.length,30); idleDockUpd(); }
@@ -5027,7 +5027,7 @@ function idleSub(){ const k=IDLE.k, now=Date.now(); const rot=(list,mins)=>{ if(
   if(k==="life"){ if(!IDLE.lifeCur||IDLE.lifeNext||(!IDLE_ACTS[IDLE.lifeCur]&&now>IDLE.lifeEnd)){ IDLE.lifeNext=false; IDLE.lifeCur=idleLifePick(); IDLE.lifeEnd=now+idleR(180,300)*1000; } return IDLE.lifeCur; }
   if(k==="build"&&IDLE.digUntil){ if(now<IDLE.digUntil&&!RECIPES.some(r=>Object.entries(r.need).every(([t,q])=>countType(t)>=q))) return "dig"; IDLE.digUntil=0; }
   return k; }
-function idleTick(){ if(!IDLE) return; if(!save||me.dead){ idleStop("Your runner got knocked out."); return; } if(typeof jailed==="function"&&jailed()){ idleStop("Your runner got locked up."); return; }
+function idleTick(){ if(!IDLE) return; if(document.visibilityState==="visible"&&!(IDLE.hb>Date.now()-20e3)){ IDLE.hb=Date.now(); idleAwayMark(); } if(!save||me.dead){ idleStop("Your runner got knocked out."); return; } if(typeof jailed==="function"&&jailed()){ idleStop("Your runner got locked up."); return; }
   if(keys.a||keys.d||keys.w||keys.s||keys.arrowleft||keys.arrowright||keys.arrowup||keys.arrowdown||keys.padleft||keys.padright||keys.padup||keys.paddown){ idleStop("You took control."); return; }
   const own=id=>IDLE.ui===id, busy=(!$("#overlay").hidden&&!own("panel"))||($("#g1211")&&!own("g1211"))||($("#gccj")&&!own("gccj"))||$("#gdsim")||$("#gmydex")||document.visibilityState!=="visible"||($("#title")&&!$("#title").hidden);
   if(busy){ if(!IDLE.paused){ IDLE.paused=true; target=null; idleDockUpd(); } IDLE.pauseMs=(IDLE.pauseMs||0)+250; if(IDLE.next) IDLE.next+=250; if(IDLE.wage) IDLE.wage+=250; return; } if(IDLE.paused){ IDLE.paused=false; idleDockUpd(); }
@@ -5056,6 +5056,63 @@ function idleParty(now){ if(IDLE.phase==="go"&&IDLE.spot==null){ IDLE.spot={...i
     if(Math.random()<.35){ const tr=me.scene==="club"?TRACKS[clubTrack]:me.scene==="bar"?TRACKS[barTrack]:DEN_TRACKS[denTrack]; idleLog(P.k==="dance"?`💃 Dancing to ${tr?tr.n:"the music"}`:idlePick([`Cheered with the crowd`,`Vibing to ${tr?tr.n:"the music"}`,`Waved at the regulars`])); } }
   if(now>IDLE.until){ me.dancing=false; me.homeSit=null; IDLE.phase="go"; IDLE.spot=null; } }
 setInterval(()=>{ try{ idleTick(); }catch(e){ console.error("idle",e); } },250);
+/* ---------- Idle while you're away: set idle, close the game, and your runner keeps going.
+   The game can't run while it's closed, so when you come back it works out what your runner did,
+   using the same pay as live idle at a slower offline pace, with the same daily RP and NRC limits. */
+const IDLE_AWAY_MAX=12*3600e3, IDLE_AWAY_MIN=90e3, IDLE_AWAY_EFF=.6;
+function idleFmt(ms){ const m=Math.max(1,Math.round(ms/60e3)), h=Math.floor(m/60); return h?`${h}h ${m%60}m`:`${m}m`; }
+function idleAwayPlan(k){ if(IDLE_JOBS[k]) return [[k,1]];
+  if(k==="credits") return [["bar",1/3],["bowl",1/3],["cb",1/3]]; if(k==="rp") return [["asm",1]]; if(k==="nrc") return [["den",1]];
+  if(k==="parts") return [["dig",1]]; if(k==="party") return [["party",1]];
+  if(k==="all") return ["bar","dig","asm","party","bowl","den","cb","club"].map(x=>[x,1/8]);
+  // Live a day in the city and the watch-live activities: offline, your runner picks up shifts, digs and hangs out.
+  return [["bar",.15],["bowl",.15],["den",.1],["dig",.2],["party",.4]]; }
+function idleAwayPay(ms,k){ const full=Math.max(0,ms), use=Math.min(full,IDLE_AWAY_MAX), sec=use/1000;
+  const R={ms:full,capped:full>IDLE_AWAY_MAX,k,cr:0,served:0,jobs:[],digs:0,parts:0,flops:0,chips:0,party:0,rp:0,nrc:0};
+  const rp0=+save.rp||0, n0=idleNrc();
+  for(const [x,sh] of idleAwayPlan(k)){ const s2=sec*sh*IDLE_AWAY_EFF;
+    if(IDLE_JOBS[x]){ const J=IDLE_JOBS[x]; let v=0; for(let i=0;i<24;i++){ try{ v+=Math.max(1,Math.round(J.pay().v)); }catch(e){ v+=8; } } v/=24;
+      const tip=(J.tip[0]+J.tip[1])/2*tipMult(), every=(J.every[0]+J.every[1])/2, n=Math.floor(s2/every);
+      R.cr+=Math.round(n*(v+tip)+s2/60*3); R.served+=n; if(!R.jobs.includes(J.n)) R.jobs.push(J.n); }
+    else if(x==="dig"){ const nd=Math.min(120,Math.floor(s2/(scrapCD()/1000)*IDLE_SCRAP.length));
+      for(let d=0;d<nd;d++){ const n=1+(Math.random()<.35?1:0)+(countBuild("drone")>0?1:0);
+        for(let q=0;q<n;q++){ addItem(rollItem(buffOn("luck")?.8:Math.min(.8,.15+petTrait("luck")/100))); R.parts++; }
+        if(Math.random()<.3){ addItem(Math.random()<.6?"enc_flop":idlePick(["flop_blank","flop_blank","flop_os","flop_bp","flop_rom"])); R.flops++; }
+        const ch=(Math.random()*8|0)+2+petTrait("dig"); save.chips+=ch; R.chips+=ch; }
+      R.digs+=nd; }
+    else R.party+=sec*sh*1000; }
+  if(R.cr>0){ save.credits+=R.cr; try{ earnRP(R.cr,"Idle while you were away"); }catch(e){} }
+  R.rp=Math.max(0,(+save.rp||0)-rp0); R.nrc=Math.max(0,idleNrc()-n0);
+  persist(); hud(); return R; }
+function idleAwayLines(R){ const L=[];
+  if(R.cr) L.push(`💰 Worked ${R.jobs.join(", ")}: ${R.served.toLocaleString()} orders · +₵${R.cr.toLocaleString()}`);
+  if(R.rp) L.push(`💠 +${R.rp.toLocaleString()} RP`); if(R.nrc) L.push(`🔷 +${R.nrc.toLocaleString()} NRC`);
+  if(R.digs) L.push(`🔧 Dug ${R.digs} scrap piles: ${R.parts} parts${R.flops?`, ${R.flops} floppies`:""}, +${R.chips} chips`);
+  if(R.party) L.push(`🪩 Partied and hung out for ${idleFmt(R.party)}`);
+  if(!L.length) L.push("Took it easy around the city.");
+  return L; }
+function idleAwayShow(R){ const T0=idleTask(R.k)||{ic:"🤖",n:"Idle"}, L=idleAwayLines(R);
+  try{ for(const t of [...L].reverse()) idleLog("🌙 "+t); idleLog(`🌙 While you were away (${idleFmt(R.ms)})`); }catch(e){}
+  const body=panel("🌙 While you were away",`${T0.ic} ${T0.n} kept going for ${idleFmt(R.ms)}${R.capped?" (offline time counts up to 12 hours)":""}.`); currentView=null;
+  const l=el("div",{class:"list"}); for(const t of L) l.append(el("div",{class:"li"},el("div",{class:"grow",text:t}))); body.append(l);
+  body.append(el("div",{class:"sub",text:"While the game is closed, idle runs at about 60% of live speed and counts up to 12 hours at a time. Daily RP and NRC limits still apply, and RP is for Data Collectors Club members."}));
+  body.append(el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:IDLE?"▶ Keep idling":"OK",onclick:()=>closePanel()}),IDLE?el("button",{class:"btn",type:"button",text:"■ Stop idle",onclick:()=>{ closePanel(); idleStop(""); }}):null));
+  beep(880,.06); setTimeout(()=>beep(1320,.08),90); }
+function idleAwayMark(){ if(IDLE&&save) save.idleAway={k:IDLE.k,at:Date.now()}; }
+// Leaving the page (switching apps, locking the phone, closing the tab): remember when.
+function idleAwayLeave(){ try{ if(!IDLE||!save) return; idleAwayMark(); persist(); flushNow(); }catch(e){} }
+addEventListener("pagehide",idleAwayLeave);
+document.addEventListener("visibilitychange",()=>{ try{ if(document.hidden) return idleAwayLeave();
+  if(!IDLE||!save||!save.idleAway) return; const away=Date.now()-(+save.idleAway.at||Date.now());
+  if(away>=IDLE_AWAY_MIN){ const R=idleAwayPay(away,IDLE.k); idleAwayMark(); persist(); idleAwayShow(R); } else idleAwayMark(); }catch(e){ console.error("idle away",e); } });
+// Opening the game: if idle was left on, pay out the time away and keep it going.
+let idleAwayDone=false; const idleAwayT0=Date.now();
+setInterval(()=>{ try{ if(idleAwayDone) return; if(IDLE){ idleAwayDone=true; return; } if(!save||($("#title")&&!$("#title").hidden)) return;
+  const waited=Date.now()-idleAwayT0; if(!DB&&waited<8000) return; if(DB&&!nrcReady&&waited<20000) return;
+  const a=save.idleAway; if(!a||typeof a!=="object"){ if(waited>60e3) idleAwayDone=true; return; } idleAwayDone=true;
+  const k=idleTask(a.k)?a.k:"credits", away=Date.now()-(+a.at||Date.now()); const R=away>=IDLE_AWAY_MIN?idleAwayPay(away,k):null;
+  idleStart(k); if(!IDLE){ delete save.idleAway; persist(); } if(R) idleAwayShow(R); }catch(e){ idleAwayDone=true; console.error("idle away",e); } },1500);
+
 function drawIdle(){ if(!IDLE||!me) return; const now=performance.now(), x=me.x, top=me.y-150; ctx.save(); ctx.textAlign="center";
   const pulse=.6+.4*Math.sin(now/300); ctx.font="700 9px Silkscreen, monospace"; const lab=IDLE.paused?"IDLE · PAUSED":"IDLE"; const w=ctx.measureText(lab).width+14; ctx.fillStyle="rgba(10,6,22,.85)"; ctx.fillRect(x-w/2,top-12,w,14); ctx.strokeStyle=`rgba(67,240,164,${pulse})`; ctx.strokeRect(x-w/2+.5,top-11.5,w-1,13); ctx.fillStyle="#43f0a4"; ctx.fillText(lab,x,top-2);
   IDLE.fl=IDLE.fl.filter(f=>now-f.t0<1600); IDLE.fl.forEach((f,i)=>{ const u=(now-f.t0)/1600; ctx.globalAlpha=1-u; ctx.font="700 12px Silkscreen, monospace"; ctx.fillStyle=f.col; ctx.fillText(f.t,x+(i%2?14:-14),top-20-u*30); }); ctx.restore(); }
@@ -5077,7 +5134,7 @@ setInterval(()=>{ let pill=document.getElementById("idlepill"); const inGame=IDL
   pill.textContent=`🤖 IDLE · ${IDLE.act||"Playing"} · tap to take control`; },700);
 setInterval(()=>{ if(IDLE&&idleDockEl&&!idleDockEl.hidden){ const s=idleDockEl.querySelector(".ids"); if(s) s.textContent=idleStats(); const show=$("#overlay").hidden&&!$("#gccj")&&!$("#gwin")&&!$("#g1211"); idleDockEl.style.display=show?"":"none"; idlePlace(); } },1000);
 function openIdleLog(){ if(!IDLE) return; const body=panel("Idle log",`Everything your runner did this session. ${idleStats()}`); currentView="idlelog"; const l=el("div",{class:"list"}); IDLE.log.forEach(t=>l.append(el("div",{class:"li"},el("div",{class:"grow",text:t})))); body.append(l,el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:"▶ Back to watching",onclick:()=>closePanel()}),el("button",{class:"btn",type:"button",text:"■ Stop idle",onclick:()=>{ closePanel(); idleStop(""); }}))); }
-function openIdle(){ const body=panel("Idle","Send your runner off to do things on their own. Watch everything they do live on screen. Press any move key, or Stop, to take control back."); currentView="idle";
+function openIdle(){ const body=panel("Idle","Send your runner off to do things on their own. Watch everything they do live on screen, or close the game: idle keeps going while you're away (up to 12 hours) and you get a report when you come back. Press any move key, or Stop, to take control back."); currentView="idle";
   if(IDLE){ const T0=idleTask(IDLE.k); body.append(el("div",{class:"detail",style:"border-color:#43f0a4"},el("div",{class:"info"},el("strong",{style:"color:#43f0a4",text:`Now: ${T0.ic} ${T0.n}`}),el("span",{class:"sub",text:idleStats()}),el("div",{class:"row"},el("button",{class:"btn hot",type:"button",text:"▶ Keep watching",onclick:()=>closePanel()}),el("button",{class:"btn",type:"button",text:"■ Stop",onclick:()=>{ closePanel(); idleStop(""); }}))))); }
   const row=t=>el("div",{class:"li"},el("span",{style:"font-size:22px;width:30px;text-align:center",text:t.ic}),el("div",{class:"grow"},el("div",{text:t.n}),el("div",{class:"sub",text:t.d}),t.earn?el("div",{class:"sub",style:"color:#ffd36a",text:`Earns: ${t.earn}`}):""),el("button",{class:"btn hot",type:"button",text:IDLE&&IDLE.k===t.k?"Running":"Start",...(IDLE&&IDLE.k===t.k?{disabled:true}:{}),onclick:()=>idleStart(t.k)}));
   const l=el("div",{class:"list"}); IDLE_TASKS.forEach(t=>l.append(row(t))); body.append(el("strong",{text:"What should your runner do?"}),l);
@@ -5115,8 +5172,8 @@ const HELP=[
  {id:"start",icon:"🚀",n:"Getting started",topics:[
   {id:"weather",icon:"🌦",n:"Seasons & weather",sub:"The sky changes for everyone",where:"Tap the weather pill in the top bar (next to your stats) for the forecast.",steps:["Seasons last 7 days and cycle Spring → Summer → Autumn → Winter.","The weather changes every 20 minutes, picked from what fits the season: cherry blossoms and spring rain, summer heat waves with fireflies and thunderstorms, autumn leaves, fog and acid rain, winter snow, blizzards and aurora nights.","Everyone sees the same weather at the same time, in every outdoor area: Sector 9, Byte Market, Neon Row, the Civic Center and more.","The owner can lock a season or a weather for events from the forecast window."],secs:[]},
   {id:"npcs",icon:"💬",n:"Talking with residents",sub:"They notice you, stop you to chat and make friends",where:"Anywhere residents hang out",steps:["Residents notice you: what you're holding, your companions, the time where you are, things you told them before.","Sometimes one will stop you to chat. Pick a reply, then ask them something back. Tap 🔕 Not now to be left alone for 30 minutes.","Tap a resident and choose 💭 Deep talk or ❓ Ask them something any time."],secs:[["Friendships",["Residents talk to each other and grow closer every time. Friends seek each other out and hang out together. Tap a resident to see their friends and what they remember about you."]],["Your answers",["Replies are fixed choices, never personal details, and they're only kept in your own save."]]]},
-  {id:"appview",icon:"📱",n:"App view (phones)",sub:"Play NEON HARVEST like a regular phone app",where:"Phones start in App view. Switch any time: 🖥 Immersive (top right of the app) or 📱 App (top bar, or the quick bar on phones)",steps:["📍 Here: a live view of your runner, then tabs for what's at this stop: 🛒 Stores (markets and shops), 🎲 Side stuff (side games, catching bugs, notes, seats and fun), 💼 Work, 🚪 Places (doors and exits), 📋 Info & tools, 👥 People and 🏗 Base. Only the tabs this stop has show up.","Use 🔍 Find to search everything at the stop. Rows of the same thing (seats, plots, bays, stands) fold into one card: tap it to pick one.","🛍 Neon Row: real-life rewards from local stores, your cart, your codes and your messages with stores.","🚇 Travel: tap any metro stop or spot to go there.","Idle: start idle mode and watch your runner's log while you browse.","Chat: read and send city chat.","👤 Me: your runner, stash, messages, quests, companion, MyDex and settings. Store owners also get 🧾 My store.","Tap the live view, or 🖥 Immersive, for the full game. It plays best on a PC or laptop."],secs:[["Good to know",["Your choice is remembered on this device.","Idle keeps running when you switch views. It pauses while a menu is open or the screen is off."]]],rel:["idle"]},
-  {id:"idle",icon:"🤖",n:"Idle mode",sub:"Send your runner to do things on their own",where:"Top bar → 🤖 Idle (phones: ☰ → Idle)",steps:["Open 🤖 Idle and pick a task: Make credits, Find parts, Party at the clubs, Earn RP, Earn NRC, Do a bit of everything, or one job.","Watch your runner travel, walk, work, dig and dance live on screen. The box on the right shows what they're doing, a running log and what you've earned.","Press any move key or ■ Stop to take control back."],secs:[["Pay",["Idle work pays exactly the same as working yourself, with the same daily RP and NRC limits. RP from work is for Data Collectors Club members."]],["When it runs",["Only while the game is open on screen. Opening a menu, a mini game, or switching tabs pauses it."]]]},
+  {id:"appview",icon:"📱",n:"App view (phones)",sub:"Play NEON HARVEST like a regular phone app",where:"Phones start in App view. Switch any time: 🖥 Immersive (top right of the app) or 📱 App (top bar, or the quick bar on phones)",steps:["📍 Here: a live view of your runner, then tabs for what's at this stop: 🛒 Stores (markets and shops), 🎲 Side stuff (side games, catching bugs, notes, seats and fun), 💼 Work, 🚪 Places (doors and exits), 📋 Info & tools, 👥 People and 🏗 Base. Only the tabs this stop has show up.","Use 🔍 Find to search everything at the stop. Rows of the same thing (seats, plots, bays, stands) fold into one card: tap it to pick one.","🛍 Neon Row: real-life rewards from local stores, your cart, your codes and your messages with stores.","🚇 Travel: tap any metro stop or spot to go there.","Idle: start idle mode and watch your runner's log while you browse.","Chat: read and send city chat.","👤 Me: your runner, stash, messages, quests, companion, MyDex and settings. Store owners also get 🧾 My store.","Tap the live view, or 🖥 Immersive, for the full game. It plays best on a PC or laptop."],secs:[["Good to know",["Your choice is remembered on this device.","Idle keeps running when you switch views, and keeps going while you're away from the game (up to 12 hours)."]]],rel:["idle"]},
+  {id:"idle",icon:"🤖",n:"Idle mode",sub:"Send your runner to do things on their own",where:"Top bar → 🤖 Idle (phones: ☰ → Idle)",steps:["Open 🤖 Idle and pick a task: Make credits, Find parts, Party at the clubs, Earn RP, Earn NRC, Do a bit of everything, or one job.","Watch your runner travel, walk, work, dig and dance live on screen. The box on the right shows what they're doing, a running log and what you've earned.","Press any move key or ■ Stop to take control back."],secs:[["Pay",["Idle work pays exactly the same as working yourself, with the same daily RP and NRC limits. RP from work is for Data Collectors Club members."]],["When it runs",["Live on screen while the game is open. Opening a menu or a mini game pauses it."]],["While you're away",["Leave idle on and close the game, lock your phone or switch apps: your runner keeps going. When you come back you get a 🌙 While you were away report with everything they earned, and idle keeps running.","Away time counts up to 12 hours at a time, at about 60% of live speed. Daily RP and NRC limits still apply.","Specific activities you watch live (like playing 12/11 or Companion Clash) turn into shifts, scrap digging and hanging out while you're away.","Press ■ Stop (or move your runner) to turn idle off, and it stops counting."]]]},
   {id:"music",icon:"🎵",n:"Music picker",sub:"Choose the music you hear",where:"Top bar → 🎵 Music (phones: ☰ → Music)",steps:["Open 🎵 Music.","Pick a tab: Game & anime, Companion Clash, Club & bar, or City & silence.","Press ▶ Play on any track. Only you hear your pick."],secs:[["Shuffle",["Turn on 🔀 Shuffle to cycle through songs while you play: Game & anime, Companion Clash, Club & bar, or Everything. A new song starts every couple of minutes (with a little “Now playing” note). Press ⏭ Next song to skip."]],["Clubs and the Den",["The Glitch, The Third Eye and the Gamers Den play their shared jukebox. Tick “Also play my pick…” to hear your own track there instead (just for you)."]],["Goals tracker",["The goals box on the top left can be hidden with ✕. Tap 🧭 to bring it back, or open Goals and use the show/hide button."]]]},
   {id:"welcome",icon:"👋",n:"Welcome",sub:"What NEON HARVEST is, and who it's for",secs:[
     ["Adults only",["NEON HARVEST is for players 21 and older. New accounts confirm their date of birth once before playing, and real-life reward pickups need a photo ID."]],
