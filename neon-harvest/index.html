@@ -5115,7 +5115,7 @@ const HELP=[
  {id:"start",icon:"🚀",n:"Getting started",topics:[
   {id:"weather",icon:"🌦",n:"Seasons & weather",sub:"The sky changes for everyone",where:"Tap the weather pill in the top bar (next to your stats) for the forecast.",steps:["Seasons last 7 days and cycle Spring → Summer → Autumn → Winter.","The weather changes every 20 minutes, picked from what fits the season: cherry blossoms and spring rain, summer heat waves with fireflies and thunderstorms, autumn leaves, fog and acid rain, winter snow, blizzards and aurora nights.","Everyone sees the same weather at the same time, in every outdoor area: Sector 9, Byte Market, Neon Row, the Civic Center and more.","The owner can lock a season or a weather for events from the forecast window."],secs:[]},
   {id:"npcs",icon:"💬",n:"Talking with residents",sub:"They notice you, stop you to chat and make friends",where:"Anywhere residents hang out",steps:["Residents notice you: what you're holding, your companions, the time where you are, things you told them before.","Sometimes one will stop you to chat. Pick a reply, then ask them something back. Tap 🔕 Not now to be left alone for 30 minutes.","Tap a resident and choose 💭 Deep talk or ❓ Ask them something any time."],secs:[["Friendships",["Residents talk to each other and grow closer every time. Friends seek each other out and hang out together. Tap a resident to see their friends and what they remember about you."]],["Your answers",["Replies are fixed choices, never personal details, and they're only kept in your own save."]]]},
-  {id:"appview",icon:"📱",n:"App view (phones)",sub:"Play NEON HARVEST like a regular phone app",where:"Phones start in App view. Switch any time: 🖥 Immersive (top right of the app) or 📱 App (top bar, or the quick bar on phones)",steps:["Here: everything you can do where you are, plus a live view of your runner. Tap a card to do it.","Travel: tap any metro stop or spot to go there.","Idle: start idle mode and watch your runner's log while you browse.","Chat: read and send city chat.","Me: your runner, stash, messages, quests, companion, MyDex and settings.","Tap the live view, or 🖥 Immersive, for the full game. It plays best on a PC or laptop."],secs:[["Good to know",["Your choice is remembered on this device.","Idle keeps running when you switch views. It pauses while a menu is open or the screen is off."]]],rel:["idle"]},
+  {id:"appview",icon:"📱",n:"App view (phones)",sub:"Play NEON HARVEST like a regular phone app",where:"Phones start in App view. Switch any time: 🖥 Immersive (top right of the app) or 📱 App (top bar, or the quick bar on phones)",steps:["📍 Here: a live view of your runner, then tabs for what's at this stop: 🛒 Stores (markets and shops), 🎲 Side stuff (side games, catching bugs, notes, seats and fun), 💼 Work, 🚪 Places (doors and exits), 📋 Info & tools, 👥 People and 🏗 Base. Only the tabs this stop has show up.","Use 🔍 Find to search everything at the stop. Rows of the same thing (seats, plots, bays, stands) fold into one card: tap it to pick one.","🛍 Neon Row: real-life rewards from local stores, your cart, your codes and your messages with stores.","🚇 Travel: tap any metro stop or spot to go there.","Idle: start idle mode and watch your runner's log while you browse.","Chat: read and send city chat.","👤 Me: your runner, stash, messages, quests, companion, MyDex and settings. Store owners also get 🧾 My store.","Tap the live view, or 🖥 Immersive, for the full game. It plays best on a PC or laptop."],secs:[["Good to know",["Your choice is remembered on this device.","Idle keeps running when you switch views. It pauses while a menu is open or the screen is off."]]],rel:["idle"]},
   {id:"idle",icon:"🤖",n:"Idle mode",sub:"Send your runner to do things on their own",where:"Top bar → 🤖 Idle (phones: ☰ → Idle)",steps:["Open 🤖 Idle and pick a task: Make credits, Find parts, Party at the clubs, Earn RP, Earn NRC, Do a bit of everything, or one job.","Watch your runner travel, walk, work, dig and dance live on screen. The box on the right shows what they're doing, a running log and what you've earned.","Press any move key or ■ Stop to take control back."],secs:[["Pay",["Idle work pays exactly the same as working yourself, with the same daily RP and NRC limits. RP from work is for Data Collectors Club members."]],["When it runs",["Only while the game is open on screen. Opening a menu, a mini game, or switching tabs pauses it."]]]},
   {id:"music",icon:"🎵",n:"Music picker",sub:"Choose the music you hear",where:"Top bar → 🎵 Music (phones: ☰ → Music)",steps:["Open 🎵 Music.","Pick a tab: Game & anime, Companion Clash, Club & bar, or City & silence.","Press ▶ Play on any track. Only you hear your pick."],secs:[["Shuffle",["Turn on 🔀 Shuffle to cycle through songs while you play: Game & anime, Companion Clash, Club & bar, or Everything. A new song starts every couple of minutes (with a little “Now playing” note). Press ⏭ Next song to skip."]],["Clubs and the Den",["The Glitch, The Third Eye and the Gamers Den play their shared jukebox. Tick “Also play my pick…” to hear your own track there instead (just for you)."]],["Goals tracker",["The goals box on the top left can be hidden with ✕. Tap 🧭 to bring it back, or open Goals and use the show/hide button."]]]},
   {id:"welcome",icon:"👋",n:"Welcome",sub:"What NEON HARVEST is, and who it's for",secs:[
@@ -17012,7 +17012,7 @@ body.appui #invites{z-index:16}
 `;
 function appPref(){ try{ const v=localStorage.getItem("nh_ui"); if(v==="app"||v==="play") return v; }catch(e){} return MOBILE?"app":"play"; }
 function appSave(v){ try{ localStorage.setItem("nh_ui",v); }catch(e){} }
-function appIcon(h){ const l=(h.label||"").toLowerCase(); if(h.npc) return "👤";
+function appIcon(h){ const l=(h.label||"").toLowerCase(); if(h.npc) return "👤"; if(/^(sit |take a seat|grab a seat)/.test(l)) return "🪑"; if(/exchange|atm/.test(l)) return "💱";
   for(const [re,ic] of [[/metro|ride|train|subway/,"🚇"],[/dance|dj|track|music|jukebox/,"🪩"],[/bar|drink|order|pour|menu|coffee|tea|noodle|food|eat|kitchen/,"🍸"],[/dig|scrap/,"⛏️"],[/work|shift|clock in|job/,"💼"],[/sell|buy|shop|market|store|depot|vendor|stall|apothecary|kennel|arms|cartel|deal/,"🛒"],[/stash/,"🎒"],[/sit|seat|booth|bench|couch|sofa/,"🪑"],[/watch|movie|screen|theater|film|classic/,"🎬"],[/play|game|arcade|console|cabinet/,"🎮"],[/board|notice|post|listing|rumor|whisper/,"📋"],[/pet|companion/,"🐾"],[/enter|door|back|exit|stairs|go |up to|down|tunnel|leave|inside/,"🚪"],[/talk|chat|ask|meet/,"💬"],[/vote|election|mayor|city hall|precinct/,"🏛️"],[/bed|sleep|nap|home|apartment/,"🛏️"],[/fountain|wish|luck/,"⛲"],[/gym|train|lift/,"🏋️"],[/clinic|heal|doctor/,"🩺"]]) if(re.test(l)) return ic;
   return "✨"; }
 function appStatsHtml(){ const p=[]; const add=(t,col)=>p.push(el("span",{class:"apstat",style:col?`color:${col}`:""},t));
@@ -17041,17 +17041,57 @@ function appNav(){ if(!appEl) return; const hasStore=appMyStores().length>0; con
 function appCard(ic,title,sub,fn,cls){ return el("button",{class:"apcard"+(cls?" "+cls:""),type:"button",onclick:fn},el("span",{class:"ic",text:ic,"aria-hidden":"true"}),el("span",{class:"tx"},title,sub?el("small",{text:sub}):""),el("span",{class:"go",text:"›","aria-hidden":"true"})); }
 function appTapHot(h){ if(!$("#overlay").hidden) closePanel(); target=null; me.x=h.x; if(h.npc&&h.npc.x!=null) me.x=h.npc.x+(me.x<h.npc.x?-30:30); beep(880,.05); safeAct(h); setTimeout(()=>{ appHereKey=""; },400); }
 /* ---- tabs ---- */
-function appHere(main){ const sc=me.scene; main.append(el("h3",{text:"You are here"}));
+// "Here" tab, organized: each stop's spots are sorted into tabs instead of one long list.
+const HERE_TABS=[["stores","🛒","Stores"],["build","🏗","Base"],["side","🎲","Side stuff"],["work","💼","Work"],["places","🚪","Places"],["info","📋","Info & tools"],["people","👥","People"]];
+function appKind(h){ const l=(h.label||"").toLowerCase(); if(h.npc) return "people";
+  if(/upgrade, restyle|gate post|firewall gate|mech bay|print farm|block board/.test(l)) return "build";
+  if(/shift|clock in|job board|staff board|crew board|^bay \d|shift board|courier hub/.test(l)) return "work";
+  if(/backroom|elevator|tower [a-f]|^enter apt|exit to|^exit|^leave|^step out|take the metro|climb back|go down the stairs|back up to|to the blocks|sealed gate|the cold room|^a-\d|^[a-f]-\d/.test(l)&&!/shop|store|buys|market|smacked|motors|dealership/.test(l)) return "places";
+  if(/trade board|shop|store|market|buy |buys|sell|depot|dealership|motors|vendor|stall|apothecary|kennel|arms|cartel|black market|crate|order|menu|bar:|freezer bar|kitchen|coffee|eat, drink|browse|counter|spot \d|stand \d|for lease|for rent|rent this|exchange|atm|courier|plot #|pickup codes|nrc kiosk|clinic|garage|chips\)$/.test(l)) return "stores";
+  if(/board|directory|map|leaderboard|high scores|stats|terminal|kiosk|intercom|home hub|city hall|census|election|mayor|precinct|wanted|wardrobe|stash|shelves|workbench|mining rack|open mydex|badge forge|save crystal|hall of heroes|road map|rewards|services|bot control|signal tower|hacker|resident|desk sergeant|projection booth|house lights/.test(l)) return "info";
+  if(/^enter |inside/.test(l)) return "places";
+  return "side"; }
+// Spots that only differ by a number (seats, plots, bays, stands, scrap piles) fold into one card.
+function appHereKeyOf(lbl){ if(/^(sit |take a seat|grab a seat)/i.test(lbl)&&/seat|booth|couch|beanbag|chair/i.test(lbl)&&!/amphitheater|lounge$/i.test(lbl)) return "Take a seat"; return lbl.replace(/\(row [A-Z], seat \d+\)/,"(seat)").replace(/\(seat \d+\)/i,"(seat)").replace(/#\d+/g,"#").replace(/\b\d+\b/g,"#").replace(/booth$/,"booth").trim(); }
+function appHereGroups(list){ const m=new Map(); for(const h of list){ const k=appHereKeyOf(h.label); if(!m.has(k)) m.set(k,[]); m.get(k).push(h); } return [...m.entries()].map(([k,hs])=>({k,hs})); }
+function appHere(main){ const sc=me.scene; if(!appSt.here) appSt.here={}; if(!appSt.hereOpen) appSt.hereOpen={};
   const live=el("div",{class:"aplive",title:"Open the full-screen game",onclick:()=>appSet(false)}); appLiveCv=document.createElement("canvas"); appLiveCv.width=640; appLiveCv.height=320;
   live.append(appLiveCv,el("div",{class:"apwhere",text:sceneName(sc)}),el("div",{class:"aptag",text:"▶ Live · tap to play full screen"})); main.append(live);
-  let H=[]; try{ H=hotspots(sc)||[]; }catch(e){} const seen=new Set(), places=[], people=[];
-  for(const h of H){ if(!h||!h.label||seen.has(h.label)) continue; seen.add(h.label); (h.npc?people:places).push(h); }
-  places.sort((a,b)=>a.x-b.x);
-  { const it=sc==="club"?["💊","My club items",()=>openMyClubItems()]:sc==="den"?["🍙","My den items",()=>openMyDenItems()]:(sc==="zerocool"||sc==="simcity")?["❄","My Zero Cool items",()=>openMyZCItems()]:null; if(it){ main.append(el("h3",{text:"Your items"}),el("div",{class:"apcards"},appCard(it[0],it[1],"Use them right here",it[2],"hot"))); } }
-  main.append(el("h3",{text:"Things to do"})); const c1=el("div",{class:"apcards"}); for(const h of places) c1.append(appCard(appIcon(h),h.label,"",()=>appTapHot(h))); if(!places.length) c1.append(el("div",{class:"apsub",text:"Nothing to tap here. Try the Travel tab."})); main.append(c1);
-  if(people.length){ main.append(el("h3",{text:"People nearby"})); const c2=el("div",{class:"apcards"}); for(const h of people.slice(0,14)) c2.append(appCard("👤",h.label,"",()=>appTapHot(h))); main.append(c2); }
-  const pe=onlinePeers().filter(p=>p.s===sc&&p.by!==myId); if(pe.length){ main.append(el("h3",{text:"Runners here"})); main.append(el("div",{class:"apsub",text:pe.map(p=>nameOf(p.by)).join(" · ")})); }
-  main.append(el("h3",{text:"Emotes"}),el("div",{class:"aprow"},...["wave","dance","cheer","pose"].map(e2=>el("button",{class:"apbtn",type:"button",text:e2[0].toUpperCase()+e2.slice(1),onclick:()=>{ emote(e2); toast(`You ${e2==="pose"?"strike a pose":e2==="dance"?"dance":e2+"d"}.`); }})))); }
+  let H=[]; try{ H=hotspots(sc)||[]; }catch(e){} const seen=new Set(), all=[];
+  for(const h of H){ if(!h||!h.label||seen.has(h.label)) continue; seen.add(h.label); all.push(h); }
+  const by={}; for(const [k] of HERE_TABS) by[k]=[]; for(const h of all) by[appKind(h)].push(h);
+  for(const k of Object.keys(by)) if(k!=="people") by[k].sort((a,b)=>a.x-b.x);
+  by.people.sort((a,b)=>(/quest/i.test(b.label)?1:0)-(/quest/i.test(a.label)?1:0));
+  const pe=onlinePeers().filter(p=>p.s===sc&&p.by!==myId);
+  { const it=sc==="club"?["💊","My club items",()=>openMyClubItems()]:sc==="den"?["🍙","My den items",()=>openMyDenItems()]:(sc==="zerocool"||sc==="simcity")?["❄","My Zero Cool items",()=>openMyZCItems()]:null; if(it) main.append(el("div",{class:"apcards",style:"margin-top:10px"},appCard(it[0],it[1],"Use them right here",it[2],"hot"))); }
+  const quests=by.people.filter(h=>/new quest|quest !/i.test(h.label)); if(quests.length) main.append(el("div",{class:"apcards",style:"margin-top:10px"},...quests.slice(0,3).map(h=>appCard("❗",h.label,"Quest waiting",()=>appTapHot(h),"hot"))));
+  // search everything at this stop
+  const q=el("input",{type:"search",placeholder:`🔍 Find something in ${sceneName(sc)}`,autocomplete:"off","aria-label":"Search this stop",value:appSt.hereQ||""});
+  q.style.cssText="width:100%;box-sizing:border-box;margin-top:10px;background:#0d0818;border:1px solid var(--line);color:var(--text);font:16px var(--f-ui);padding:10px";
+  q.addEventListener("keydown",e=>e.stopPropagation()); q.addEventListener("input",()=>{ appSt.hereQ=q.value; draw(); });
+  main.append(q);
+  const counts=k=>k==="people"?by.people.length+pe.length:by[k].length;
+  const shown=HERE_TABS.filter(([k])=>counts(k)>0);
+  let tab=appSt.here[sc]; if(!tab||!shown.some(([k])=>k===tab)) tab=(shown.find(([k])=>k==="stores"&&counts(k))||shown.find(([k])=>counts(k))||shown[0])[0];
+  const bar=el("div",{role:"tablist","aria-label":"What's at this stop",style:"display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"});
+  for(const [k,ic,n] of shown){ const on=k===tab; bar.append(el("button",{class:"apbtn"+(on?" hot":""),type:"button",role:"tab","aria-selected":String(on),style:"flex:none;white-space:nowrap;padding:8px 12px",text:`${ic} ${n} ${counts(k)}`,onclick:()=>{ appSt.here[sc]=k; appSt.hereQ=""; appHereKey=""; appRender(true); }})); }
+  main.append(bar);
+  const out=el("div",{}); main.append(out);
+  const cardsFor=list=>{ const c=el("div",{class:"apcards"});
+    for(const g of appHereGroups(list)){ if(g.hs.length<3){ for(const h of g.hs) c.append(appCard(appIcon(h),h.label,"",()=>appTapHot(h))); continue; }
+      const open=!!appSt.hereOpen[sc+"|"+g.k], h0=g.hs[0], title=g.k==="Take a seat"?"Take a seat":g.k.replace(/\s*\(seat\)/," ").replace(/#/g,"").replace(/\s+:/,":").replace(/\s{2,}/g," ").trim();
+      c.append(appCard(appIcon(h0),title,open?`${g.hs.length} spots · tap to hide`:`${g.hs.length} spots · tap to pick one`,()=>{ appSt.hereOpen[sc+"|"+g.k]=!open; appHereKey=""; appRender(true); },open?"hot":""));
+      if(open){ const sub=el("div",{class:"apcards",style:"margin-left:14px;border-left:2px solid var(--line);padding-left:8px"}); for(const h of g.hs) sub.append(appCard(appIcon(h),h.label,"",()=>appTapHot(h))); c.append(sub); } }
+    return c; };
+  const draw=()=>{ out.replaceChildren(); const t=(appSt.hereQ||"").trim().toLowerCase();
+    if(t){ const hits=all.filter(h=>h.label.toLowerCase().includes(t)); bar.style.display="none"; out.append(el("h3",{text:`${hits.length} match${hits.length===1?"":"es"}`}));
+      if(!hits.length) out.append(el("div",{class:"apsub",text:"Nothing here matches. Try the 🚇 Travel tab to go somewhere else."})); else out.append(cardsFor(hits)); return; }
+    bar.style.display="flex";
+    if(tab==="people"){ if(by.people.length) out.append(cardsFor(by.people)); if(pe.length){ out.append(el("h3",{text:"Runners here"}),el("div",{class:"apsub",text:pe.map(p=>nameOf(p.by)).join(" · ")})); } }
+    else { const list=by[tab]||[]; if(list.length) out.append(cardsFor(list)); else out.append(el("div",{class:"apsub",text:"Nothing to tap at this stop. Try the 🚇 Travel tab."})); }
+    if(tab==="side"||tab==="people"||!shown.some(([k])=>k==="side"||k==="people")){ out.append(el("h3",{text:"Emotes"}),el("div",{class:"aprow"},...["wave","dance","cheer","pose"].map(e2=>el("button",{class:"apbtn",type:"button",text:e2[0].toUpperCase()+e2.slice(1),onclick:()=>{ emote(e2); toast(`You ${e2==="pose"?"strike a pose":e2==="dance"?"dance":e2+"d"}.`); }})))); } };
+  draw(); }
+
 function appTravel(main){ const why=ftBlocked(); if(why) main.append(el("div",{class:"apsub",style:"color:#ff7a7a;margin-bottom:8px",text:why}));
   const goT=(fn)=>()=>{ fn(); appTab="here"; setTimeout(()=>appGo("here"),700); };
   main.append(el("h3",{text:"Metro stops"})); const c=el("div",{class:"apcards"});
@@ -17150,7 +17190,7 @@ function appStore(main){ const mine=appMyStores(); if(!mine.length){ main.append
 let appTouchT=0; addEventListener("pointerdown",e=>{ if(e.target&&e.target.closest&&e.target.closest("#appui")) appTouchT=Date.now(); },true); addEventListener("touchstart",e=>{ if(e.target&&e.target.closest&&e.target.closest("#appui")) appTouchT=Date.now(); },{capture:true,passive:true});
 function appRender(force){ if(!APPUI_ON||!appEl) return; if(!force&&Date.now()-appTouchT<1500) return; const st=$("#apstats"); st.replaceChildren(...appStatsHtml()); $("#apwhere").textContent=`${myName||"Runner"} · ${sceneName(me.scene)}`; appNav();
   const main=$("#apmain");
-  if(appTab==="here"){ let key=me.scene; try{ key+="|"+(hotspots(me.scene)||[]).map(h=>h.label).join("|"); }catch(e){} if(!force&&key===appHereKey) return; appHereKey=key; }
+  if(appTab==="here"){ const ae=document.activeElement; if(!force&&ae&&ae.tagName==="INPUT"&&ae.closest&&ae.closest("#apmain")) return; let key=me.scene; try{ key+="|"+(hotspots(me.scene)||[]).map(h=>h.label).join("|"); }catch(e){} if(!force&&key===appHereKey) return; appHereKey=key; }
   else if(appTab==="chat"){ if(!force&&chatHist.length===appChatN) return; appChatN=chatHist.length; }
   else if(appTab==="idle"){ const key=IDLE?`${IDLE.k}|${IDLE.paused}|${IDLE.log.length}|${IDLE.log[0]}|${Math.floor(Date.now()/5000)}`:"none"; if(!force&&key===appIdleKey) return; appIdleKey=key; }
   else if(appTab==="row"){ const key=appRowKey(); if(!force&&key===appSt.rowKey) return; appSt.rowKey=key; }
