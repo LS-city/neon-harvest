@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>DCC Member Card · NEON HARVEST</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0716;--panel:#150e28;--line:#2c2150;--txt:#efe9ff;--dim:#a99cd0;--cyan:#38e8ff;--pink:#ff3fa8;--ok:#43f0a4;--bad:#ff5a4a;--amber:#ffb84a}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:520px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 40px}
+h1{font-size:13px;letter-spacing:.18em;color:var(--cyan);margin:0 0 14px;font-weight:600}
+h2{font-size:16px;margin:22px 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.who{display:flex;align-items:center;gap:14px}
+.pic{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#221a3e;border:2px solid var(--line);flex:none}
+.name{font-size:20px;font-weight:600}
+.sub{color:var(--dim);font-size:13px}
+.sym{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.status{margin-top:16px;border-radius:12px;padding:14px;text-align:center;font-size:18px;font-weight:700;letter-spacing:.02em}
+.status.ok{background:rgba(67,240,164,.14);color:var(--ok);border:1px solid rgba(67,240,164,.5)}
+.status.bad{background:rgba(255,90,74,.14);color:var(--bad);border:1px solid rgba(255,90,74,.5)}
+.status .small{display:block;font-size:13px;font-weight:400;margin-top:4px;opacity:.9}
+.list{display:flex;flex-direction:column;gap:8px}
+.li{display:flex;align-items:center;gap:10px;background:#100a20;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.grow{flex:1;min-width:0}
+.btn{background:#221a3e;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer}
+.btn.hot{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.empty{color:var(--dim);font-size:14px;padding:6px 0}
+.note{font-size:13px;color:var(--dim);margin-top:10px}
+.warn{color:var(--amber)}
+input.q{width:100%;background:#100a20;border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:10px;font:inherit}
+.qr{background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-top:10px}
+code{font-family:ui-monospace,Menlo,monospace;color:var(--cyan);word-break:break-all}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--dim);white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<h1>NEON HARVEST · DATA COLLECTORS CLUB</h1>
+<div id="app"><div class="card"><div class="sub">Loading…</div></div></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+(function(){
+"use strict";
+// DCC member card. The NFC chip (or printed QR) on each physical card holds this page's link with ?c=CARD_ID.
+// The card ID is random and points to dcccards/{id} = {uid, name, at, off}. Nothing private is in the link.
+// Anyone: sees the member's name and whether their membership is active.
+// Neon Row partner (signed in): also sees the member's photo and their ready pickups at that partner's store, and can mark them picked up.
+// Owner: sees everything (Smacked Shop and every Neon Row store) and, with no ?c=, gets the card station to issue and write cards.
+const SLOTS=["s1","s2","s3","s4","s5","s6","c1","c2","c3","c4","c5","c6","c7","c8"];
+const SYMS=[["Data Core","#38e8ff"],["Neural Link","#ff3fa8"],["Holo Diamond","#a8e8ff"],["Quantum Orbit","#7c5cff"],["Cipher Eye","#43f0a4"],["Circuit Crown","#ffd36a"],["Signal Wave","#ff8a3a"],["Glitch Star","#ff5a4a"],["Firewall Shield","#00e0c0"],["Binary Chip","#cf72ff"],["Hex Matrix","#5cffa8"],["Plasma Bolt","#f5e663"],["Neon Infinity","#ff8ad8"],["Cyber Skull","#e9e2ff"],["Radar Sweep","#2bff88"],["DNA Helix","#6aa8ff"],["Power Core","#ffb84a"],["Ghost Protocol","#a8e8ff"],["Prism Cube","#7cffd8"],["Satellite Uplink","#ff5a8a"]];
+const OWNER=String(window.NH_OWNER_EMAIL||"").toLowerCase();
+const app=document.getElementById("app");
+const cardId=(new URLSearchParams(location.search).get("c")||"").trim().toUpperCase();
+const BASE=location.origin+location.pathname;
+
+function h(tag,attrs,...kids){ const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs||{})){ if(k==="text") e.textContent=v; else if(k==="class") e.className=v; else if(k.startsWith("on")) e[k]=v; else if(v!==false&&v!=null) e.setAttribute(k,v===true?"":v); } for(const k of kids){ if(k!=null&&k!==false) e.append(k); } return e; }
+function show(...nodes){ app.replaceChildren(...nodes); }
+function msg(t,cls){ show(h("div",{class:"card"},h("div",{class:cls||"sub",text:t}))); }
+const day=ms=>new Date(ms).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+function active(d){ return !!(d&&d.on===true&&(!d.until||d.until>Date.now())); }
+function safeImg(u){ return typeof u==="string"&&/^(data:image\/(png|jpe?g|webp|gif);base64,|https:\/\/)/.test(u)?u:""; }
+async function sha(s){ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+function newId(){ const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r=crypto.getRandomValues(new Uint8Array(10)); return [...r].map(x=>A[x%A.length]).join(""); }
+function cardUrl(id){ return BASE+"?c="+id; }
+
+if(!window.NH_FIREBASE_CONFIG||!window.firebase){ msg("Couldn't load. Check your connection and try again.","warn"); return; }
+firebase.initializeApp(window.NH_FIREBASE_CONFIG);
+const auth=firebase.auth(), db=firebase.firestore();
+let me=null, isOwner=false, mySlots=[];
+
+function signInBtn(label){ return h("button",{class:"btn hot",type:"button",text:label||"Sign in",onclick:async()=>{ const p=new firebase.auth.GoogleAuthProvider(); try{ await auth.signInWithPopup(p); }catch(e){ if(e&&/popup|operation-not-supported/.test(e.code||"")){ try{ await auth.signInWithRedirect(p); }catch(e2){} } } }}); }
+
+async function partnerSlots(){
+  if(!me||!me.email||!me.emailVerified) return [];
+  const em=me.email.toLowerCase(), out=[];
+  await Promise.all(SLOTS.map(async s=>{ try{ const d=await db.doc("row/"+s).get(); const r=d.exists?d.data():null;
+    if(r&&String(r.email||"").toLowerCase()===em&&r.active===true&&(+r.until||0)>Date.now()) out.push({slot:s,name:String(r.name||r.title||("Store "+s.toUpperCase())).slice(0,40)}); }catch(e){} }));
+  return out;
+}
+
+auth.onAuthStateChanged(async u=>{
+  me=u; isOwner=!!(u&&u.emailVerified&&String(u.email||"").toLowerCase()===OWNER);
+  mySlots=u?await partnerSlots():[];
+  if(cardId) renderCard(); else if(isOwner) renderStation(); else renderAbout();
+});
+
+/* ---------------- tapped card ---------------- */
+async function renderCard(){
+  if(!/^[A-Z0-9]{6,16}$/.test(cardId)) return msg("This card link isn't valid.","warn");
+  let card;
+  try{ const s=await db.doc("dcccards/"+cardId).get(); card=s.exists?s.data():null; }catch(e){ return msg("Couldn't check this card. Try again in a moment.","warn"); }
+  if(!card||typeof card.uid!=="string") return show(h("div",{class:"card"},h("div",{class:"status bad",text:"Unknown card"},h("span",{class:"small",text:"This card isn't registered. Don't accept it."}))));
+  const uid=card.uid, name=String(card.name||"Member").slice(0,24);
+  let mem=null; try{ const s=await db.doc("dcc/"+uid).get(); mem=s.exists?s.data():null; }catch(e){}
+  let photo="";
+  if(me){ try{ const s=await db.doc("mdCards/"+uid).get(); if(s.exists) photo=safeImg(s.data().photo); }catch(e){} }
+  const sym=mem&&SYMS[Math.max(0,Math.min(19,(mem.sym|0)))];
+  const ok=!card.off&&active(mem);
+  let why="";
+  if(card.off) why="This card was replaced or turned off. Don't accept it.";
+  else if(!mem||!mem.on) why="Not a Data Collectors Club member. Can't shop or pick up at Neon Row.";
+  else if(mem.until&&mem.until<=Date.now()) why="Membership expired "+day(mem.until)+". Can't shop or pick up until renewed.";
+  const status=ok?h("div",{class:"status ok",text:"✓ Active DCC member"},h("span",{class:"small",text:mem.until?"Paid through "+day(mem.until):"No expiration"}))
+                 :h("div",{class:"status bad",text:"✕ Not an active member"},h("span",{class:"small",text:why}));
+  const pic=photo?h("img",{class:"pic",src:photo,alt:"Photo of "+name}):h("div",{class:"pic"});
+  const head=h("div",{class:"card"},
+    h("div",{class:"who"},pic,h("div",{},h("div",{class:"name",text:name}),
+      h("div",{class:"sub"},sym?h("span",{class:"sym",style:"background:"+sym[1]}):null,(sym?sym[0]+" · ":"")+"Card "+cardId))),
+    status,
+    me?(photo?h("div",{class:"note",text:"Check that the person holding the card matches this photo."}):h("div",{class:"note warn",text:"No photo on file. Ask for their username in the game to confirm it's them."}))
+      :h("div",{class:"note"},"Store staff: ",signInBtn("Sign in to see photo and pickups")));
+  const parts=[head];
+  if(me&&uid===me.uid&&!isOwner) parts.push(h("div",{class:"note",text:"This is your card. Stores tap it to check your membership and hand over your pickups."}));
+  if(ok&&me&&(isOwner||mySlots.length||uid===me.uid)) parts.push(await pickupsSection(uid,uid===me.uid&&!isOwner&&!mySlots.length));
+  if(isOwner) parts.push(h("div",{class:"note"},h("a",{href:BASE,style:"color:var(--cyan)",text:"Open the card station"})));
+  show(...parts);
+}
+
+async function pickupsSection(uid,readOnly){
+  const box=h("div",{}), list=h("div",{class:"list"});
+  box.append(h("h2",{text:isOwner?"Pickups waiting (all stores)":readOnly?"Your pickups waiting":"Pickups waiting at your store"}),list);
+  const items=[];
+  const slots=isOwner||readOnly?SLOTS:mySlots.map(x=>x.slot);
+  const names={}; for(const x of mySlots) names[x.slot]=x.name;
+  await Promise.all(slots.map(async s=>{ try{ const q=await db.collection(`rowcodes/${s}/codes`).where("by","==",uid).get();
+    q.forEach(d=>{ const v=d.data()||{}; if(v.status==="ready"&&!v.dig) items.push({kind:"row",slot:s,id:d.id,code:String(v.code||d.id),title:String(v.title||"Reward").slice(0,60),at:+v.at||0,where:names[s]||("Neon Row "+s.toUpperCase())}); }); }catch(e){} }));
+  if(isOwner||readOnly){ try{ const r=await db.doc("redeem/"+uid).get(); const codes=r.exists&&Array.isArray(r.data().codes)?r.data().codes:[];
+    for(const c of codes){ if(!c||typeof c.code!=="string") continue; const hsh=await sha("smacked:"+c.code); let st="ready"; try{ const p=await db.doc("pickups/"+hsh).get(); if(p.exists) st=p.data().status||"ready"; }catch(e){}
+      if(st==="ready") items.push({kind:"smk",hash:hsh,code:c.code,title:String(c.title||"Reward").slice(0,60),at:+c.at||0,where:"Smacked Shop"}); } }catch(e){} }
+  items.sort((a,b)=>a.at-b.at);
+  if(!items.length){ list.append(h("div",{class:"empty",text:"Nothing waiting for pickup."})); return box; }
+  for(const it of items){
+    const btn=readOnly?null:h("button",{class:"btn hot",type:"button",text:"Picked up",onclick:async()=>{ btn.disabled=true; btn.textContent="Saving…";
+      try{ if(it.kind==="row") await db.doc(`rowcodes/${it.slot}/codes/${it.id}`).update({status:"picked",done:Date.now()});
+           else await db.doc("pickups/"+it.hash).set({status:"picked",at:Date.now()});
+           li.replaceWith(h("div",{class:"li"},h("div",{class:"grow"},h("div",{text:it.title}),h("div",{class:"sub",text:"✓ Handed over"})))); }
+      catch(e){ btn.disabled=false; btn.textContent="Picked up"; alert("Couldn't save that. Make sure you're signed in with the store's account."); } }});
+    const li=h("div",{class:"li"},h("div",{class:"grow"},h("div",{text:it.title}),h("div",{class:"sub",text:`${it.where} · code ${it.code}`})),btn);
+    list.append(li);
+  }
+  return box;
+}
+
+/* ---------------- no card: info ---------------- */
+function renderAbout(){
+  show(h("div",{class:"card"},h("div",{class:"name",text:"DCC member cards"}),
+    h("p",{class:"sub",text:"Tap a member's Data Collectors Club card with your phone (or scan its QR code) to check that their membership is active. Neon Row store staff who are signed in also see the member's photo and their pickups waiting at the store."}),
+    me?h("div",{class:"note",text:"Signed in"+(mySlots.length?" · store: "+mySlots.map(x=>x.name).join(", "):"")+"."}):signInBtn()));
+}
+
+/* ---------------- owner: card station ---------------- */
+async function renderStation(){
+  msg("Loading members…");
+  let mems=[], cards=[];
+  try{ const s=await db.collection("dcc").get(); s.forEach(d=>mems.push({uid:d.id,...d.data()})); }catch(e){ return msg("Couldn't load members.","warn"); }
+  try{ const s=await db.collection("dcccards").get(); s.forEach(d=>cards.push({id:d.id,...d.data()})); }catch(e){ return msg("Couldn't load cards. Publish the new dcccards rule in Firebase first (see the README).","warn"); }
+  const names={};
+  await Promise.all(mems.map(async m=>{ try{ const s=await db.doc("homes/"+m.uid).get(); const n=s.exists?String(s.data().name||"").trim():""; if(n) names[m.uid]=n.slice(0,24); }catch(e){}
+    if(!names[m.uid]){ const c=cards.find(c=>c.uid===m.uid&&c.name); names[m.uid]=c?c.name:"Runner"; } }));
+  mems.sort((a,b)=>(active(b)-active(a))||names[a.uid].localeCompare(names[b.uid]));
+  const q=h("input",{class:"q",type:"search",placeholder:"Search members",autocomplete:"off"});
+  const list=h("div",{class:"list"}), detail=h("div",{});
+  const draw=()=>{ list.replaceChildren(); const t=q.value.trim().toLowerCase();
+    for(const m of mems){ if(t&&!names[m.uid].toLowerCase().includes(t)) continue; const c=cards.find(c=>c.uid===m.uid&&!c.off);
+      list.append(h("div",{class:"li"},h("div",{class:"grow"},h("div",{text:names[m.uid]}),h("div",{class:"sub",text:(active(m)?(m.until?"Active until "+day(m.until):"Active · no expiration"):"Not active")+(c?" · card "+c.id:" · no card yet")})),
+        h("button",{class:"btn",type:"button",text:c?"Card":"Issue card",onclick:()=>openMember(m,c)}))); }
+    if(!list.children.length) list.append(h("div",{class:"empty",text:"No members found."})); };
+  q.oninput=draw;
+  const openMember=(m,c)=>{ const name=names[m.uid]; detail.replaceChildren();
+    const box=h("div",{class:"card",style:"margin-top:14px"},h("div",{class:"name",text:name}));
+    if(!c){ box.append(h("p",{class:"sub",text:"No card yet. Issuing one makes a new random card ID for this member."}),
+      h("button",{class:"btn hot",type:"button",text:"Issue card",onclick:()=>issue(m,name)})); }
+    else{ const url=cardUrl(c.id), qr=h("div",{class:"qr"}), st=h("div",{class:"note",role:"status"});
+      try{ new QRCode(qr,{text:url,width:180,height:180,correctLevel:QRCode.CorrectLevel.M}); }catch(e){ qr.remove(); }
+      box.append(h("div",{class:"sub",text:"Card "+c.id+(c.at?" · issued "+day(c.at):"")}),h("p",{},h("code",{text:url})),
+        h("div",{class:"row"},
+          h("button",{class:"btn hot",type:"button",text:"Write to NFC card",onclick:async()=>{
+            if(!("NDEFReader" in window)){ st.textContent="Writing NFC cards works in Chrome on an Android phone. On other devices, use an app like NFC Tools and write this link as a URL record."; st.className="note warn"; return; }
+            try{ st.className="note"; st.textContent="Hold the blank card to the back of your phone…"; const w=new NDEFReader(); await w.write({records:[{recordType:"url",data:url}]}); st.textContent="✓ Written. Tap the card to test it."; st.className="note"; }
+            catch(e){ st.className="note warn"; st.textContent="Couldn't write: "+(e&&e.message||"try again")+"."; } }}),
+          h("button",{class:"btn",type:"button",text:"Copy link",onclick:async()=>{ try{ await navigator.clipboard.writeText(url); st.textContent="Link copied."; }catch(e){ st.textContent=url; } }}),
+          h("a",{class:"btn",href:url,text:"Test"}),
+          h("button",{class:"btn",type:"button",text:"Replace card",onclick:()=>{ if(confirm(`Turn off card ${c.id} and issue a new one for ${name}? The old card will show "Don't accept it".`)) issue(m,name,c); }})),
+        st,h("div",{class:"note",text:"Print the QR code on the card too, so phones without NFC can scan it."}),qr); }
+    detail.append(box); detail.scrollIntoView({behavior:"smooth"}); };
+  const issue=async(m,name,old)=>{ const id=newId(); try{ const b=db.batch(); b.set(db.doc("dcccards/"+id),{uid:m.uid,name,at:Date.now()}); if(old) b.update(db.doc("dcccards/"+old.id),{off:true,offAt:Date.now()}); await b.commit();
+      if(old) old.off=true; const c={id,uid:m.uid,name,at:Date.now()}; cards.push(c); draw(); openMember(m,c); }
+    catch(e){ alert("Couldn't issue the card. Publish the dcccards rule in Firebase first."); } };
+  show(h("div",{class:"card"},h("div",{class:"name",text:"Card station"}),
+      h("p",{class:"sub",text:"Issue a DCC card for a member, then write it to a blank NFC card (NTAG213/215/216). The card only holds a random ID. Membership status comes live from your Admin Panel, so renewals and expirations show up on the card right away."}),q),
+    h("div",{style:"margin-top:12px"},list),detail);
+  draw();
+}
+})();
+</script>
+</body>
+</html>

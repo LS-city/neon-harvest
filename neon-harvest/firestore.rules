@@ -117,9 +117,17 @@ service cloud.firestore {
     // Members can change only their own symbol.
     match /dcc/{uid} {
       allow read: if signedIn();
+      // A tapped DCC member card (dcc.html) checks one membership without signing in: on/off, symbol and paid-through date only.
+      allow get: if true;
       allow write: if isOwner();
       allow update: if signedIn() && me() == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sym'])
         && request.resource.data.sym is int && request.resource.data.sym >= 0 && request.resource.data.sym < 20;
+    }
+    // DCC member cards (NFC/QR). The card's random ID points to the member; only the owner issues or turns off cards.
+    // Anyone can look up one card by its ID (that's what a tap does), but nobody except the owner can list them.
+    match /dcccards/{cid} {
+      allow get: if true;
+      allow list, write: if isOwner();
     }
     // Join requests: a player says they paid with PayPal and picks a symbol; only the owner approves.
     match /dccreq/{uid} {

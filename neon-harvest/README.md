@@ -102,6 +102,18 @@ The same system as the Harvest Fight Card, for first- and third-person shooter p
 
 Data lives in its own collections (`cscCards`, `cscMatches`, `cscResults`) with the same rules as the fight card ones, plus a `soldier` badge kind. **Publish `firestore.rules` after updating.**
 
+## DCC member cards (NFC / QR)
+
+Physical Data Collectors Club cards that Neon Row stores tap to check who's a member. Page: [`dcc.html`](dcc.html).
+
+- **What's on the card:** a link like `https://ls-city.github.io/neon-harvest/dcc.html?c=K7M2QX9PLA`. The ID is random and stored in `dcccards/{id}` (`uid`, `name`, `at`, `off`). No private info is on the card.
+- **Tap result for anyone:** the member's name, symbol, and a green "Active DCC member · paid through" or red "Not an active member". Status comes live from `dcc/{uid}` (the Admin Panel's Members tab), so the 30-day renewals and expirations show up right away.
+- **Neon Row partners signed in** (same account as the game): also the member's MyDex photo to match the face, and that store's ready pickups with a **Picked up** button.
+- **Owner:** every Neon Row store plus Smacked Shop pickups. Opening `dcc.html` with no card ID is the **card station**: search a member, **Issue card**, **Write to NFC card** (Chrome on Android, blank NTAG213/215/216), copy the link, print the QR code, or **Replace card** (the old card then says "Don't accept it"). Admin Panel → 💳 DCC cards opens it.
+- The member tapping their own card sees their own waiting pickups.
+- **Rules:** add the `dcccards` block and the `allow get: if true;` line in `dcc/{uid}` from [`firestore.rules`](firestore.rules) to the live rules (edit them in the console; don't paste the whole file).
+- Cheap NTAG chips can be copied, which is why staff check the photo. Secure NTAG 424 DNA chips can come later, once memberships move to a server.
+
 ## Smacked Shop rewards and profit
 
 - **Reward Points (RP)** are the only way to pay at Smacked Shop. Only Data Collectors Club members earn them, and only from work: bar, store, club and noodle shifts, the assembly line, Courier Hub package runs, story quests, and Harvest Moon, a 10-chapter detective psychological horror story. Parts orders, rig commissions and credits from miners, duels, the Void, gifts, trades and selling parts never turn into points, and points can't be traded or gifted.
