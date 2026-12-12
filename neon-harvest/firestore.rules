@@ -187,7 +187,16 @@ service cloud.firestore {
         && rowDoc(slot).get('active', false) == true
         && rowDoc(slot).get('until', 0) > request.time.toMillis();
     }
-    match /row/{slot} { allow read: if signedIn(); allow write: if isOwner(); }
+    match /row/{slot} { allow read: if signedIn(); allow write: if isOwner();
+      // A store's verified partner can edit only their own info card: tagline, address, hours, phone, Instagram and website.
+      allow update: if isPartner(slot) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tagline', 'addr', 'hours', 'phone', 'ig', 'web'])
+        && request.resource.data.get('tagline', '') is string && request.resource.data.get('tagline', '').size() <= 70
+        && request.resource.data.get('addr', '') is string && request.resource.data.get('addr', '').size() <= 120
+        && request.resource.data.get('hours', '') is string && request.resource.data.get('hours', '').size() <= 120
+        && request.resource.data.get('phone', '') is string && request.resource.data.get('phone', '').size() <= 24
+        && request.resource.data.get('ig', '') is string && request.resource.data.get('ig', '').size() <= 30
+        && request.resource.data.get('web', '') is string && request.resource.data.get('web', '').size() <= 200
+        && (request.resource.data.get('web', '') == '' || request.resource.data.get('web', '').matches('https://[^ ]+')); }
 
     // Neon Row Coins (NRC): everyone earns them, up to a daily cap (double for members), and spends them only at Neon Row.
     // Earning can only add up to the cap for today (UTC). Spending and refunds must be paired with their pickup code
