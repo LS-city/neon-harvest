@@ -4837,6 +4837,7 @@ const IDLE_TASKS=[
   {k:"party",ic:"🪩",n:"Party at the clubs",d:"Dances at The Third Eye, hangs out at The Glitch and grabs a booth at the Gamers Den.",earn:"Just for fun"},
   {k:"rp",ic:"💠",n:"Earn RP",d:"Works the Harvest Assembly line. Club members earn RP from every credit of work.",earn:"RP for members · credits · NRC"},
   {k:"nrc",ic:"🔷",n:"Earn NRC",d:"Works the Gamers Den crew. Work pay turns into NRC.",earn:"NRC · credits · RP for members"},
+  {k:"base",ic:"🛰",n:"Work on my base",d:"Rides to The Blocks, cleans up raid damage, repairs wrecked mechs, builds on empty lots and gate posts, then upgrades storefronts and gates. Always keeps at least half your chips, and digs Scrap Alley for more when it runs short.",earn:"A stronger base · chips and XP from cleanup"},
   {k:"all",ic:"🔄",n:"Do a bit of everything",d:"Rotates through every job, digging for parts and partying.",earn:"A bit of everything"},
   {k:"life",ic:"🌆",n:"Live a day in the city",d:"Lives like a real person: walks everywhere, rides the metro, works, eats and drinks, plays 12/11, reads, parties, builds rigs, shops and hangs out with their companion.",earn:"A bit of everything"},
 ];
@@ -4945,8 +4946,55 @@ function idle1211Safe(S,now,win,peek){ if(S.hold){ idleKey(win,S.hold.code,true)
   if(peek.menu.idx!==want){ tap(peek.menu.idx>want?"ArrowUp":"ArrowDown"); } else { tap("KeyZ"); if(peek.state==="title") idleLog("🎮 Continues the saved 12/11 trip"); }
   idleAct("Continuing the saved trip in 12/11"); return false; }
 
+/* ---------- Idle at The Blocks: clean up raid damage, repair mechs, build, then upgrade your base.
+   Never starts a raid, and never spends more than half the chips you had when it started. */
+const IDLE_BK_GATES=[2,5,3,6,1,4,7,0], IDLE_BK_TW=["laser","tesla","cryo","clock","cam","pulse","decoy"];
+function idleBkName(o){ return o?(o.nm||RD_TW[o.k].shop):""; }
+function idleBkJobs(){ const b=bkMine(), L=rdLimits(), d=b.dmg, J=[];
+  if(d){ for(const i of d.lots) J.push({t:"fire",p:0,x:BK.lots[i],v:i}); for(const x of d.rub) J.push({t:"rub",p:0,x,v:x}); for(const x of d.ko) J.push({t:"ko",p:0,x,v:x}); }
+  (b.army||[]).forEach((m,i)=>{ if(m.w) J.push({t:"mech",p:1,x:BK.bay,v:i,cost:BK_REPAIR[m.t]||10}); });
+  const used={}; b.lots.forEach(o=>{ if(o) used[o.k]=(used[o.k]||0)+1; });
+  b.lots.forEach((o,i)=>{ if(o) return; const k=IDLE_BK_TW.find(k=>L.A[k]&&L.A[k].n>(used[k]||0)); if(k){ used[k]=(used[k]||0)+1; J.push({t:"lot",p:2,x:BK.lots[i],v:i,k}); } });
+  let g=b.gates.filter(Boolean).length; for(const i of IDLE_BK_GATES){ if(g>=L.gates) break; if(!b.gates[i]){ J.push({t:"gate",p:2,x:BK.gx[i],v:i}); g++; } }
+  b.lots.forEach((o,i)=>{ if(o&&o.l<3) J.push({t:"up",p:3,x:BK.lots[i],v:i,cost:RD_UPC[o.l]||0}); });
+  b.gates.forEach((v,i)=>{ if(v&&v<3) J.push({t:"gup",p:3,x:BK.gx[i],v:i,cost:RD_GUPC[v+1]||0}); });
+  return J; }
+function idleBkCan(j,floor){ const c=save.chips|0; return !j.cost||(j.t==="mech"?c>=j.cost:c-j.cost>=floor); }
+// Most urgent first (damage, then mechs, then building, then upgrades), nearest first within each.
+function idleBkNext(x,floor){ const J=idleBkJobs().filter(j=>idleBkCan(j,floor)); if(!J.length) return null; const p=Math.min(...J.map(j=>j.p)); let L=J.filter(j=>j.p===p);
+  if(p===3){ const c=Math.min(...L.map(j=>j.cost)); L=L.filter(j=>j.cost===c); } return L.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a); }
+function idleBkDo(j){ const b=bkMine(), d=b.dmg; let msg="";
+  if(j.t==="fire"||j.t==="rub"||j.t==="ko"){ if(!d) return ""; const key=j.t==="fire"?"lots":j.t; if(!d[key].includes(j.v)) return ""; d[key]=d[key].filter(v=>v!==j.v); save.chips+=2; try{ addXp(4,"Block cleanup"); }catch(e){}
+    msg=j.t==="fire"?`🧯 Put out the fire at ${idleBkName(b.lots[j.v])||"lot "+(j.v+1)} (+2 chips)`:j.t==="rub"?"🧹 Cleared rubble off the street (+2 chips)":"🩹 Helped a knocked-out citizen back up (+2 chips)";
+    if(!d.lots.length&&!d.rub.length&&!d.ko.length){ b.dmg=null; msg+=". The block is back to normal"; try{ questEvent("rd:cleanup"); }catch(e){} } }
+  else if(j.t==="mech"){ const m=(b.army||[])[j.v]; if(!m||!m.w||save.chips<j.cost) return ""; save.chips-=j.cost; m.w=0; msg=`🔧 Repaired ${BK_MECH[m.k].n} ${MK[m.t]} (−${j.cost} chips)`; }
+  else if(j.t==="lot"){ if(b.lots[j.v]) return ""; b.lots[j.v]=bkMkLot(j.k); msg=`🏗 Built a ${RD_TW[j.k].shop} (${RD_TW[j.k].n}) on lot ${j.v+1}`; }
+  else if(j.t==="gate"){ if(b.gates[j.v]) return ""; b.gates[j.v]=1; msg=`🧱 Put up a firewall gate at post ${j.v+1}`; }
+  else if(j.t==="up"){ const o=b.lots[j.v]; if(!o||o.l>=3||save.chips<j.cost) return ""; save.chips-=j.cost; o.l++; msg=`⬆ Upgraded ${idleBkName(o)} to ${"★".repeat(o.l)} (−${j.cost} chips)`; }
+  else if(j.t==="gup"){ const g=b.gates[j.v]; if(!g||g>=3||save.chips<j.cost) return ""; save.chips-=j.cost; b.gates[j.v]=g+1; msg=`⬆ Upgraded firewall gate ${j.v+1} to ${"★".repeat(g+1)} (−${j.cost} chips)`; }
+  if(!msg) return ""; save.blk=bkParse(b,rdLimits()); if(BV&&BV.own){ BV.b=save.blk; try{ bkBuild(); }catch(e){} } persist(); hud(); return msg; }
+function idleBkWalkTxt(j){ const b=bkMine(); return j.t==="fire"?`Running to put out the fire at ${idleBkName(b.lots[j.v])||"lot "+(j.v+1)}`:j.t==="rub"?"Heading to clear rubble off the street":j.t==="ko"?"Going to help a knocked-out citizen":j.t==="mech"?"Walking to the Mech Bay":j.t==="lot"?`Walking to lot ${j.v+1} to build`:j.t==="gate"?`Walking to gate post ${j.v+1}`:j.t==="up"?`Walking to ${idleBkName(b.lots[j.v])} to upgrade it`:`Walking to gate ${j.v+1} to upgrade it`; }
+const IDLE_BK_WORK={fire:"Spraying down the fire…",rub:"Sweeping up rubble…",ko:"Helping them back up…",mech:"Repairing a wrecked mech…",lot:"Building a storefront tower…",gate:"Raising a firewall gate…",up:"Upgrading the storefront…",gup:"Reinforcing the gate…"};
+// Offline version: does the same jobs in the same order, all at once.
+function idleBkAway(floor){ const R={clean:0,mech:0,built:0,gates:0,up:0,spent:0,left:0}; try{ for(let g=0;g<80;g++){ const j=idleBkNext(0,floor); if(!j) break; const c0=save.chips; const m=idleBkDo(j); if(!m) break; R.spent+=Math.max(0,c0-save.chips);
+    if(j.t==="fire"||j.t==="rub"||j.t==="ko") R.clean++; else if(j.t==="mech") R.mech++; else if(j.t==="lot") R.built++; else if(j.t==="gate") R.gates++; else R.up++; } R.left=idleBkJobs().length; }catch(e){ console.error("idle base away",e); } return R; }
 // Activities: where to go, then start/step (step returns true when finished).
 const IDLE_ACTS={
+  base:{n:"Working on the base",where:()=>["blocks",BK.board+60],
+    start(S,now){ if(BR){ S.skip=1; idleLog("🛰 A raid is going on at The Blocks. Coming back later."); return; } if(!BV||!BV.own) bkViewMine();
+      S.floor=Math.max(20,Math.floor((save.chips|0)/2)); S.done=0; S.until=now+idleR(240,360)*1000; const J=idleBkJobs();
+      if(!J.length){ S.maxed=1; S.patrol=now+idleR(45,75)*1000; if(!IDLE.bkMaxed){ IDLE.bkMaxed=1; idleLog("🛰 Walks the block. Everything's built and maxed out, so they keep watch."); } return; }
+      IDLE.bkMaxed=0; idleLog(`🛰 Gets to work on ${bkMine().nm||"the block"} (keeps at least ${S.floor} chips)`); },
+    step(S,now){ if(S.skip||BR) return true; if(!BV||!BV.own) bkViewMine();
+      if(S.maxed){ if(idleBkJobs().length) return true; if(S.wx==null||idleWalk(S.wx)){ if(S.wx!=null&&Math.random()<.5) me.emote={e:idlePick(["pose","wave","cheer"]),t:T}; S.wx=idlePick(BK.lots); } idleAct("Keeping watch over the block"); return now>=S.patrol; }
+      if(S.work){ if(now<S.work.at){ idleAct(IDLE_BK_WORK[S.work.j.t]); return false; } const m=idleBkDo(S.work.j); S.work=null;
+        if(m){ S.done++; idleLog(m); idleFloat(/^⬆/.test(m)?"UPGRADED":/^🏗|^🧱/.test(m)?"BUILT":/^🔧/.test(m)?"REPAIRED":"CLEANED UP","#43f0a4"); beep(660,.05,"square",.04); setTimeout(()=>beep(880,.06,"square",.04),70); }
+        if(now>=S.until) return true; return false; }
+      const j=idleBkNext(me.x,S.floor);
+      if(!j){ const left=idleBkJobs(); if(left.length){ const need=Math.min(...left.map(q=>q.cost||0)); IDLE.bkDig=true; idleLog(`🛰 Next upgrade costs ${need} chips and idle keeps at least ${S.floor}. Off to Scrap Alley to dig up more.`); }
+        else idleLog("🛰 The whole block is built and maxed out!"); return true; }
+      if(!idleWalk(j.x)){ idleAct(idleBkWalkTxt(j)); return false; }
+      me.emote={e:"use",t:T}; S.work={j,at:now+idleR(1800,3000)}; idleAct(IDLE_BK_WORK[j.t]); return false; }},
   play1211:{n:"Playing 12/11",where:()=>["line",LINE_X.cab],
     start(S,now){ if(!idleHas1211()){ S.none=1; idleLog("🎮 No saved 12/11 trip yet. Skipping so it doesn't start a new game."); return; } open1211(); { const g=$("#g1211"); if(g) g.classList.add("idlegame"); } IDLE.ui="g1211"; S.t0=now; S.until=now+idleR(150,240)*1000; S.nk=now+1800; idleLog("🎮 Sits down at the 12/11 cabinet"); },
     step(S,now){ if(S.none||S.noSave) return true; if(!$("#g1211")) return true; const win=g1211Frame&&g1211Frame.contentWindow;
@@ -5006,7 +5054,7 @@ const IDLE_ACTS={
 };
 const IDLE_SHOPS=[{sc:"byte",x:520,n:"Chip Shack",open:()=>openStall(0,"buy")},{sc:"byte",x:1960,n:"GPU Garage",open:()=>openStall(4,"buy")},{sc:"byte",x:4600,n:"Gemix",open:()=>openGemix("shop")},{sc:"byte",x:4240,n:"Volt Armory",open:()=>openStall(10,"buy")},
   {sc:"smacked",x:800,n:"Smacked Shop",open:()=>openSmacked("shop")},{sc:"cyberbuys",x:600,n:"Cyber Buys & More",open:()=>openCbSection(0)},{sc:"street",x:960,n:"PARTS DEPOT",open:()=>openShop()}];
-const IDLE_LIFE_POOL=["bar","bowl","cb","asm","den","club","dig","party","play1211","ccj","clubtrip","drinks","build","pet","rigs","shop"];
+const IDLE_LIFE_POOL=["bar","bowl","cb","asm","den","club","dig","party","play1211","ccj","clubtrip","drinks","build","pet","rigs","shop","base"];
 // Deals the day's activities like a shuffled deck: every one comes up once before any repeats,
 // and nothing from the last few activities comes back right away (even after restarting idle).
 function idleLifePick(){ const M=idleMem(); if(IDLE.needParts){ IDLE.needParts=false; M.recent.push("dig"); while(M.recent.length>5) M.recent.shift(); return "dig"; }
@@ -5018,20 +5066,22 @@ function idleActivity(a,now){ const A=IDLE_ACTS[a];
   if(IDLE.phase==="go"){ const [sc,x]=A.where(); if(!idleGoTo(sc,x)){ return; } IDLE.phase="do"; IDLE.aS={}; try{ A.start(IDLE.aS,now); }catch(e){ console.error("idle start",a,e); IDLE.phase="rest"; IDLE.restUntil=now+3000; } return; }
   if(IDLE.phase==="rest"){ if(now<IDLE.restUntil) return; IDLE.phase="go"; return; }
   let fin=false; try{ fin=A.step(IDLE.aS,now); }catch(e){ console.error("idle step",a,e); fin=true; }
-  if(fin){ try{ A.end&&A.end(IDLE.aS); }catch(e){} IDLE.ui=null; IDLE.aS=null; if(IDLE.k==="life"){ IDLE.lifeNext=true; return; }
+  if(fin){ try{ A.end&&A.end(IDLE.aS); }catch(e){} IDLE.ui=null; IDLE.aS=null; if(IDLE.k==="life"){ IDLE.bkDig=false; IDLE.lifeNext=true; return; }
+    if(IDLE.k==="base"&&IDLE.bkDig){ IDLE.bkDig=false; IDLE.digUntil=now+idleR(150,240)*1000; }
     if(IDLE.k==="build"&&IDLE.needParts){ IDLE.digUntil=now+idleR(150,240)*1000; IDLE.needParts=false; }
     IDLE.phase="rest"; IDLE.restUntil=now+idleR(4,8)*1000; idleAct("Taking a short break"); me.emote={e:idlePick(["wave","pose","cheer"]),t:T}; } }
 function idleEndActivity(){ if(!IDLE) return; const A=IDLE_ACTS[IDLE.cur]; if(A&&IDLE.phase==="do"&&IDLE.aS){ try{ A.end&&A.end(IDLE.aS); }catch(e){} } IDLE.ui=null; IDLE.aS=null; IDLE.hop=null; IDLE.expect=null; me.dancing=false; }
 function idleSub(){ const k=IDLE.k, now=Date.now(); const rot=(list,mins)=>{ if(!IDLE.rotAt){ IDLE.rot=0; IDLE.rotAt=now+mins*60e3; } else if(now>IDLE.rotAt){ IDLE.rot=(IDLE.rot+1)%list.length; IDLE.rotAt=now+mins*60e3; } return list[IDLE.rot]; };
   if(k==="credits") return rot(["bar","bowl","cb"],4); if(k==="rp") return "asm"; if(k==="nrc") return "den"; if(k==="parts") return "dig"; if(k==="party") return "party"; if(k==="all") return rot(["bar","dig","asm","party","bowl","den","cb","club"],3);
   if(k==="life"){ if(!IDLE.lifeCur||IDLE.lifeNext||(!IDLE_ACTS[IDLE.lifeCur]&&now>IDLE.lifeEnd)){ IDLE.lifeNext=false; IDLE.lifeCur=idleLifePick(); IDLE.lifeEnd=now+idleR(180,300)*1000; } return IDLE.lifeCur; }
+  if(k==="base"&&IDLE.digUntil){ if(now<IDLE.digUntil) return "dig"; IDLE.digUntil=0; }
   if(k==="build"&&IDLE.digUntil){ if(now<IDLE.digUntil&&!RECIPES.some(r=>Object.entries(r.need).every(([t,q])=>countType(t)>=q))) return "dig"; IDLE.digUntil=0; }
   return k; }
 function idleTick(){ if(!IDLE) return; if(document.visibilityState==="visible"&&!(IDLE.hb>Date.now()-20e3)){ IDLE.hb=Date.now(); idleAwayMark(); } if(!save||me.dead){ idleStop("Your runner got knocked out."); return; } if(typeof jailed==="function"&&jailed()){ idleStop("Your runner got locked up."); return; }
   if(keys.a||keys.d||keys.w||keys.s||keys.arrowleft||keys.arrowright||keys.arrowup||keys.arrowdown||keys.padleft||keys.padright||keys.padup||keys.paddown){ idleStop("You took control."); return; }
   const own=id=>IDLE.ui===id, busy=(!$("#overlay").hidden&&!own("panel"))||($("#g1211")&&!own("g1211"))||($("#gccj")&&!own("gccj"))||$("#gdsim")||$("#gmydex")||document.visibilityState!=="visible"||($("#title")&&!$("#title").hidden);
   if(busy){ if(!IDLE.paused){ IDLE.paused=true; target=null; idleDockUpd(); } IDLE.pauseMs=(IDLE.pauseMs||0)+250; if(IDLE.next) IDLE.next+=250; if(IDLE.wage) IDLE.wage+=250; return; } if(IDLE.paused){ IDLE.paused=false; idleDockUpd(); }
-  const now=Date.now(), sub=idleSub(); if(sub!==IDLE.cur){ idleEndActivity(); IDLE.cur=sub; IDLE.phase="go"; IDLE.spot=null; IDLE.next=0; IDLE.digStart=0; me.dancing=false; me.homeSit=null; if(IDLE.log.length) idleLog(`↻ Next: ${sub==="dig"?"digging for parts":sub==="party"?"partying":IDLE_ACTS[sub]?IDLE_ACTS[sub].n:IDLE_JOBS[sub].n}`); }
+  const now=Date.now(), sub=idleSub(); if(sub!==IDLE.cur){ idleEndActivity(); IDLE.cur=sub; IDLE.phase="go"; IDLE.spot=null; IDLE.next=0; IDLE.digStart=0; me.dancing=false; me.homeSit=null; if(IDLE.log.length) idleLog(`↻ Next: ${sub==="dig"?(IDLE.k==="base"?"digging up chips for the base":"digging for parts"):sub==="party"?"partying":IDLE_ACTS[sub]?IDLE_ACTS[sub].n:IDLE_JOBS[sub].n}`); }
   if(IDLE_ACTS[sub]) return idleActivity(sub,now); if(sub==="dig") return idleDig(now); if(sub==="party") return idleParty(now); return idleWork(sub,now); }
 function idleWork(j,now){ const J=IDLE_JOBS[j];
   if(IDLE.phase==="go"){ if(IDLE.spot==null) IDLE.spot=idlePick(J.spots); if(!idleGoTo(J.scene,IDLE.spot)){ if(me.scene===J.scene) idleAct(`Walking to work at ${J.n}`); return; } IDLE.phase="work"; if(!IDLE.next) IDLE.next=now+idleR(3,5)*1000; if(!IDLE.wage) IDLE.wage=now+60e3; idleAct(`Working at ${J.n}`); return; }
@@ -5065,11 +5115,12 @@ function idleAwayPlan(k){ if(IDLE_JOBS[k]) return [[k,1]];
   if(k==="credits") return [["bar",1/3],["bowl",1/3],["cb",1/3]]; if(k==="rp") return [["asm",1]]; if(k==="nrc") return [["den",1]];
   if(k==="parts") return [["dig",1]]; if(k==="party") return [["party",1]];
   if(k==="all") return ["bar","dig","asm","party","bowl","den","cb","club"].map(x=>[x,1/8]);
+  if(k==="base") return [["dig",.7]]; // the rest of the time goes into base work (idleBkAway)
   // Live a day in the city and the watch-live activities: offline, your runner picks up shifts, digs and hangs out.
   return [["bar",.15],["bowl",.15],["den",.1],["dig",.2],["party",.4]]; }
 function idleAwayPay(ms,k){ const full=Math.max(0,ms), use=Math.min(full,IDLE_AWAY_MAX), sec=use/1000;
   const R={ms:full,capped:full>IDLE_AWAY_MAX,k,cr:0,served:0,jobs:[],digs:0,parts:0,flops:0,chips:0,party:0,rp:0,nrc:0};
-  const rp0=+save.rp||0, n0=idleNrc();
+  const rp0=+save.rp||0, n0=idleNrc(), ch0=save.chips|0;
   for(const [x,sh] of idleAwayPlan(k)){ const s2=sec*sh*IDLE_AWAY_EFF;
     if(IDLE_JOBS[x]){ const J=IDLE_JOBS[x]; let v=0; for(let i=0;i<24;i++){ try{ v+=Math.max(1,Math.round(J.pay().v)); }catch(e){ v+=8; } } v/=24;
       const tip=(J.tip[0]+J.tip[1])/2*tipMult(), every=(J.every[0]+J.every[1])/2, n=Math.floor(s2/every);
@@ -5083,12 +5134,15 @@ function idleAwayPay(ms,k){ const full=Math.max(0,ms), use=Math.min(full,IDLE_AW
     else R.party+=sec*sh*1000; }
   if(R.cr>0){ save.credits+=R.cr; try{ earnRP(R.cr,"Idle while you were away"); }catch(e){} }
   R.rp=Math.max(0,(+save.rp||0)-rp0); R.nrc=Math.max(0,idleNrc()-n0);
+  if(k==="base") R.bk=idleBkAway(Math.max(20,Math.floor(ch0/2)));
   persist(); hud(); return R; }
 function idleAwayLines(R){ const L=[];
   if(R.cr) L.push(`💰 Worked ${R.jobs.join(", ")}: ${R.served.toLocaleString()} orders · +₵${R.cr.toLocaleString()}`);
   if(R.rp) L.push(`💠 +${R.rp.toLocaleString()} RP`); if(R.nrc) L.push(`🔷 +${R.nrc.toLocaleString()} NRC`);
   if(R.digs) L.push(`🔧 Dug ${R.digs} scrap piles: ${R.parts} parts${R.flops?`, ${R.flops} floppies`:""}, +${R.chips} chips`);
   if(R.party) L.push(`🪩 Partied and hung out for ${idleFmt(R.party)}`);
+  if(R.bk){ const B=R.bk, p=[]; if(B.clean) p.push(`cleaned up ${B.clean} raid damage spot${B.clean>1?"s":""}`); if(B.mech) p.push(`repaired ${B.mech} mech${B.mech>1?"s":""}`); if(B.built) p.push(`built ${B.built} storefront${B.built>1?"s":""}`); if(B.gates) p.push(`put up ${B.gates} gate${B.gates>1?"s":""}`); if(B.up) p.push(`made ${B.up} upgrade${B.up>1?"s":""}`);
+    L.push(p.length?`🛰 At The Blocks: ${p.join(", ")}${B.spent?` (−${B.spent} chips)`:""}`:B.left?"🛰 Saved up chips for the next base upgrade":"🛰 Kept watch over your block. It's fully built and maxed"); }
   if(!L.length) L.push("Took it easy around the city.");
   return L; }
 function idleAwayShow(R){ const T0=idleTask(R.k)||{ic:"🤖",n:"Idle"}, L=idleAwayLines(R);
@@ -5172,8 +5226,8 @@ const HELP=[
  {id:"start",icon:"🚀",n:"Getting started",topics:[
   {id:"weather",icon:"🌦",n:"Seasons & weather",sub:"The sky changes for everyone",where:"Tap the weather pill in the top bar (next to your stats) for the forecast.",steps:["Seasons last 7 days and cycle Spring → Summer → Autumn → Winter.","The weather changes every 20 minutes, picked from what fits the season: cherry blossoms and spring rain, summer heat waves with fireflies and thunderstorms, autumn leaves, fog and acid rain, winter snow, blizzards and aurora nights.","Everyone sees the same weather at the same time, in every outdoor area: Sector 9, Byte Market, Neon Row, the Civic Center and more.","The owner can lock a season or a weather for events from the forecast window."],secs:[]},
   {id:"npcs",icon:"💬",n:"Talking with residents",sub:"They notice you, stop you to chat and make friends",where:"Anywhere residents hang out",steps:["Residents notice you: what you're holding, your companions, the time where you are, things you told them before.","Sometimes one will stop you to chat. Pick a reply, then ask them something back. Tap 🔕 Not now to be left alone for 30 minutes.","Tap a resident and choose 💭 Deep talk or ❓ Ask them something any time."],secs:[["Friendships",["Residents talk to each other and grow closer every time. Friends seek each other out and hang out together. Tap a resident to see their friends and what they remember about you."]],["Your answers",["Replies are fixed choices, never personal details, and they're only kept in your own save."]]]},
-  {id:"appview",icon:"📱",n:"App view (phones)",sub:"Play NEON HARVEST like a regular phone app",where:"Phones start in App view. Switch any time: 🖥 Immersive (top right of the app) or 📱 App (top bar, or the quick bar on phones)",steps:["📍 Here: a live view of your runner, then tabs for what's at this stop: 🛒 Stores (markets and shops), 🎲 Side stuff (side games, catching bugs, notes, seats and fun), 💼 Work, 🚪 Places (doors and exits), 📋 Info & tools, 👥 People and 🏗 Base. Only the tabs this stop has show up.","Use 🔍 Find to search everything at the stop. Rows of the same thing (seats, plots, bays, stands) fold into one card: tap it to pick one.","🛍 Neon Row: real-life rewards from local stores, your cart, your codes and your messages with stores.","🚇 Travel: tap any metro stop or spot to go there.","Idle: start idle mode and watch your runner's log while you browse.","Chat: read and send city chat.","👤 Me: your runner, stash, messages, quests, companion, MyDex and settings. Store owners also get 🧾 My store.","Tap the live view, or 🖥 Immersive, for the full game. It plays best on a PC or laptop."],secs:[["Good to know",["Your choice is remembered on this device.","Idle keeps running when you switch views, and keeps going while you're away from the game (up to 12 hours)."]]],rel:["idle"]},
-  {id:"idle",icon:"🤖",n:"Idle mode",sub:"Send your runner to do things on their own",where:"Top bar → 🤖 Idle (phones: ☰ → Idle)",steps:["Open 🤖 Idle and pick a task: Make credits, Find parts, Party at the clubs, Earn RP, Earn NRC, Do a bit of everything, or one job.","Watch your runner travel, walk, work, dig and dance live on screen. The box on the right shows what they're doing, a running log and what you've earned.","Press any move key or ■ Stop to take control back."],secs:[["Pay",["Idle work pays exactly the same as working yourself, with the same daily RP and NRC limits. RP from work is for Data Collectors Club members."]],["When it runs",["Live on screen while the game is open. Opening a menu or a mini game pauses it."]],["While you're away",["Leave idle on and close the game, lock your phone or switch apps: your runner keeps going. When you come back you get a 🌙 While you were away report with everything they earned, and idle keeps running.","Away time counts up to 12 hours at a time, at about 60% of live speed. Daily RP and NRC limits still apply.","Specific activities you watch live (like playing 12/11 or Companion Clash) turn into shifts, scrap digging and hanging out while you're away.","Press ■ Stop (or move your runner) to turn idle off, and it stops counting."]]]},
+  {id:"appview",icon:"📱",n:"App view (phones)",sub:"Play NEON HARVEST like a regular phone app",where:"Phones start in App view. Switch any time: 🖥 Immersive (top right of the app) or 📱 App (top bar, or the quick bar on phones)",steps:["📍 Here: a live view of your runner, then tabs for what's at this stop: 🛒 Stores (markets and shops), 🎲 Side stuff (side games, catching bugs, notes, seats and fun), 💼 Work, 🚪 Places (doors and exits), 📋 Info & tools, 👥 People and 🏗 Base. Only the tabs this stop has show up.","Use 🔍 Find to search everything at the stop. Rows of the same thing (seats, plots, bays, stands) fold into one card: tap it to pick one.","🛍 Neon Row: real-life rewards from local stores, your cart, your codes and your messages with stores.","📢 Ads: every billboard, poster, bench sign and store ad that's up around the city, without switching to Immersive. Tap 🛍 Visit store or 📍 Go see it, or rent your own LS-City ad spot from the bottom of the tab.","🚇 Travel: tap any metro stop or spot to go there.","Idle: start idle mode and watch your runner's log while you browse.","Chat: read and send city chat.","👤 Me: your runner, stash, messages, quests, companion, MyDex and settings. Store owners also get 🧾 My store.","Tap the live view, or 🖥 Immersive, for the full game. It plays best on a PC or laptop."],secs:[["Good to know",["Your choice is remembered on this device.","Idle keeps running when you switch views, and keeps going while you're away from the game (up to 12 hours)."]]],rel:["idle"]},
+  {id:"idle",icon:"🤖",n:"Idle mode",sub:"Send your runner to do things on their own",where:"Top bar → 🤖 Idle (phones: ☰ → Idle)",steps:["Open 🤖 Idle and pick a task: Make credits, Find parts, Party at the clubs, Earn RP, Earn NRC, 🛰 Work on my base, Do a bit of everything, or one job.","Watch your runner travel, walk, work, dig and dance live on screen. The box on the right shows what they're doing, a running log and what you've earned.","Press any move key or ■ Stop to take control back."],secs:[["Pay",["Idle work pays exactly the same as working yourself, with the same daily RP and NRC limits. RP from work is for Data Collectors Club members."]],["When it runs",["Live on screen while the game is open. Opening a menu or a mini game pauses it."]],["🛰 Work on my base",["Your runner rides to The Blocks and works through it in order: puts out fires, clears rubble and helps knocked-out citizens after a raid, repairs wrecked mechs, builds storefront towers on empty lots and firewall gates on open posts, then upgrades storefronts and gates, cheapest first.","It always keeps at least half the chips you had when it started (and never goes under 20). When the next upgrade costs more than that, it digs Scrap Alley for a few minutes and comes back.","It never starts the nightly raid or raids anyone. It doesn't build new mechs either, since that uses up your parts. Do those yourself.","Live a day in the city sometimes stops by The Blocks too."]],["While you're away",["Leave idle on and close the game, lock your phone or switch apps: your runner keeps going. When you come back you get a 🌙 While you were away report with everything they earned, and idle keeps running.","Away time counts up to 12 hours at a time, at about 60% of live speed. Daily RP and NRC limits still apply.","Specific activities you watch live (like playing 12/11 or Companion Clash) turn into shifts, scrap digging and hanging out while you're away.","Press ■ Stop (or move your runner) to turn idle off, and it stops counting."]]]},
   {id:"music",icon:"🎵",n:"Music picker",sub:"Choose the music you hear",where:"Top bar → 🎵 Music (phones: ☰ → Music)",steps:["Open 🎵 Music.","Pick a tab: Game & anime, Companion Clash, Club & bar, or City & silence.","Press ▶ Play on any track. Only you hear your pick."],secs:[["Shuffle",["Turn on 🔀 Shuffle to cycle through songs while you play: Game & anime, Companion Clash, Club & bar, or Everything. A new song starts every couple of minutes (with a little “Now playing” note). Press ⏭ Next song to skip."]],["Clubs and the Den",["The Glitch, The Third Eye and the Gamers Den play their shared jukebox. Tick “Also play my pick…” to hear your own track there instead (just for you)."]],["Goals tracker",["The goals box on the top left can be hidden with ✕. Tap 🧭 to bring it back, or open Goals and use the show/hide button."]]]},
   {id:"welcome",icon:"👋",n:"Welcome",sub:"What NEON HARVEST is, and who it's for",secs:[
     ["Adults only",["NEON HARVEST is for players 21 and older. New accounts confirm their date of birth once before playing, and real-life reward pickups need a photo ID."]],
@@ -17086,15 +17140,46 @@ function appBuild(){ if(appEl) return; if(!$("#appcss")){ const s=document.creat
   const stats=el("div",{class:"apstats",id:"apstats"}); const main=el("main",{id:"apmain"}); const chatbar=el("div",{class:"apchatbar",id:"apchatbar",hidden:true});
   const inp=el("input",{id:"apchatin",maxlength:"80",placeholder:"Say something…",autocomplete:"off","aria-label":"Chat message"});
   inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ appSend(); } e.stopPropagation(); }); chatbar.append(inp,el("button",{class:"apbtn hot",type:"button",text:"Send",onclick:appSend}));
-  const nav=el("nav",{"aria-label":"App sections"}); for(const [k,ic,n] of [["here","📍","Here"],["row","🛍","Neon Row"],["travel","🚇","Travel"],["idle","🤖","Idle"],["chat","💬","Chat"],["store","🧾","My store"],["me","👤","Me"]]) nav.append(el("button",{type:"button","data-tab":k,onclick:()=>appGo(k)},el("span",{text:ic,"aria-hidden":"true"}),n));
+  const nav=el("nav",{"aria-label":"App sections"}); for(const [k,ic,n] of [["here","📍","Here"],["row","🛍","Neon Row"],["ads","📢","Ads"],["travel","🚇","Travel"],["idle","🤖","Idle"],["chat","💬","Chat"],["store","🧾","My store"],["me","👤","Me"]]) nav.append(el("button",{type:"button","data-tab":k,onclick:()=>appGo(k)},el("span",{text:ic,"aria-hidden":"true"}),n));
   col.append(hdr,stats,main,chatbar,nav); appEl.append(col); $("#game").append(appEl); }
 function appSend(){ const i=$("#apchatin"); const v=(i.value||"").trim().slice(0,80); if(!v) return; sayText(v); try{ petChatCommand(v); }catch(e){} i.value=""; appChatN=-1; appRender(); }
 function appSet(on,quiet){ APPUI_ON=!!on; appSave(on?"app":"play"); if(on){ appBuild(); appEl.hidden=false; document.body.classList.add("appui"); releaseKeys(); target=null; appHereKey=""; appRender(true); }
   else { if(appEl) appEl.hidden=true; document.body.classList.remove("appui"); try{ resize(); }catch(e){} try{ idleDockUpd(true); }catch(e){} }
   if(!quiet) toast(on?"📱 App view. Tap 🖥 Immersive (top right) to play full screen.":"🖥 Immersive view. Tap 📱 App to go back to the app.","#38e8ff"); }
 function appGo(k){ appTab=k; appHereKey=""; appChatN=-1; appIdleKey=""; appRender(true); const m=$("#apmain"); if(m) m.scrollTop=0; }
-function appNav(){ if(!appEl) return; const hasStore=appMyStores().length>0; const nv=appEl.querySelector("nav"); nv.style.gridTemplateColumns=`repeat(${hasStore?7:6},1fr)`; if(!hasStore&&appTab==="store") appTab="here"; appEl.querySelectorAll("nav button").forEach(b=>{ if(b.dataset.tab==="store") b.hidden=!hasStore; const on=b.dataset.tab===appTab; b.setAttribute("aria-current",on?"page":"false"); const old=b.querySelector(".dot"); if(old) old.remove();
+function appNav(){ if(!appEl) return; const hasStore=appMyStores().length>0; const nv=appEl.querySelector("nav"); nv.style.gridTemplateColumns=`repeat(${hasStore?8:7},1fr)`; if(!hasStore&&appTab==="store") appTab="here"; appEl.querySelectorAll("nav button").forEach(b=>{ if(b.dataset.tab==="store") b.hidden=!hasStore; const on=b.dataset.tab===appTab; b.setAttribute("aria-current",on?"page":"false"); const old=b.querySelector(".dot"); if(old) old.remove();
   const n=b.dataset.tab==="me"?(typeof unreadTotal==="function"?unreadTotal():0):b.dataset.tab==="idle"&&IDLE?"●":b.dataset.tab==="store"?appMyStores().reduce((x,k)=>x+(rowStaff[k]||[]).filter(c=>c.status==="ready").length+rowUnreadStore(k),0):b.dataset.tab==="row"?rowUnreadMine():0; if(n) b.append(el("span",{class:"dot",text:String(n)})); }); $("#apchatbar").hidden=appTab!=="chat"; }
+/* ---- 📢 Ads: every live ad in the city in one feed, so app players see them without switching to Immersive */
+function appAdsList(){ const out=[];
+  try{ LS_ADS.forEach((A,idx)=>{ const a=lsAds[A.id]; if(!lsAdLive(a)) return; out.push({kind:"ls",A,a,idx,at:+a.at||0,t:a.t||a.name||"Sponsored",l:a.l||"",by:a.name||"",where:`LS-City · ${A.n}`}); }); }catch(e){}
+  try{ for(const s of ROW_SLOTS){ const r=rowStores[s]; if(!rowOpen(r)) continue; const I=rowInOf(s), st=isStand(s), place=st?"LS-City Market Street":"Neon Row";
+    const add=(a,lab,w,h)=>{ if(rowAdHas(a)) out.push({kind:"row",s,r,a,w,h,at:+I.at||0,t:a.t||r.name,l:a.l||"",by:r.name,where:`${place} · ${lab}`}); };
+    add(I.out[0],"Sidewalk sign",84,55); add(I.out[1],"Rooftop billboard",84,34); I.screen.forEach(a=>add(a,"Screen ad",84,48)); I.posters.forEach(a=>add(a,"Poster inside the store",84,100)); } }catch(e){}
+  return out; }
+function appAdsKey(){ return appAdsList().map(x=>[x.kind,x.where,x.t,x.l,(x.a.img||"").length,x.a.c,x.at].join("~")).join("|")+"|"+Object.keys(lsAds||{}).length+"|"+appMyStores().length; }
+function appAdCanvas(x){ const W=x.kind==="ls"?x.A.w:x.w, H=x.kind==="ls"?x.A.h:x.h, k=3, cvA=el("canvas",{width:String(W*k),height:String(H*k)});
+  cvA.style.cssText=`width:100%;max-width:${Math.min(420,W*4)}px;aspect-ratio:${W}/${H};display:block;margin:0 auto;background:#07040d;border-radius:4px`;
+  const draw=()=>{ try{ const g=cvA.getContext("2d"); g.setTransform(k,0,0,k,0,0); g.clearRect(0,0,W,H); if(x.kind==="ls") lsAdTo(g,x.A); else rowDrawAd(g,x.a,0,0,W,H,performance.now()/1000,rowCol(x.r)); }catch(e){} };
+  draw(); setTimeout(draw,350); setTimeout(draw,1500); return cvA; }
+function appAdCard(x){ const col=x.kind==="ls"?ROW_COLS[x.a.c][1]:(ROW_COLS[x.a.c]||[])[1]||rowCol(x.r);
+  const card=el("div",{style:`background:var(--panel);border:1px solid ${col}66;box-shadow:0 0 12px ${col}22;padding:10px;display:flex;flex-direction:column;gap:8px`});
+  card.append(appAdCanvas(x),el("div",{},el("strong",{style:`color:${col};font:700 13px var(--f-ui)`,text:x.t}),x.l?el("div",{style:"font-size:13px;margin-top:2px",text:x.l}):"",el("div",{class:"apsub",style:"margin-top:4px",text:`${x.by&&x.by!==x.t?`Sponsored by ${x.by} · `:""}${x.where}`})));
+  const row=el("div",{class:"aprow"});
+  if(x.kind==="row") row.append(el("button",{class:"apbtn hot",type:"button",text:"🛍 Visit store",onclick:()=>openStore(x.s)}));
+  if(x.kind==="ls") row.append(el("button",{class:"apbtn",type:"button",text:"🔍 Full size",onclick:()=>openLsAdView(x.A)}),el("button",{class:"apbtn",type:"button",text:"📍 Go see it",onclick:()=>{ fastTravel("lscity",x.A.x,"LS-City"); appTab="here"; setTimeout(()=>appGo("here"),700); }}));
+  card.append(row); return card; }
+function appAds(main){ const all=appAdsList(), ls=all.filter(x=>x.kind==="ls"), st=all.filter(x=>x.kind==="row");
+  main.append(el("div",{class:"apme",style:"border-color:#ffd36a"},el("div",{style:"flex:1;min-width:0"},el("strong",{style:"color:#ffd36a",text:"📢 Ads around the city"}),el("div",{class:"apsub",text:"Every billboard, poster, bench sign and store ad that's up right now, the same ones players see walking around in Immersive."}))));
+  if(!all.length) main.append(el("div",{class:"apsub",style:"margin:12px 0",text:"No ads are up right now. Check back soon."}));
+  if(ls.length){ main.append(el("h3",{text:`LS-City billboards, posters & bench signs (${ls.length})`})); const c=el("div",{style:"display:flex;flex-direction:column;gap:10px"}); ls.sort((a,b)=>b.at-a.at).forEach(x=>c.append(appAdCard(x))); main.append(c); }
+  if(st.length){ main.append(el("h3",{text:`From Neon Row & Market Street stores (${st.length})`})); const c=el("div",{style:"display:flex;flex-direction:column;gap:10px"}); st.forEach(x=>c.append(appAdCard(x))); main.append(c); }
+  main.append(el("h3",{text:"Advertise here"})); const free=LS_ADS.map((A,i)=>({A,i})).filter(o=>!lsAdLive(lsAds[o.A.id]));
+  const adv=el("div",{class:"apcards"}); const mine=appMyStores();
+  for(const s of mine){ const r=rowStores[s]; adv.append(appCard("🖼",`Edit ${r?r.name:"my store"}'s ads`,"Sidewalk sign, rooftop billboard, screen ads and posters",()=>{ rowTab="ads"; rowEdit=null; openStore(s,"manage"); })); }
+  if(free.length){ adv.append(appCard("📢",`Rent an LS-City ad spot · ${AD_RENT}/month`,`${free.length} of ${LS_ADS.length} spots open right now. Your ad shows to every player in LS-City and here in the Ads tab.`,()=>{ appSt.adsRent=!appSt.adsRent; appRender(true); }));
+    if(appSt.adsRent) for(const o of free) adv.append(appCard(o.A.k==="bb"?"🪧":o.A.k==="po"?"📃":"🪑",o.A.n,`${LS_AD_KIND[o.A.k]} · tap to apply`,()=>openRowApply(o.i,"ad"))); }
+  else adv.append(el("div",{class:"apsub",text:"All LS-City ad spots are taken right now."}));
+  main.append(adv); }
 function appCard(ic,title,sub,fn,cls){ return el("button",{class:"apcard"+(cls?" "+cls:""),type:"button",onclick:fn},el("span",{class:"ic",text:ic,"aria-hidden":"true"}),el("span",{class:"tx"},title,sub?el("small",{text:sub}):""),el("span",{class:"go",text:"›","aria-hidden":"true"})); }
 function appTapHot(h){ if(!$("#overlay").hidden) closePanel(); target=null; me.x=h.x; if(h.npc&&h.npc.x!=null) me.x=h.npc.x+(me.x<h.npc.x?-30:30); beep(880,.05); safeAct(h); setTimeout(()=>{ appHereKey=""; },400); }
 /* ---- tabs ---- */
@@ -17161,10 +17246,10 @@ function appIdle(main){ if(IDLE){ const T0=idleTask(IDLE.k), box=el("div",{class
     const ol=el("ol"); (IDLE.log||[]).slice(0,12).forEach(t=>ol.append(el("li",{text:t}))); if(!IDLE.log.length) ol.append(el("li",{text:"Getting started…"})); box.append(ol);
     box.append(el("div",{class:"aprow"},el("button",{class:"apbtn",type:"button",text:"👀 Watch live",onclick:()=>appSet(false)}),el("button",{class:"apbtn hot",type:"button",text:"■ Stop idle",onclick:()=>{ idleStop(""); appIdleKey=""; appRender(true); }})));
     main.append(el("h3",{text:"Your runner is idling"}),box); }
-  else main.append(el("h3",{text:"Idle mode"}),el("div",{class:"apsub",text:"Send your runner off to play on their own. They walk, work, dig and party like a real player while you keep this app open. You can browse the other tabs while they work."}));
+  else main.append(el("h3",{text:"Idle mode"}),el("div",{class:"apsub",text:"Send your runner off to play on their own. They walk, work, dig, party and look after your base like a real player. Browse the other tabs while they work, or close the game and they keep going."}));
   const sec=(title,list,earn)=>{ main.append(el("h3",{text:title})); const c=el("div",{class:"apcards"}); for(const t of list){ const run=IDLE&&IDLE.k===t.k; c.append(appCard(t.ic,t.n,(run?"Running now · ":"")+t.d+((earn||t.earn)?` · Earns: ${earn||t.earn}`:""),run?()=>{}:()=>{ idleStart(t.k); appIdleKey=""; setTimeout(()=>appRender(true),300); },run?"hot":"")); } main.append(c); };
   sec("What should your runner do?",IDLE_TASKS); sec("Do something specific",IDLE_LIFETASKS); sec("Work one job",IDLE_JOBTASKS,"Credits · RP for members · NRC");
-  main.append(el("p",{class:"apsub",style:"margin-top:12px",text:"Idle pays the same as playing yourself, with the same daily RP and NRC limits. Your runner only works while the game is open and the screen is on."})); }
+  main.append(el("p",{class:"apsub",style:"margin-top:12px",text:"Idle pays the same as playing yourself, with the same daily RP and NRC limits. Leave it on when you close the game and your runner keeps going (up to 12 hours). 🛰 Work on my base never starts a raid and always keeps at least half your chips."})); }
 function appChat(main){ main.append(el("h3",{text:"City chat · "+sceneName(me.scene)}));
   const box=el("div",{class:"apchat"}); for(const m of chatHist.slice(-60)){ const d=el("div",{class:m.who?"":"sys"}); if(m.who) d.append(el("b",{text:m.who+": "})); d.append(document.createTextNode(m.text)); box.append(d); }
   if(!chatHist.length) box.append(el("div",{class:"sys",text:"No messages yet. Say hi!"})); main.append(box,el("div",{class:"aprow",style:"margin-top:12px"},el("button",{class:"apbtn",type:"button",text:"🟢 Who's online",onclick:()=>openOnline()}),el("button",{class:"apbtn",type:"button",text:"✉ Messages",onclick:()=>openMessages()})));
@@ -17250,10 +17335,11 @@ function appRender(force){ if(!APPUI_ON||!appEl) return; if(!force&&Date.now()-a
   if(appTab==="here"){ const ae=document.activeElement; if(!force&&ae&&ae.tagName==="INPUT"&&ae.closest&&ae.closest("#apmain")) return; let key=me.scene; try{ key+="|"+(hotspots(me.scene)||[]).map(h=>h.label).join("|"); }catch(e){} if(!force&&key===appHereKey) return; appHereKey=key; }
   else if(appTab==="chat"){ if(!force&&chatHist.length===appChatN) return; appChatN=chatHist.length; }
   else if(appTab==="idle"){ const key=IDLE?`${IDLE.k}|${IDLE.paused}|${IDLE.log.length}|${IDLE.log[0]}|${Math.floor(Date.now()/5000)}`:"none"; if(!force&&key===appIdleKey) return; appIdleKey=key; }
+  else if(appTab==="ads"){ const key=appAdsKey(); if(!force&&key===appSt.adsKey) return; appSt.adsKey=key; }
   else if(appTab==="row"){ const key=appRowKey(); if(!force&&key===appSt.rowKey) return; appSt.rowKey=key; }
   else if(appTab==="store"){ const key=appStoreKey(); const ae=document.activeElement; if(!force&&(key===appStKey||(ae&&ae.tagName==="INPUT"&&ae.closest&&ae.closest("#apmain")))) return; appStKey=key; }
   else if(!force) return;
-  const y=main.scrollTop; main.replaceChildren(); ({here:appHere,row:appRow,travel:appTravel,idle:appIdle,chat:appChat,store:appStore,me:appMe}[appTab]||appHere)(main); if(appTab!=="chat") main.scrollTop=y; }
+  const y=main.scrollTop; main.replaceChildren(); ({here:appHere,row:appRow,ads:appAds,travel:appTravel,idle:appIdle,chat:appChat,store:appStore,me:appMe}[appTab]||appHere)(main); if(appTab!=="chat") main.scrollTop=y; }
 setInterval(()=>{ try{ if(APPUI_ON) appRender(false); }catch(e){ console.error("app",e); } },1000);
 // the live view: a cropped copy of the world around your runner
 function appLiveTick(){ requestAnimationFrame(appLiveTick); if(!APPUI_ON||!appLiveCv||!appLiveCv.isConnected) return; const c=appLiveCv.getContext("2d"), W=cv.width, Hh=cv.height; if(!W||!Hh) return;
