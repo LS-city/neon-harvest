@@ -283,8 +283,31 @@ service cloud.firestore {
             && resource.data.get('dig', '') != ''
             && get(/databases/$(database)/documents/rowitems/$(slot)/items/$(resource.data.item)).data.get('dig', '') == resource.data.dig
             && request.resource.data.status == 'picked'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'done']))
+        // A store-made digital item (link, code or note) opens right away, so the buyer's own code is marked picked up too.
+        || (signedIn() && resource.data.by == me() && resource.data.status == 'ready' && resource.data.get('dl', 0) == 1
+            && get(/databases/$(database)/documents/rowitems/$(slot)/items/$(resource.data.item)).data.get('kind', '') == 'digital'
+            && request.resource.data.status == 'picked'
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'done']));
       allow delete: if false;
+    }
+    // Store-made digital items: the content (a link, code or note) is hidden. Only the store, the owner and players
+    // who got the item (rowgot) can open it.
+    match /rowdl/{slot}/items/{item} {
+      allow read: if isOwner() || isPartner(slot)
+        || (signedIn() && exists(/databases/$(database)/documents/rowgot/$(slot)/u/$(me() + '_' + item)));
+      allow create, update: if (isOwner() || isPartner(slot)) && nd().keys().hasOnly(['k', 'v', 'note', 'at'])
+        && nd().k in ['link', 'code', 'text'] && nd().v is string && nd().v.size() <= 500 && nd().note is string && nd().note.size() <= 200;
+      allow delete: if isOwner() || isPartner(slot);
+    }
+    // Proof a player got a store's digital item: made from the player's own code for that item.
+    match /rowgot/{slot}/u/{id} {
+      allow read: if signedIn() && id.matches('^' + me() + '_.+');
+      allow create: if signedIn() && nd().keys().hasOnly(['item', 'code', 'at']) && nd().item is string && nd().code is string
+        && id == me() + '_' + nd().item
+        && get(codeAt(slot, nd().code)).data.by == me() && get(codeAt(slot, nd().code)).data.item == nd().item
+        && get(/databases/$(database)/documents/rowitems/$(slot)/items/$(nd().item)).data.get('kind', '') == 'digital';
+      allow update, delete: if false;
     }
 
     // Neon Row interiors: layout, hired staff, posters and ads, order alerts. Each store's partner (or the owner) edits their own.
