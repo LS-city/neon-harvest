@@ -211,6 +211,37 @@ service cloud.firestore {
         && nd().got == (od().get('day', '') == today() ? od().get('got', 0) : 0) + (nd().bal - od().bal)
         && nd().got <= nrcCap() && nd().total == od().get('total', 0) + (nd().bal - od().bal);
     }
+    // Neon Row staff: a store's verified partner registers here (dcc.html does it on sign-in) so the rules can tell
+    // they're staff in one lookup. It only counts while isPartner() is true for that store, so it ends when rent runs out.
+    match /rowstaff/{uid} {
+      allow get: if signedIn() && (me() == uid || isOwner());
+      allow list: if isOwner();
+      allow create, update: if signedIn() && me() == uid && request.resource.data.keys().hasOnly(['slot'])
+        && request.resource.data.slot is string && isPartner(request.resource.data.slot);
+      allow delete: if isOwner() || (signedIn() && me() == uid);
+    }
+    function isStaff() {
+      return signedIn() && exists(/databases/$(database)/documents/rowstaff/$(request.auth.uid))
+        && isPartner(get(/databases/$(database)/documents/rowstaff/$(request.auth.uid)).data.slot);
+    }
+    // ID info on a DCC card (real name, date of birth, when the owner checked their photo ID).
+    // Only the owner, the member and active Neon Row staff can open one; only the owner can list or change them.
+    match /dccid/{uid} {
+      allow get: if isOwner() || (signedIn() && me() == uid) || isStaff();
+      allow list, write: if isOwner();
+    }
+    // Card tap log: every check by a store or the owner, so copied cards and pickup disputes can be traced.
+    match /dcctaps/{tid} {
+      allow get, list, delete: if isOwner();
+      allow create: if (isOwner() || isStaff())
+        && request.resource.data.keys().hasOnly(['card', 'uid', 'by', 'store', 'at', 'ok'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.card is string && request.resource.data.card.size() <= 16
+        && request.resource.data.uid is string && request.resource.data.uid.size() <= 128
+        && request.resource.data.store is string && request.resource.data.store.size() <= 40
+        && request.resource.data.ok is bool && request.resource.data.at is int
+        && request.resource.data.at > request.time.toMillis() - 600000 && request.resource.data.at < request.time.toMillis() + 600000;
+    }
     function codeAt(slot, code) { return /databases/$(database)/documents/rowcodes/$(slot)/codes/$(code); }
     function nrcSpend() {
       return nd().diff(od()).affectedKeys().hasOnly(['bal', 'ls', 'lc'])

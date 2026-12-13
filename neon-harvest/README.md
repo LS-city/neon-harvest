@@ -120,6 +120,12 @@ Physical Data Collectors Club cards that Neon Row stores tap to check who's a me
 - **Owner:** every Neon Row store plus Smacked Shop pickups. Opening `dcc.html` with no card ID is the **card station**: search a member, **Issue card**, **Write to NFC card** (Chrome on Android, blank NTAG213/215/216), copy the link, print the QR code, or **Replace card** (the old card then says "Don't accept it"). Admin Panel → 💳 DCC cards opens it.
 - The member tapping their own card sees their own waiting pickups.
 - **Rules:** add the `dcccards` block and the `allow get: if true;` line in `dcc/{uid}` from [`firestore.rules`](firestore.rules) to the live rules (edit them in the console; don't paste the whole file).
+- **Lock after writing:** the station's **🔒 Lock card** button makes the card read-only for good (Chrome on Android), so nobody can rewrite it with a fake link. Locked cards are marked `locked` in `dcccards`.
+- **Photo required:** the station won't issue or replace a card until the member has a photo on their MyDex card.
+- **ID info:** in the station, open a member and add their real name and date of birth (plus "I checked their photo ID"). Stored in `dccid/{uid}`. Signed-in Neon Row staff, the owner and the member see it when the card is tapped, with their age and a green 21+ or red UNDER 21. Never store ID numbers.
+- **Tap log:** every check by signed-in store staff or the owner is saved in `dcctaps`. The station shows each member's recent taps and **⚠ Card alerts** when one card is checked at two different stores within 30 minutes (a possible copy) or a turned-off card is used.
+- **Staff registration:** when a store partner signs in on `dcc.html`, it writes `rowstaff/{uid}` with their store slot. The rules only count it while that store's rent is paid.
+- **Rules for these (Dec 2026):** add the `rowstaff` block, the `isStaff()` function, and the `dccid` and `dcctaps` blocks from [`firestore.rules`](firestore.rules) to the live rules, right after the `match /row/{slot}` block (it uses `isPartner()`). Then click Publish.
 - Cheap NTAG chips can be copied, which is why staff check the photo. Secure NTAG 424 DNA chips can come later, once memberships move to a server.
 
 ## Smacked Shop rewards and profit

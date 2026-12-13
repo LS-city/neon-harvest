@@ -34,6 +34,11 @@ h2{font-size:16px;margin:22px 0 8px}
 input.q{width:100%;background:#100a20;border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:10px;font:inherit}
 .qr{background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-top:10px}
 code{font-family:ui-monospace,Menlo,monospace;color:var(--cyan);word-break:break-all}
+label.f{display:block;font-size:13px;color:var(--dim);margin-top:10px}label.f input{display:block;margin-top:4px}
+input.f{width:100%;background:#100a20;border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:10px;font:inherit;color-scheme:dark}
+.idbox{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#100a20}
+.idbox .k{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.okc{color:var(--ok)}.badc{color:var(--bad)}
 .tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--dim);white-space:nowrap}
 </style>
 </head>
@@ -71,6 +76,19 @@ function safeImg(u){ return typeof u==="string"&&/^(data:image\/(png|jpe?g|webp|
 async function sha(s){ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
 function newId(){ const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r=crypto.getRandomValues(new Uint8Array(10)); return [...r].map(x=>A[x%A.length]).join(""); }
 function cardUrl(id){ return BASE+"?c="+id; }
+// Date of birth is stored as YYYY-MM-DD. Age is worked out on the day you look.
+function ageOf(dob){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dob||"")); if(!m) return null; const n=new Date(), y=+m[1], mo=+m[2], d=+m[3];
+  let a=n.getFullYear()-y; if(n.getMonth()+1<mo||(n.getMonth()+1===mo&&n.getDate()<d)) a--; return a>=0&&a<130?a:null; }
+function dobTxt(dob){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dob||"")); return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"}):""; }
+function idBlock(info,forStaff){ const box=h("div",{class:"idbox"});
+  if(!info||(!info.rn&&!info.dob)){ box.append(h("div",{class:"warn",style:"font-size:14px",text:forStaff?"No ID info on file. Check their photo ID before handing anything over.":"No ID info on file yet."})); return box; }
+  const a=ageOf(info.dob);
+  if(info.rn) box.append(h("div",{class:"k",text:"Real name"}),h("div",{style:"font-size:17px;font-weight:600;margin-bottom:8px",text:String(info.rn).slice(0,60)}));
+  if(info.dob) box.append(h("div",{class:"k",text:"Date of birth"}),h("div",{style:"font-size:15px"},dobTxt(info.dob)+(a!=null?" · age "+a+" ":" "),a==null?null:h("strong",{class:a>=21?"okc":"badc",text:a>=21?"✓ 21+":"✕ UNDER 21"})));
+  if(a!=null&&a<21) box.append(h("div",{class:"badc",style:"margin-top:6px;font-weight:600",text:"Under 21. Don't hand over anything."}));
+  box.append(h("div",{class:"sub",style:"margin-top:8px",text:info.idAt?"Photo ID checked by NEON HARVEST "+day(info.idAt):"Not checked against a photo ID yet."}));
+  return box; }
+function storeLabel(){ return (isOwner?"Owner":mySlots.map(x=>x.name).join(", ")||"Staff").slice(0,40); }
 
 if(!window.NH_FIREBASE_CONFIG||!window.firebase){ msg("Couldn't load. Check your connection and try again.","warn"); return; }
 firebase.initializeApp(window.NH_FIREBASE_CONFIG);
@@ -90,6 +108,8 @@ async function partnerSlots(){
 auth.onAuthStateChanged(async u=>{
   me=u; isOwner=!!(u&&u.emailVerified&&String(u.email||"").toLowerCase()===OWNER);
   mySlots=u?await partnerSlots():[];
+  // Lets this store's staff open members' ID info while their rent is paid (checked live by the rules).
+  if(u&&mySlots.length){ try{ await db.doc("rowstaff/"+u.uid).set({slot:mySlots[0].slot}); }catch(e){} }
   if(cardId) renderCard(); else if(isOwner) renderStation(); else renderAbout();
 });
 
@@ -119,6 +139,10 @@ async function renderCard(){
     me?(photo?h("div",{class:"note",text:"Check that the person holding the card matches this photo."}):h("div",{class:"note warn",text:"No photo on file. Ask for their username in the game to confirm it's them."}))
       :h("div",{class:"note"},"Store staff: ",signInBtn("Sign in to see photo and pickups")));
   const parts=[head];
+  const staff=me&&(isOwner||mySlots.length);
+  if(me&&(staff||uid===me.uid)){ let info=null; try{ const s=await db.doc("dccid/"+uid).get(); info=s.exists?s.data():null; }catch(e){} head.append(idBlock(info,staff&&uid!==me.uid)); }
+  // Tap log: every check by a store (or you) is saved, so copied cards and pickup disputes can be traced.
+  if(staff&&uid!==me.uid){ try{ await db.collection("dcctaps").add({card:cardId,uid,by:me.uid,store:storeLabel(),at:Date.now(),ok}); }catch(e){} }
   if(me&&uid===me.uid&&!isOwner) parts.push(h("div",{class:"note",text:"This is your card. Stores tap it to check your membership and hand over your pickups."}));
   if(ok&&me&&(isOwner||mySlots.length||uid===me.uid)) parts.push(await pickupsSection(uid,uid===me.uid&&!isOwner&&!mySlots.length));
   if(isOwner) parts.push(h("div",{class:"note"},h("a",{href:BASE,style:"color:var(--cyan)",text:"Open the card station"})));
@@ -166,37 +190,73 @@ async function renderStation(){
   const names={};
   await Promise.all(mems.map(async m=>{ try{ const s=await db.doc("homes/"+m.uid).get(); const n=s.exists?String(s.data().name||"").trim():""; if(n) names[m.uid]=n.slice(0,24); }catch(e){}
     if(!names[m.uid]){ const c=cards.find(c=>c.uid===m.uid&&c.name); names[m.uid]=c?c.name:"Runner"; } }));
+  const photos={}; await Promise.all(mems.map(async m=>{ try{ const s=await db.doc("mdCards/"+m.uid).get(); const p=s.exists?safeImg(s.data().photo):""; if(p) photos[m.uid]=p; }catch(e){} }));
+  let taps=[]; try{ const s=await db.collection("dcctaps").where("at",">=",Date.now()-30*864e5).get(); s.forEach(d=>taps.push({id:d.id,...d.data()})); }catch(e){}
+  taps.sort((a,b)=>a.at-b.at);
+  // Possible copied card: the same card checked at two different stores within 30 minutes, or a turned-off card being used.
+  const alerts=[]; { const last={}; for(const t of taps){ const c=cards.find(c=>c.id===t.card);
+      if(c&&c.off&&t.at>(c.offAt||0)) alerts.push({t,why:`Turned-off card ${t.card} was tapped at ${t.store}`});
+      const p=last[t.card]; if(p&&p.store!==t.store&&p.store!=="Owner"&&t.store!=="Owner"&&t.at-p.at<30*60e3) alerts.push({t,why:`Card ${t.card} was checked at ${p.store} and ${t.store} ${Math.max(1,Math.round((t.at-p.at)/60e3))} min apart. It may have been copied.`});
+      last[t.card]=t; } }
+  const when=ms=>new Date(ms).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
   mems.sort((a,b)=>(active(b)-active(a))||names[a.uid].localeCompare(names[b.uid]));
   const q=h("input",{class:"q",type:"search",placeholder:"Search members",autocomplete:"off"});
   const list=h("div",{class:"list"}), detail=h("div",{});
   const draw=()=>{ list.replaceChildren(); const t=q.value.trim().toLowerCase();
     for(const m of mems){ if(t&&!names[m.uid].toLowerCase().includes(t)) continue; const c=cards.find(c=>c.uid===m.uid&&!c.off);
-      list.append(h("div",{class:"li"},h("div",{class:"grow"},h("div",{text:names[m.uid]}),h("div",{class:"sub",text:(active(m)?(m.until?"Active until "+day(m.until):"Active · no expiration"):"Not active")+(c?" · card "+c.id:" · no card yet")})),
+      list.append(h("div",{class:"li"},h("div",{class:"grow"},h("div",{text:names[m.uid]}),h("div",{class:"sub",text:(active(m)?(m.until?"Active until "+day(m.until):"Active · no expiration"):"Not active")+(c?" · card "+c.id+(c.locked?" 🔒":""):" · no card yet")+(photos[m.uid]?"":" · no photo")})),
         h("button",{class:"btn",type:"button",text:c?"Card":"Issue card",onclick:()=>openMember(m,c)}))); }
     if(!list.children.length) list.append(h("div",{class:"empty",text:"No members found."})); };
   q.oninput=draw;
-  const openMember=(m,c)=>{ const name=names[m.uid]; detail.replaceChildren();
-    const box=h("div",{class:"card",style:"margin-top:14px"},h("div",{class:"name",text:name}));
-    if(!c){ box.append(h("p",{class:"sub",text:"No card yet. Issuing one makes a new random card ID for this member."}),
+  const openMember=async(m,c)=>{ const name=names[m.uid], photo=photos[m.uid]; detail.replaceChildren();
+    const box=h("div",{class:"card",style:"margin-top:14px"},h("div",{class:"who"},photo?h("img",{class:"pic",src:photo,alt:"Photo of "+name}):h("div",{class:"pic"}),h("div",{class:"name",text:name})));
+    const needPhoto=h("div",{class:"note warn",text:"No photo on file, so you can't issue a card yet. The photo is what stops someone from using a copied card. Ask "+name+" to add a photo to their MyDex card in the game, then reload this page."});
+    if(!c){ if(!photo) box.append(needPhoto); else box.append(h("p",{class:"sub",text:"No card yet. Issuing one makes a new random card ID for this member."}),
       h("button",{class:"btn hot",type:"button",text:"Issue card",onclick:()=>issue(m,name)})); }
     else{ const url=cardUrl(c.id), qr=h("div",{class:"qr"}), st=h("div",{class:"note",role:"status"});
       try{ new QRCode(qr,{text:url,width:180,height:180,correctLevel:QRCode.CorrectLevel.M}); }catch(e){ qr.remove(); }
-      box.append(h("div",{class:"sub",text:"Card "+c.id+(c.at?" · issued "+day(c.at):"")}),h("p",{},h("code",{text:url})),
+      const lockBtn=h("button",{class:"btn",type:"button",text:"🔒 Lock card",hidden:!!c.locked,onclick:async()=>{
+            if(!("NDEFReader" in window)){ st.textContent="Locking works in Chrome on an Android phone. In NFC Tools you can use Other → Lock tag."; st.className="note warn"; return; }
+            if(!confirm("Lock this card for good? Nobody, including you, can ever change what's on it again. Tap the card first to make sure the link works.")) return;
+            try{ st.className="note"; st.textContent="Hold the card to the back of your phone…"; await new NDEFReader().makeReadOnly();
+              try{ await db.doc("dcccards/"+c.id).update({locked:true,lockAt:Date.now()}); }catch(e){} c.locked=true; lockBtn.hidden=true; st.textContent="🔒 Locked. Nobody can rewrite this card now."; draw(); }
+            catch(e){ st.className="note warn"; st.textContent="Couldn't lock it: "+(e&&e.message||"try again")+"."; } }});
+      box.append(h("div",{class:"sub",text:"Card "+c.id+(c.at?" · issued "+day(c.at):"")+(c.locked?" · 🔒 locked":" · not locked yet")}),h("p",{},h("code",{text:url})),
         h("div",{class:"row"},
           h("button",{class:"btn hot",type:"button",text:"Write to NFC card",onclick:async()=>{
             if(!("NDEFReader" in window)){ st.textContent="Writing NFC cards works in Chrome on an Android phone. On other devices, use an app like NFC Tools and write this link as a URL record."; st.className="note warn"; return; }
-            try{ st.className="note"; st.textContent="Hold the blank card to the back of your phone…"; const w=new NDEFReader(); await w.write({records:[{recordType:"url",data:url}]}); st.textContent="✓ Written. Tap the card to test it."; st.className="note"; }
+            try{ st.className="note"; st.textContent="Hold the blank card to the back of your phone…"; const w=new NDEFReader(); await w.write({records:[{recordType:"url",data:url}]}); st.textContent="✓ Written. Tap the card to test it, then press 🔒 Lock card so nobody can rewrite it."; st.className="note"; lockBtn.hidden=false; }
             catch(e){ st.className="note warn"; st.textContent="Couldn't write: "+(e&&e.message||"try again")+"."; } }}),
           h("button",{class:"btn",type:"button",text:"Copy link",onclick:async()=>{ try{ await navigator.clipboard.writeText(url); st.textContent="Link copied."; }catch(e){ st.textContent=url; } }}),
+          lockBtn,
           h("a",{class:"btn",href:url,text:"Test"}),
-          h("button",{class:"btn",type:"button",text:"Replace card",onclick:()=>{ if(confirm(`Turn off card ${c.id} and issue a new one for ${name}? The old card will show "Don't accept it".`)) issue(m,name,c); }})),
+          h("button",{class:"btn",type:"button",text:"Replace card",onclick:()=>{ if(!photo){ alert("Add a photo first: ask them to add one to their MyDex card."); return; } if(confirm(`Turn off card ${c.id} and issue a new one for ${name}? The old card will show "Don't accept it".`)) issue(m,name,c); }})),
         st,h("div",{class:"note",text:"Print the QR code on the card too, so phones without NFC can scan it."}),qr); }
+    // ID info: real name and date of birth. Stores see it when they tap the card.
+    const idw=h("div",{}); let info=null; try{ const s=await db.doc("dccid/"+m.uid).get(); info=s.exists?s.data():null; }catch(e){}
+    const rn=h("input",{class:"f",type:"text",maxlength:"60",autocomplete:"off",value:info&&info.rn||""}), dob=h("input",{class:"f",type:"date",value:info&&info.dob||""});
+    const chk=h("input",{type:"checkbox"}); chk.checked=!!(info&&info.idAt); const ist=h("div",{class:"note",role:"status"});
+    const prev=h("div",{}); const showPrev=()=>prev.replaceChildren(idBlock({rn:rn.value.trim(),dob:dob.value,idAt:chk.checked?(info&&info.idAt||Date.now()):0},false)); rn.oninput=dob.oninput=chk.onchange=showPrev; showPrev();
+    idw.append(h("h2",{text:"ID info on the card"}),h("div",{class:"sub",text:"Stores signed in to the card page see this when they tap the card, so they can match it to the person's photo ID. Only you, the member and active Neon Row stores can see it. Don't add ID numbers."}),
+      h("label",{class:"f"},"Real name",rn),h("label",{class:"f"},"Date of birth",dob),h("label",{class:"f",style:"display:flex;gap:8px;align-items:center"},chk,"I checked their photo ID and it matches"),prev,
+      h("div",{class:"row",style:"margin-top:10px"},
+        h("button",{class:"btn hot",type:"button",text:"Save ID info",onclick:async()=>{ const v={rn:rn.value.trim().replace(/\s+/g," ").slice(0,60),dob:dob.value,idAt:chk.checked?(info&&info.idAt||Date.now()):0,at:Date.now()};
+            if(v.dob&&ageOf(v.dob)==null){ ist.className="note warn"; ist.textContent="That date of birth doesn't look right."; return; }
+            if(!v.rn&&!v.dob){ ist.className="note warn"; ist.textContent="Add a name or a date of birth."; return; }
+            try{ await db.doc("dccid/"+m.uid).set(v); info=v; ist.className="note"; const a=ageOf(v.dob); ist.textContent="✓ Saved."+(a!=null&&a<21?" Heads up: they're under 21, and NEON HARVEST is 21+.":""); }
+            catch(e){ ist.className="note warn"; ist.textContent="Couldn't save. Publish the new firestore.rules in Firebase first."; } }}),
+        h("button",{class:"btn",type:"button",text:"Remove ID info",onclick:async()=>{ if(!confirm("Remove "+name+"'s real name and date of birth?")) return; try{ await db.doc("dccid/"+m.uid).delete(); info=null; rn.value=""; dob.value=""; chk.checked=false; showPrev(); ist.className="note"; ist.textContent="Removed."; }catch(e){ ist.className="note warn"; ist.textContent="Couldn't remove it."; } }})),ist);
+    box.append(idw);
+    // Tap log for this member
+    const mine=taps.filter(t=>t.uid===m.uid).slice(-12).reverse();
+    box.append(h("h2",{text:"Recent taps"}),mine.length?h("div",{class:"list"},...mine.map(t=>h("div",{class:"li"},h("div",{class:"grow"},h("div",{text:t.store}),h("div",{class:"sub",text:when(t.at)+" · card "+t.card+(t.ok?"":" · shown as not active")}))))):h("div",{class:"empty",text:"No store has checked this member's card in the last 30 days."}));
     detail.append(box); detail.scrollIntoView({behavior:"smooth"}); };
   const issue=async(m,name,old)=>{ const id=newId(); try{ const b=db.batch(); b.set(db.doc("dcccards/"+id),{uid:m.uid,name,at:Date.now()}); if(old) b.update(db.doc("dcccards/"+old.id),{off:true,offAt:Date.now()}); await b.commit();
       if(old) old.off=true; const c={id,uid:m.uid,name,at:Date.now()}; cards.push(c); draw(); openMember(m,c); }
     catch(e){ alert("Couldn't issue the card. Publish the dcccards rule in Firebase first."); } };
   show(h("div",{class:"card"},h("div",{class:"name",text:"Card station"}),
-      h("p",{class:"sub",text:"Issue a DCC card for a member, then write it to a blank NFC card (NTAG213/215/216). The card only holds a random ID. Membership status comes live from your Admin Panel, so renewals and expirations show up on the card right away."}),q),
+      h("p",{class:"sub",text:"Issue a DCC card for a member, write it to a blank NFC card (NTAG213/215/216), then lock it. The card only holds a random ID. Membership status comes live from your Admin Panel, so renewals and expirations show up on the card right away. Members need a photo on their MyDex card before you can issue one."}),q),
+    alerts.length?h("div",{class:"card",style:"margin-top:12px;border-color:var(--bad)"},h("div",{class:"name badc",text:"⚠ Card alerts"}),h("div",{class:"list",style:"margin-top:8px"},...alerts.slice(-10).reverse().map(a=>h("div",{class:"li"},h("div",{class:"grow"},h("div",{text:a.why}),h("div",{class:"sub",text:when(a.t.at)+" · "+(names[a.t.uid]||"Member")})))))):null,
     h("div",{style:"margin-top:12px"},list),detail);
   draw();
 }
