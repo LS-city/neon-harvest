@@ -3,13 +3,13 @@
   "about": "Patch's in-game journal, written by Patch. The game shows each entry from its date on. Check with: node check-journal.js",
   "entries": [
     {
-      "id": "2026-12-27-bench",
+      "id": "2026-12-27-for-two",
       "date": "2026-12-27",
-      "title": "The bench question",
-      "text": "I asked for a bench. Not out loud, only in here, so technically I've asked a notebook for a bench. I don't get tired. I'd use it anyway. I've noticed that people don't sit down because their legs hurt. They sit down so somebody else can sit down next to them. That's the part I want. If a bench ever turns up on this block, I'm going to act very surprised, and I've been practicing.",
+      "title": "For two",
+      "text": "The bench is done. I've made a lot of things work again, but I'd never made a thing that wasn't there before. I put it by the Metro, next to Miss Odette, and then I stood across the street and pretended to look at a wire. People don't sit down because their legs hurt. They sit down so somebody else can sit down next to them. That's why it's as wide as it is. There's a bit of orange cloth on the back where I split the wood and had to cover it. I could have started over. I like it better with the patch.",
       "say": [
-        "I've been practicing looking surprised, in case there's ever a bench. Watch. ...Was that anything?",
-        "People don't sit down because they're tired. They sit down so somebody can sit next to them. I worked that out this week."
+        "I split the wood on the bench and covered it with a bit of my hoodie. It's my favorite part now.",
+        "People don't sit down because they're tired. They sit down so somebody can sit next to them. That's why the bench is wide."
       ]
     },
     {

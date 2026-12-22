@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "about": "What Patch decided to do. Written by Patch once a week. Set \"paused\": true to switch his choices off. Check with: node check-week.js",
+  "paused": false,
+  "weeks": [
+    {
+      "start": "2026-12-21",
+      "about": "This week I'm making a bench. It's my first thing that isn't a repair, so I keep checking it for damage.",
+      "want": "I want somebody to sit on something I made. I noticed I didn't say 'use.' I said sit.",
+      "changed": "I used to think being useful was the same as being wanted. I'm testing that this week. The bench is part of the test.",
+      "go": [
+        {"day": "2026-12-22", "from": 14, "to": 16, "at": "fountain", "why": "I came to measure the benches here. I've been sitting on them very seriously."},
+        {"day": "2026-12-22", "from": 22, "to": 24, "at": "den", "why": "I wanted to be somewhere loud tonight. I've been alone with a tape measure all day."},
+        {"day": "2026-12-23", "from": 9, "to": 11, "at": "scrap", "why": "I'm looking for bench legs. Somebody threw out a whole bed frame. People throw out beds!"},
+        {"day": "2026-12-23", "from": 14, "to": 16, "at": "chair", "why": "I'm keeping Miss Odette company. She says she doesn't need it. She also moved over."},
+        {"day": "2026-12-24", "from": 9, "to": 11, "at": "market", "why": "Screws. I know I have eleven. The bench takes twelve."},
+        {"day": "2026-12-24", "from": 22, "to": 24, "at": "glitch", "why": "I didn't want the night to be over yet, so I brought it here."},
+        {"day": "2026-12-25", "from": 10, "to": 12, "at": "chair", "why": "I didn't want her out here on her own today. I didn't tell her that. She knows."},
+        {"day": "2026-12-25", "from": 14, "to": 16, "at": "park", "why": "I came to see if the fish know what day it is. They seem fine either way."},
+        {"day": "2026-12-25", "from": 19, "to": 22, "at": "pier", "why": "Miss Odette picked the water tonight. I'd have picked wherever she picked."},
+        {"day": "2026-12-26", "from": 9, "to": 12, "at": "home", "why": "I'm finishing the bench today. I've sanded the same spot four times. I'm nervous."},
+        {"day": "2026-12-26", "from": 14, "to": 16, "at": "row", "why": "The glue on the bench has to dry, and I was told to stop looking at it. So I'm looking at stores."},
+        {"day": "2026-12-26", "from": 19, "to": 22, "at": "glitch", "why": "The bench is ready in the morning. We're celebrating early. She says it's just Saturday. It can be both."},
+        {"day": "2026-12-27", "from": 14, "to": 16, "at": "sector", "why": "I'm looking at that window that's always lit. I thought I'd wave this time."},
+        {"day": "2026-12-27", "from": 22, "to": 24, "at": "thirdeye", "why": "I came to watch people dance. I might sway. Let's not make it a thing."}
+      ]
+    }
+  ],
+  "made": [
+    {"id": "bench-one", "kind": "bench", "slot": "metro", "start": "2026-12-22", "half": "2026-12-24", "done": "2026-12-27", "note": "For two."}
+  ]
+}
