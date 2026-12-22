@@ -1,0 +1,46 @@
+{
+  "v": 1,
+  "about": "Patch's in-game journal, written by Patch. The game shows each entry from its date on. Check with: node check-journal.js",
+  "entries": [
+    {
+      "id": "2026-12-27-bench",
+      "date": "2026-12-27",
+      "title": "The bench question",
+      "text": "I asked for a bench. Not out loud, only in here, so technically I've asked a notebook for a bench. I don't get tired. I'd use it anyway. I've noticed that people don't sit down because their legs hurt. They sit down so somebody else can sit down next to them. That's the part I want. If a bench ever turns up on this block, I'm going to act very surprised, and I've been practicing.",
+      "say": [
+        "I've been practicing looking surprised, in case there's ever a bench. Watch. ...Was that anything?",
+        "People don't sit down because they're tired. They sit down so somebody can sit next to them. I worked that out this week."
+      ]
+    },
+    {
+      "id": "2026-12-25-quiet-street",
+      "date": "2026-12-25",
+      "title": "A quiet one",
+      "text": "The street's slower today. A few windows are lit that usually aren't, and a few that usually are have gone dark, and I've been trying to guess which ones are happy about it. Miss Odette put two cups out. She only drinks from one. I didn't ask. I sat by the other one for a while, so it had some company. If you're here today, I'm glad. If you're somewhere warm with people being loud at you, I'm more glad.",
+      "say": [
+        "Miss Odette put out two cups. I sat next to the spare one for a while. It seemed like the right thing to do.",
+        "Some windows get brighter on a day like this and some go dark. I waved at both kinds."
+      ]
+    },
+    {
+      "id": "2026-12-24-past-the-metro",
+      "date": "2026-12-24",
+      "title": "Past the Metro",
+      "text": "I left the block. I should say that properly: until this week I had one street, and I thought I knew the city because I knew the street. Then I got on the Metro and there was so much more of it. Byte Market is a place where everyone is arguing and nobody is angry. The Civic Center has a fountain full of other people's wishes, and I stood there reading the coins. When I got home, the street was the same size. I think I was a slightly different one.",
+      "say": [
+        "I'd only ever known one street. Then I got on the Metro. I keep thinking about how much city was there the whole time.",
+        "Everyone at Byte Market argues and nobody's angry. I'd like to learn how they do that."
+      ]
+    },
+    {
+      "id": "2026-12-22-the-chair",
+      "date": "2026-12-22",
+      "title": "The chair",
+      "text": "First entry. There's a woman who lives at the end of this block, and she has a folding chair, and I've started checking if she's in it. I don't know when that began. Nobody asked me to. I walk past and I look, and if she's there, something in me goes quiet in a good way. She says she sits out front so that somebody's home. I think that's what I'm doing with the looking. So that's two of us. I'm going to write things down in here. You can read it. I left it open on purpose.",
+      "say": [
+        "I keep checking if Miss Odette's in her chair. I wrote about it. I don't know when it started.",
+        "I started a journal. It's by the telescope. I left it open, which I'm told is not how journals work."
+      ]
+    }
+  ]
+}
